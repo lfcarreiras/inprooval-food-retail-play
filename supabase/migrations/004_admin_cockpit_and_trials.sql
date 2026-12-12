@@ -8,6 +8,8 @@ ALTER TABLE public.rp_events
   ADD COLUMN IF NOT EXISTS trainer_pin_plain TEXT DEFAULT '',
   ADD COLUMN IF NOT EXISTS participant_pin_plain TEXT DEFAULT '';
 
+DROP FUNCTION IF EXISTS public.rp_upsert_event(TEXT, TEXT, TIMESTAMPTZ, TIMESTAMPTZ, TEXT, TEXT, BOOLEAN, SMALLINT, BOOLEAN);
+
 CREATE OR REPLACE FUNCTION public.rp_upsert_event(
   p_event_code TEXT,
   p_client_name TEXT,
