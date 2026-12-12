@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Lock, LogOut, Volume2, VolumeX } from "lucide-react";
+import { Compass, Lock, LogOut, Volume2, VolumeX } from "lucide-react";
 import { POSTOS_OPTIONS } from "@/data/catalog";
 import { AudioEngine } from "@/lib/audioEngine";
 import { LeanLabState, PostoId } from "@/types/lean-lab";
@@ -10,6 +10,8 @@ interface HeaderBarProps {
   state: LeanLabState;
   onSwitchPosto: (p: PostoId) => void;
   onOpenLicense: () => void;
+  onToggleOnboarding: () => void;
+  onboardingOpen: boolean;
   onLogout: () => void;
 }
 
@@ -17,6 +19,8 @@ export function HeaderBar({
   state,
   onSwitchPosto,
   onOpenLicense,
+  onToggleOnboarding,
+  onboardingOpen,
   onLogout,
 }: HeaderBarProps) {
   const [mounted, setMounted] = useState(false);
@@ -174,6 +178,19 @@ export function HeaderBar({
         <span className="text-sm font-bold text-black bg-amber-50 px-2.5 py-1 rounded border border-amber-200">
           {mins}:{secs}
         </span>
+
+        <button
+          onClick={onToggleOnboarding}
+          className={`no-print px-2.5 py-1.5 rounded-lg border font-bold flex items-center gap-1.5 transition ${
+            onboardingOpen || state.session.assignedPosto === "onboarding"
+              ? "bg-sky-600 text-white border-sky-600 shadow-sm"
+              : "bg-sky-50 hover:bg-sky-100 text-sky-700 border-sky-200"
+          }`}
+          title="Abrir Guia Visual & Animação 3D dos Postos (Onboarding)"
+        >
+          <Compass className="w-3.5 h-3.5" />
+          <span className="hidden sm:inline">Guia 3D</span>
+        </button>
 
         <button
           onClick={handleToggleSound}

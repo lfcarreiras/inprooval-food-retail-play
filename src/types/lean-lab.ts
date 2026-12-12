@@ -1,5 +1,6 @@
 export type PostoId =
   | 'gestao_licencas'
+  | 'onboarding'
   | 'facilitador'
   | 'cliente_1'
   | 'cliente_2'

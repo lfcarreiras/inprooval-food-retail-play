@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { AlertCircle } from "lucide-react";
+import { PostoId } from "@/types/lean-lab";
 import { POSTOS_OPTIONS } from "@/data/catalog";
 import { useLeanLabEngine } from "@/hooks/useLeanLabEngine";
 import { HeaderBar } from "@/components/HeaderBar";
@@ -22,10 +23,22 @@ import {
 import { LicenseModals } from "@/components/LicenseModals";
 import { MockupReviewOverlay } from "@/components/MockupReviewOverlay";
 import { StationAlertsBanner } from "@/components/NotificationCenter";
+import {
+  OnboardingCockpit,
+  OnboardingStationId,
+  mapPostoToOnboarding,
+} from "@/components/OnboardingCockpit";
 
 export function SupermarketPlayApp() {
   const { state, actions } = useLeanLabEngine();
   const [licenseOpen, setLicenseOpen] = useState(false);
+  const [onboardingOverlay, setOnboardingOverlay] = useState(false);
+
+  const mapOnboardingToPosto = (id: OnboardingStationId): PostoId => {
+    if (id === "clientes") return "cliente_1";
+    if (id === "observadores") return "observador_1";
+    return id;
+  };
 
   const activeStationLabel =
     POSTOS_OPTIONS.find((o) => o.value === state.session.assignedPosto)?.short || "Torre de Controlo";
@@ -45,10 +58,21 @@ export function SupermarketPlayApp() {
     <div className="flex flex-col min-h-screen">
       <HeaderBar
         state={state}
-        onSwitchPosto={actions.switchPosto}
+        onSwitchPosto={(p) => {
+          setOnboardingOverlay(false);
+          actions.switchPosto(p);
+        }}
         onOpenLicense={() => {
           if (state.session.role === "admin") setLicenseOpen(true);
         }}
+        onToggleOnboarding={() => {
+          if (state.session.assignedPosto === "onboarding") {
+            actions.switchPosto("facilitador");
+          } else {
+            setOnboardingOverlay((prev) => !prev);
+          }
+        }}
+        onboardingOpen={onboardingOverlay}
         onLogout={actions.logout}
       />
 
@@ -65,11 +89,38 @@ export function SupermarketPlayApp() {
       <MockupReviewOverlay activeStationLabel={activeStationLabel} />
 
       <main className="flex-1 px-3 py-2.5 sm:px-4 sm:py-3 md:px-6 md:py-4 max-w-[1920px] mx-auto w-full">
-        <StationAlertsBanner
-          activePosto={state.session.assignedPosto}
-          notifications={state.notifications}
-          onDismiss={actions.dismissNotification}
-        />
+        {(onboardingOverlay || state.session.assignedPosto === "onboarding") ? (
+          <div className="space-y-3">
+            {onboardingOverlay && state.session.assignedPosto !== "onboarding" && (
+              <div className="flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => setOnboardingOverlay(false)}
+                  className="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-mono font-bold hover:bg-slate-800 transition-colors"
+                >
+                  ← Voltar ao Cockpit ({activeStationLabel})
+                </button>
+              </div>
+            )}
+            <OnboardingCockpit
+              initialStation={mapPostoToOnboarding(state.session.assignedPosto)}
+              onEnterStation={
+                state.session.role === "admin" || state.session.role === "trainer"
+                  ? (stId) => {
+                      setOnboardingOverlay(false);
+                      actions.switchPosto(mapOnboardingToPosto(stId));
+                    }
+                  : () => setOnboardingOverlay(false)
+              }
+            />
+          </div>
+        ) : (
+          <>
+            <StationAlertsBanner
+              activePosto={state.session.assignedPosto}
+              notifications={state.notifications}
+              onDismiss={actions.dismissNotification}
+            />
 
         {state.session.assignedPosto === "gestao_licencas" &&
           state.session.role === "admin" && (
@@ -128,6 +179,8 @@ export function SupermarketPlayApp() {
         )}
         {state.session.assignedPosto === "observador_5" && (
           <ObservadorCockpit obsNum={5} state={state} actions={actions} />
+        )}
+          </>
         )}
       </main>
 
