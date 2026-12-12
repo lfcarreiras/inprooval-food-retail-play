@@ -5,7 +5,7 @@ interface SecretEntryPageProps {
   params: Promise<{ token: string }>;
 }
 
-const VALID_TOKEN = process.env.NEXT_PUBLIC_APP_ACCESS_KEY || "8f3k9m2p7q4w6n1x5v8z3c7b9r2t4y6j";
+const VALID_TOKEN = process.env.NEXT_PUBLIC_APP_ACCESS_KEY || "ypengwhmmdf2df85dgcdxdu74avhwx9m";
 
 export default async function SecretEntryPage({ params }: SecretEntryPageProps) {
   const { token } = await params;
