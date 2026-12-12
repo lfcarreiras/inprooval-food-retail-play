@@ -17,6 +17,7 @@ import {
   Trash2,
   X,
   Save,
+  Mail,
 } from "lucide-react";
 import { getSupabaseClient } from "@/lib/supabaseClient";
 import { POSTOS_OPTIONS } from "@/data/catalog";
@@ -58,6 +59,8 @@ interface AdminEventRow {
   starts_at: string;
   ends_at: string;
   trainer_pin: string;
+  trainer_name?: string;
+  trainer_email?: string;
   participant_pin: string;
   participant_pin_required: boolean;
   active_observers_count: number;
@@ -108,6 +111,8 @@ export function AdminDashboardCockpit({ state, onUpdateRegistry, onSetCompanyNam
   const [trialContactName, setTrialContactName] = useState("");
   const [trialContactEmail, setTrialContactEmail] = useState("");
   const [eventCode, setEventCode] = useState(() => randomCode("INP", 4));
+  const [trainerName, setTrainerName] = useState("");
+  const [trainerEmail, setTrainerEmail] = useState("");
   const [trainerPin, setTrainerPin] = useState(() => randomPassword(8));
   const [participantPinRequired, setParticipantPinRequired] = useState(true);
   const [participantPin, setParticipantPin] = useState(() => randomPassword(8));
@@ -126,7 +131,10 @@ export function AdminDashboardCockpit({ state, onUpdateRegistry, onSetCompanyNam
   const [editLicenseType, setEditLicenseType] = useState<"workshop" | "trial">("workshop");
   const [editTrialName, setEditTrialName] = useState("");
   const [editTrialEmail, setEditTrialEmail] = useState("");
+  const [editTrainerName, setEditTrainerName] = useState("");
+  const [editTrainerEmail, setEditTrainerEmail] = useState("");
   const [editTrainerPin, setEditTrainerPin] = useState("");
+  const [inviteMailto, setInviteMailto] = useState("");
   const [editPartPinReq, setEditPartPinReq] = useState(true);
   const [editPartPin, setEditPartPin] = useState("");
   const [editObsCount, setEditObsCount] = useState(5);
@@ -168,6 +176,8 @@ export function AdminDashboardCockpit({ state, onUpdateRegistry, onSetCompanyNam
         starts_at: new Date(e.validFrom).toISOString(),
         ends_at: new Date(e.validUntil).toISOString(),
         trainer_pin: e.trainerPin,
+        trainer_name: e.trainerName || "",
+        trainer_email: e.trainerEmail || "",
         participant_pin: e.participantPin,
         participant_pin_required: e.participantPinRequired,
         active_observers_count: e.activeObserversCount,
@@ -257,6 +267,8 @@ export function AdminDashboardCockpit({ state, onUpdateRegistry, onSetCompanyNam
         validUntil: untilTs,
         isLocked: false,
         trainerPin: trainerPin.trim() || "2026",
+        trainerName: trainerName.trim(),
+        trainerEmail: trainerEmail.trim(),
         participantPinRequired,
         participantPin: participantPin.trim(),
         activeObserversCount,
@@ -272,7 +284,21 @@ export function AdminDashboardCockpit({ state, onUpdateRegistry, onSetCompanyNam
         return reg;
       });
 
-      setFeedback(`Licença ${cleanCode} (${licenseType === "trial" ? "Trial" : "Workshop"}) gravada e ativa.`);
+      if (trainerEmail.trim()) {
+        await sendTrainerInviteEmail({
+          trainerName: trainerName.trim(),
+          trainerEmail: trainerEmail.trim(),
+          eventCode: cleanCode,
+          clientName: cleanClient,
+          startsAt: new Date(fromTs).toISOString(),
+          endsAt: new Date(untilTs).toISOString(),
+          trainerPin: trainerPin.trim() || "2026",
+          participantPin: participantPin.trim(),
+          participantPinRequired,
+        });
+      } else {
+        setFeedback(`Licença ${cleanCode} (${licenseType === "trial" ? "Trial" : "Workshop"}) gravada e ativa.`);
+      }
       await loadOverview();
     } finally {
       setSaving(false);
@@ -306,6 +332,38 @@ export function AdminDashboardCockpit({ state, onUpdateRegistry, onSetCompanyNam
     await loadOverview();
   };
 
+  const sendTrainerInviteEmail = async (payload: {
+    trainerName: string;
+    trainerEmail: string;
+    eventCode: string;
+    clientName: string;
+    startsAt: string;
+    endsAt: string;
+    trainerPin: string;
+    participantPin: string;
+    participantPinRequired: boolean;
+  }) => {
+    setInviteMailto("");
+    if (!payload.trainerEmail) return;
+    try {
+      const portalUrl = typeof window !== "undefined" ? `${window.location.origin}${window.location.pathname}` : "";
+      const res = await fetch("/api/send-trainer-invite", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...payload, portalUrl }),
+      });
+      const json = await res.json();
+      if (json.sentVia === "resend") {
+        setFeedback(`Credenciais enviadas automaticamente por email para ${payload.trainerEmail}.`);
+      } else if (json.mailtoUrl) {
+        setInviteMailto(json.mailtoUrl);
+        setFeedback(`Licença ${payload.eventCode} gravada! Clique em "Abrir Email" para enviar para ${payload.trainerEmail}.`);
+      }
+    } catch {
+      // ignore
+    }
+  };
+
   const openEditModal = (evt: AdminEventRow) => {
     setEditingEvt(evt);
     setEditClientName(evt.client_name || "");
@@ -313,6 +371,8 @@ export function AdminDashboardCockpit({ state, onUpdateRegistry, onSetCompanyNam
     setEditLicenseType(evt.license_type || "workshop");
     setEditTrialName(evt.trial_contact_name || "");
     setEditTrialEmail(evt.trial_contact_email || "");
+    setEditTrainerName(evt.trainer_name || "");
+    setEditTrainerEmail(evt.trainer_email || "");
     setEditTrainerPin(evt.trainer_pin || "");
     setEditPartPinReq(evt.participant_pin_required);
     setEditPartPin(evt.participant_pin || "");
@@ -369,6 +429,8 @@ export function AdminDashboardCockpit({ state, onUpdateRegistry, onSetCompanyNam
             trialContactName: editTrialName.trim(),
             trialContactEmail: editTrialEmail.trim(),
             trainerPin: editTrainerPin.trim() || "2026",
+            trainerName: editTrainerName.trim(),
+            trainerEmail: editTrainerEmail.trim(),
             participantPinRequired: editPartPinReq,
             participantPin: editPartPin.trim(),
             activeObserversCount: editObsCount,
@@ -394,6 +456,8 @@ export function AdminDashboardCockpit({ state, onUpdateRegistry, onSetCompanyNam
                 trial_contact_name: editTrialName.trim(),
                 trial_contact_email: editTrialEmail.trim(),
                 trainer_pin: editTrainerPin.trim() || "2026",
+                trainer_name: editTrainerName.trim(),
+                trainer_email: editTrainerEmail.trim(),
                 participant_pin_required: editPartPinReq,
                 participant_pin: editPartPin.trim(),
                 active_observers_count: editObsCount,
@@ -731,6 +795,33 @@ export function AdminDashboardCockpit({ state, onUpdateRegistry, onSetCompanyNam
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <div>
                 <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">
+                  Nome do Formador
+                </label>
+                <input
+                  type="text"
+                  value={trainerName}
+                  onChange={(e) => setTrainerName(e.target.value)}
+                  placeholder="Ex: Luís Carreiras"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 font-sans text-slate-900"
+                />
+              </div>
+              <div>
+                <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">
+                  Email do Formador (Envio Auto)
+                </label>
+                <input
+                  type="email"
+                  value={trainerEmail}
+                  onChange={(e) => setTrainerEmail(e.target.value)}
+                  placeholder="formador@empresa.pt"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 font-sans text-slate-900"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">
                   Password Formador
                 </label>
                 <div className="flex gap-1.5">
@@ -830,7 +921,18 @@ export function AdminDashboardCockpit({ state, onUpdateRegistry, onSetCompanyNam
               <div className="p-2.5 bg-red-50 border border-red-200 text-red-700 rounded-lg">{formError}</div>
             )}
             {feedback && (
-              <div className="p-2.5 bg-emerald-50 border border-emerald-200 text-emerald-700 rounded-lg">{feedback}</div>
+              <div className="p-2.5 bg-emerald-50 border border-emerald-200 text-emerald-700 rounded-lg space-y-2">
+                <div>{feedback}</div>
+                {inviteMailto && (
+                  <a
+                    href={inviteMailto}
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-slate-900 text-white text-[11px] font-mono font-bold"
+                  >
+                    <Mail className="w-3 h-3" />
+                    <span>Abrir Email com Credenciais</span>
+                  </a>
+                )}
+              </div>
             )}
 
             <button
@@ -931,6 +1033,27 @@ export function AdminDashboardCockpit({ state, onUpdateRegistry, onSetCompanyNam
                         </span>
                       </td>
                       <td className="py-2.5 text-right whitespace-nowrap space-x-1">
+                        {evt.trainer_email && (
+                          <button
+                            onClick={() =>
+                              sendTrainerInviteEmail({
+                                trainerName: evt.trainer_name || "Formador",
+                                trainerEmail: evt.trainer_email || "",
+                                eventCode: evt.event_code,
+                                clientName: evt.client_name,
+                                startsAt: evt.starts_at,
+                                endsAt: evt.ends_at,
+                                trainerPin: evt.trainer_pin,
+                                participantPin: evt.participant_pin,
+                                participantPinRequired: evt.participant_pin_required,
+                              })
+                            }
+                            className="px-2 py-1 rounded border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-[11px] font-mono font-bold inline-flex items-center gap-1"
+                            title={`Enviar credenciais para ${evt.trainer_email}`}
+                          >
+                            <Mail className="w-3 h-3" />
+                          </button>
+                        )}
                         <button
                           onClick={() => openEditModal(evt)}
                           className="px-2 py-1 rounded border border-sky-200 bg-sky-50 hover:bg-sky-100 text-sky-800 text-[11px] font-mono font-bold inline-flex items-center gap-1"
@@ -1293,6 +1416,33 @@ export function AdminDashboardCockpit({ state, onUpdateRegistry, onSetCompanyNam
                   </div>
                 </div>
               )}
+
+              <div className="grid sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">
+                    Nome do Formador
+                  </label>
+                  <input
+                    type="text"
+                    value={editTrainerName}
+                    onChange={(e) => setEditTrainerName(e.target.value)}
+                    placeholder="Ex: Luís Carreiras"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 font-semibold text-slate-900"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">
+                    Email do Formador
+                  </label>
+                  <input
+                    type="email"
+                    value={editTrainerEmail}
+                    onChange={(e) => setEditTrainerEmail(e.target.value)}
+                    placeholder="formador@empresa.pt"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 font-semibold text-slate-900"
+                  />
+                </div>
+              </div>
 
               <div className="grid sm:grid-cols-3 gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200">
                 <div>

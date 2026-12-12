@@ -1,6 +1,7 @@
 export type PostoId =
   | 'gestao_licencas'
   | 'ranking_global'
+  | 'avaliacao'
   | 'onboarding'
   | 'facilitador'
   | 'cliente_1'
@@ -144,6 +145,8 @@ export interface EventLicenseRecord {
   validUntil: number;
   isLocked: boolean;
   trainerPin: string;
+  trainerName?: string;
+  trainerEmail?: string;
   participantPinRequired: boolean;
   participantPin: string;
   activeObserversCount: number; // 1 to 5

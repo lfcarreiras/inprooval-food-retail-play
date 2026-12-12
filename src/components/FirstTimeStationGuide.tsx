@@ -187,7 +187,8 @@ export function FirstTimeStationGuide({
     posto !== "gestao_licencas" &&
     posto !== "facilitador" &&
     posto !== "onboarding" &&
-    posto !== "ranking_global";
+    posto !== "ranking_global" &&
+    posto !== "avaliacao";
 
   const onboardingId = mapPostoToOnboarding(posto);
   const tour = STATION_TOURS[onboardingId] || STATION_TOURS.clientes;

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { AlertCircle } from "lucide-react";
 import { PostoId } from "@/types/lean-lab";
 import { POSTOS_OPTIONS } from "@/data/catalog";
@@ -30,13 +30,23 @@ import {
 } from "@/components/OnboardingCockpit";
 import { FirstTimeStationGuide } from "@/components/FirstTimeStationGuide";
 import { GlobalRankingCockpit } from "@/components/GlobalRankingCockpit";
+import { TrainingEvaluationCockpit } from "@/components/TrainingEvaluationCockpit";
 
 export function SupermarketPlayApp() {
   const { state, actions } = useLeanLabEngine();
   const [licenseOpen, setLicenseOpen] = useState(false);
   const [onboardingOverlay, setOnboardingOverlay] = useState(false);
   const [rankingOverlay, setRankingOverlay] = useState(false);
+  const [evaluationOverlay, setEvaluationOverlay] = useState(false);
   const [tourTriggerCount, setTourTriggerCount] = useState(0);
+  const [qrEvalCode, setQrEvalCode] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    const avaliar = params.get("avaliar");
+    if (avaliar) setQrEvalCode(avaliar.trim().toUpperCase());
+  }, []);
 
   const mapOnboardingToPosto = (id: OnboardingStationId): PostoId => {
     if (id === "clientes") return "cliente_1";
@@ -46,6 +56,18 @@ export function SupermarketPlayApp() {
 
   const activeStationLabel =
     POSTOS_OPTIONS.find((o) => o.value === state.session.assignedPosto)?.short || "Torre de Controlo";
+
+  if (qrEvalCode) {
+    return (
+      <div className="min-h-screen bg-slate-50 py-6 px-4">
+        <TrainingEvaluationCockpit
+          state={state}
+          overrideEventCode={qrEvalCode}
+          isPublicQrMode={true}
+        />
+      </div>
+    );
+  }
 
   if (!state.session.isAuthenticated) {
     return (
@@ -65,6 +87,7 @@ export function SupermarketPlayApp() {
         onSwitchPosto={(p) => {
           setOnboardingOverlay(false);
           setRankingOverlay(false);
+          setEvaluationOverlay(false);
           setTourTriggerCount(0);
           actions.switchPosto(p);
         }}
@@ -73,6 +96,7 @@ export function SupermarketPlayApp() {
         }}
         onToggleOnboarding={() => {
           setRankingOverlay(false);
+          setEvaluationOverlay(false);
           if (state.session.assignedPosto === "onboarding") {
             actions.switchPosto("facilitador");
           } else {
@@ -81,15 +105,26 @@ export function SupermarketPlayApp() {
         }}
         onToggleRanking={() => {
           setOnboardingOverlay(false);
+          setEvaluationOverlay(false);
           if (state.session.assignedPosto === "ranking_global") {
             actions.switchPosto("facilitador");
           } else {
             setRankingOverlay((prev) => !prev);
           }
         }}
+        onToggleEvaluation={() => {
+          setOnboardingOverlay(false);
+          setRankingOverlay(false);
+          if (state.session.assignedPosto === "avaliacao") {
+            actions.switchPosto("facilitador");
+          } else {
+            setEvaluationOverlay((prev) => !prev);
+          }
+        }}
         onStartTour={() => setTourTriggerCount((c) => c + 1)}
         onboardingOpen={onboardingOverlay}
         rankingOpen={rankingOverlay}
+        evaluationOpen={evaluationOverlay}
         onLogout={actions.logout}
       />
 
@@ -106,7 +141,22 @@ export function SupermarketPlayApp() {
       <MockupReviewOverlay activeStationLabel={activeStationLabel} />
 
       <main className="flex-1 px-3 py-2.5 sm:px-4 sm:py-3 md:px-6 md:py-4 max-w-[1920px] mx-auto w-full">
-        {(rankingOverlay || state.session.assignedPosto === "ranking_global") ? (
+        {(evaluationOverlay || state.session.assignedPosto === "avaliacao") ? (
+          <div className="space-y-3">
+            {evaluationOverlay && state.session.assignedPosto !== "avaliacao" && (
+              <div className="flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => setEvaluationOverlay(false)}
+                  className="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-mono font-bold hover:bg-slate-800 transition-colors"
+                >
+                  ← Voltar ao Cockpit ({activeStationLabel})
+                </button>
+              </div>
+            )}
+            <TrainingEvaluationCockpit state={state} />
+          </div>
+        ) : (rankingOverlay || state.session.assignedPosto === "ranking_global") ? (
           <div className="space-y-3">
             {rankingOverlay && state.session.assignedPosto !== "ranking_global" && (
               <div className="flex justify-end">
@@ -233,7 +283,7 @@ export function SupermarketPlayApp() {
         onUpdateSession={actions.updateSession}
       />
 
-      {!onboardingOverlay && !rankingOverlay && (
+      {!onboardingOverlay && !rankingOverlay && !evaluationOverlay && (
         <FirstTimeStationGuide
           posto={state.session.assignedPosto}
           eventCode={state.session.eventCode}

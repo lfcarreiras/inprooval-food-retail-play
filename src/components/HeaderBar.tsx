@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Compass, HelpCircle, Lock, LogOut, Trophy, Volume2, VolumeX } from "lucide-react";
+import { Compass, HelpCircle, Lock, LogOut, Star, Trophy, Volume2, VolumeX } from "lucide-react";
 import { POSTOS_OPTIONS } from "@/data/catalog";
 import { AudioEngine } from "@/lib/audioEngine";
 import { LeanLabState, PostoId } from "@/types/lean-lab";
@@ -12,9 +12,11 @@ interface HeaderBarProps {
   onOpenLicense: () => void;
   onToggleOnboarding: () => void;
   onToggleRanking: () => void;
+  onToggleEvaluation: () => void;
   onStartTour: () => void;
   onboardingOpen: boolean;
   rankingOpen: boolean;
+  evaluationOpen: boolean;
   onLogout: () => void;
 }
 
@@ -24,9 +26,11 @@ export function HeaderBar({
   onOpenLicense,
   onToggleOnboarding,
   onToggleRanking,
+  onToggleEvaluation,
   onStartTour,
   onboardingOpen,
   rankingOpen,
+  evaluationOpen,
   onLogout,
 }: HeaderBarProps) {
   const [mounted, setMounted] = useState(false);
@@ -189,8 +193,10 @@ export function HeaderBar({
           state.session.assignedPosto !== "facilitador" &&
           state.session.assignedPosto !== "onboarding" &&
           state.session.assignedPosto !== "ranking_global" &&
+          state.session.assignedPosto !== "avaliacao" &&
           !onboardingOpen &&
-          !rankingOpen && (
+          !rankingOpen &&
+          !evaluationOpen && (
             <button
               onClick={onStartTour}
               className="no-print px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-bold flex items-center gap-1.5 transition"
@@ -200,6 +206,19 @@ export function HeaderBar({
               <span className="hidden sm:inline">Tour</span>
             </button>
           )}
+
+        <button
+          onClick={onToggleEvaluation}
+          className={`no-print px-2.5 py-1.5 rounded-lg border font-bold flex items-center gap-1.5 transition ${
+            evaluationOpen || state.session.assignedPosto === "avaliacao"
+              ? "bg-violet-600 text-white border-violet-600 shadow-sm"
+              : "bg-violet-50 hover:bg-violet-100 text-violet-800 border-violet-200"
+          }`}
+          title="Avaliar a Formação (1 a 10) ou abrir QR Code"
+        >
+          <Star className="w-3.5 h-3.5" />
+          <span className="hidden sm:inline">Avaliar</span>
+        </button>
 
         <button
           onClick={onToggleRanking}
