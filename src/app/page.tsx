@@ -1,5 +1,5 @@
-import { SupermarketPlayApp } from "@/components/SupermarketPlayApp";
+import { notFound } from "next/navigation";
 
-export default function HomePage() {
-  return <SupermarketPlayApp />;
+export default function RootNotFoundPage() {
+  notFound();
 }

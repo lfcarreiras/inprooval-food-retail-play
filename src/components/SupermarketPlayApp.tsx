@@ -21,14 +21,8 @@ import {
 import { LicenseModals } from "@/components/LicenseModals";
 import { MockupReviewOverlay } from "@/components/MockupReviewOverlay";
 import { StationAlertsBanner } from "@/components/NotificationCenter";
-import { PostoId } from "@/types/lean-lab";
 
-interface SupermarketPlayAppProps {
-  initialEventCode?: string;
-  initialPosto?: PostoId;
-}
-
-export function SupermarketPlayApp({ initialEventCode, initialPosto }: SupermarketPlayAppProps) {
+export function SupermarketPlayApp() {
   const { state, actions } = useLeanLabEngine();
   const [licenseOpen, setLicenseOpen] = useState(false);
 
@@ -39,8 +33,6 @@ export function SupermarketPlayApp({ initialEventCode, initialPosto }: Supermark
     return (
       <LoginScreen
         state={state}
-        initialEventCode={initialEventCode}
-        initialPosto={initialPosto}
         onLoginAdmin={actions.loginAsAdmin}
         onLoginTrainer={actions.loginAsTrainer}
         onLoginParticipant={actions.loginAsParticipant}

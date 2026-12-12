@@ -8,35 +8,30 @@ import { LeanLabState, PostoId, UserRole } from "@/types/lean-lab";
 
 interface LoginScreenProps {
   state: LeanLabState;
-  initialEventCode?: string;
-  initialPosto?: PostoId;
   onLoginAdmin: (pin: string) => { ok: boolean; error?: string };
-  onLoginTrainer: (eventCode: string, pin: string) => { ok: boolean; error?: string };
+  onLoginTrainer: (eventCode: string, pin: string) => Promise<{ ok: boolean; error?: string }>;
   onLoginParticipant: (
     eventCode: string,
     posto: PostoId,
     name: string,
     pin?: string
-  ) => { ok: boolean; error?: string };
+  ) => Promise<{ ok: boolean; error?: string }>;
 }
 
 export function LoginScreen({
   state,
-  initialEventCode,
-  initialPosto,
   onLoginAdmin,
   onLoginTrainer,
   onLoginParticipant,
 }: LoginScreenProps) {
   const [roleTab, setRoleTab] = useState<UserRole>("participant");
-  const [eventCode, setEventCode] = useState(
-    initialEventCode || state.registry.events[0]?.eventCode || "INP-2026-X1"
-  );
+  const [eventCode, setEventCode] = useState("");
   const [pin, setPin] = useState("");
   const [showPin, setShowPin] = useState(false);
-  const [selectedPosto, setSelectedPosto] = useState<PostoId>(initialPosto || "cliente_1");
+  const [selectedPosto, setSelectedPosto] = useState<PostoId>("cliente_1");
   const [participantName, setParticipantName] = useState("");
   const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
   const activeEvt = state.registry.events.find(
     (e) => e.eventCode.toUpperCase() === eventCode.trim().toUpperCase()
@@ -52,18 +47,23 @@ export function LoginScreen({
     return true;
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
-    if (roleTab === "admin") {
-      const res = onLoginAdmin(pin);
-      if (!res.ok) setError(res.error || "Credenciais inválidas.");
-    } else if (roleTab === "trainer") {
-      const res = onLoginTrainer(eventCode, pin);
-      if (!res.ok) setError(res.error || "Credenciais inválidas.");
-    } else {
-      const res = onLoginParticipant(eventCode, selectedPosto, participantName, pin);
-      if (!res.ok) setError(res.error || "Não foi possível entrar no evento.");
+    setSubmitting(true);
+    try {
+      if (roleTab === "admin") {
+        const res = onLoginAdmin(pin);
+        if (!res.ok) setError(res.error || "Credenciais inválidas.");
+      } else if (roleTab === "trainer") {
+        const res = await onLoginTrainer(eventCode, pin);
+        if (!res.ok) setError(res.error || "Credenciais inválidas.");
+      } else {
+        const res = await onLoginParticipant(eventCode, selectedPosto, participantName, pin);
+        if (!res.ok) setError(res.error || "Não foi possível entrar no evento.");
+      }
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -171,7 +171,6 @@ export function LoginScreen({
                 type="text"
                 value={eventCode}
                 onChange={(e) => setEventCode(e.target.value.toUpperCase())}
-                placeholder="Ex: INP-2026-X1"
                 className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-mono font-bold uppercase focus:ring-2 focus:ring-sky-500 focus:outline-none"
                 required
               />

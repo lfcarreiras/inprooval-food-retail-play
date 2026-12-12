@@ -335,10 +335,10 @@ export function useLeanLabEngine() {
       }));
     };
 
-    // 1. Same-browser instant BroadcastChannel
+    // 1. Same-browser instant BroadcastChannel (isolated per eventCode)
     let bc: BroadcastChannel | null = null;
     if (typeof BroadcastChannel !== "undefined") {
-      bc = new BroadcastChannel(`retail_play_sync_${activeEventCode}`);
+      bc = new BroadcastChannel(`supermarket_play_sync_${activeEventCode}`);
       bc.onmessage = (ev) => {
         if (ev.data?.sender && ev.data.sender !== tabIdRef.current && ev.data?.shared) {
           applyRemoteShared(ev.data.shared);
@@ -347,7 +347,7 @@ export function useLeanLabEngine() {
       bcRef.current = bc;
     }
 
-    // 2. Supabase Realtime channel + initial Postgres snapshot hydration
+    // 2. Supabase Realtime channel + initial Postgres snapshot hydration (isolated per eventCode)
     const supabase = getSupabaseClient();
     let sbChannel: ReturnType<NonNullable<typeof supabase>["channel"]> | null = null;
     if (supabase) {
@@ -365,7 +365,7 @@ export function useLeanLabEngine() {
         });
 
       sbChannel = supabase
-        .channel(`retail-play:${activeEventCode}`)
+        .channel(`supermarket-play:${activeEventCode}`)
         .on("broadcast", { event: "state_sync" }, ({ payload }) => {
           if (payload?.sender && payload.sender !== tabIdRef.current && payload?.shared) {
             applyRemoteShared(payload.shared);
@@ -1449,10 +1449,63 @@ export function useLeanLabEngine() {
       return { ok: true };
     },
 
-    loginAsTrainer: (eventCode: string, pin: string): { ok: boolean; error?: string } => {
-      const evt = state.registry.events.find(
-        (e) => e.eventCode.toUpperCase() === eventCode.trim().toUpperCase()
-      );
+    loginAsTrainer: async (eventCode: string, pin: string): Promise<{ ok: boolean; error?: string }> => {
+      const code = eventCode.trim().toUpperCase();
+      if (!code) return { ok: false, error: "Introduza o código do evento." };
+
+      const supabase = getSupabaseClient();
+      if (supabase) {
+        try {
+          const { data, error } = await supabase.rpc("rp_validate_login", {
+            p_event_code: code,
+            p_role: "trainer",
+            p_pin: pin.trim(),
+            p_station_code: "facilitador",
+            p_nickname: "",
+          });
+          if (!error && data && typeof data === "object") {
+            const res = data as {
+              ok: boolean;
+              error?: string;
+              event_code?: string;
+              client_name?: string;
+              company_name?: string;
+              starts_at?: string;
+              ends_at?: string;
+            };
+            if (!res.ok) return { ok: false, error: res.error || "Credenciais inválidas." };
+
+            const nextSess: LeanLabState["session"] = {
+              ...state.session,
+              isAuthenticated: true,
+              userName: "Formador",
+              role: "trainer",
+              assignedPosto: "facilitador",
+              eventCode: res.event_code || code,
+              clientName: res.client_name || "Workshop Inprooval",
+              validFrom: res.starts_at ? new Date(res.starts_at).getTime() : Date.now(),
+              validUntil: res.ends_at ? new Date(res.ends_at).getTime() : Date.now() + 4 * 3600000,
+              isLocked: false,
+            };
+            persistSession(nextSess);
+            lastBroadcastJsonRef.current = "";
+            setState((s) => {
+              const base = s.session.eventCode !== nextSess.eventCode ? createInitialState() : s;
+              return {
+                ...base,
+                companyName: res.company_name || base.companyName,
+                registry: s.registry,
+                session: nextSess,
+              };
+            });
+            return { ok: true };
+          }
+        } catch {
+          // fallback to local registry
+        }
+      }
+
+      const evt = state.registry.events.find((e) => e.eventCode.toUpperCase() === code);
       if (!evt) return { ok: false, error: "Código de evento não encontrado." };
       if (evt.isLocked || Date.now() > evt.validUntil) {
         return { ok: false, error: "A licença deste evento expirou ou foi encerrada." };
@@ -1476,30 +1529,88 @@ export function useLeanLabEngine() {
         isLocked: evt.isLocked,
       };
       persistSession(nextSess);
-      setState((s) => ({ ...s, session: nextSess }));
+      lastBroadcastJsonRef.current = "";
+      setState((s) => {
+        const base = s.session.eventCode !== nextSess.eventCode ? createInitialState() : s;
+        return { ...base, registry: s.registry, session: nextSess };
+      });
       return { ok: true };
     },
 
-    loginAsParticipant: (
+    loginAsParticipant: async (
       eventCode: string,
       posto: PostoId,
       participantName: string,
       pin?: string
-    ): { ok: boolean; error?: string } => {
-      const evt = state.registry.events.find(
-        (e) => e.eventCode.toUpperCase() === eventCode.trim().toUpperCase()
-      );
+    ): Promise<{ ok: boolean; error?: string }> => {
+      const code = eventCode.trim().toUpperCase();
+      if (!code) return { ok: false, error: "Introduza o código do evento." };
+      if (!participantName.trim()) {
+        return { ok: false, error: "Introduza o seu nickname para entrar." };
+      }
+      const nick = participantName.trim();
+
+      const supabase = getSupabaseClient();
+      if (supabase) {
+        try {
+          const { data, error } = await supabase.rpc("rp_validate_login", {
+            p_event_code: code,
+            p_role: "participant",
+            p_pin: (pin || "").trim(),
+            p_station_code: posto,
+            p_nickname: nick,
+          });
+          if (!error && data && typeof data === "object") {
+            const res = data as {
+              ok: boolean;
+              error?: string;
+              event_code?: string;
+              client_name?: string;
+              company_name?: string;
+              starts_at?: string;
+              ends_at?: string;
+            };
+            if (!res.ok) return { ok: false, error: res.error || "Não foi possível entrar no evento." };
+
+            const nextSess: LeanLabState["session"] = {
+              ...state.session,
+              isAuthenticated: true,
+              userName: nick,
+              role: "participant",
+              assignedPosto: posto,
+              eventCode: res.event_code || code,
+              clientName: res.client_name || "Workshop Inprooval",
+              validFrom: res.starts_at ? new Date(res.starts_at).getTime() : Date.now(),
+              validUntil: res.ends_at ? new Date(res.ends_at).getTime() : Date.now() + 4 * 3600000,
+              isLocked: false,
+            };
+            persistSession(nextSess);
+            lastBroadcastJsonRef.current = "";
+            setState((s) => {
+              const base = s.session.eventCode !== nextSess.eventCode ? createInitialState() : s;
+              return {
+                ...base,
+                companyName: res.company_name || base.companyName,
+                registry: s.registry,
+                session: nextSess,
+                stationNicknames: { ...base.stationNicknames, [posto]: nick },
+              };
+            });
+            return { ok: true };
+          }
+        } catch {
+          // fallback to local registry
+        }
+      }
+
+      const evt = state.registry.events.find((e) => e.eventCode.toUpperCase() === code);
       if (!evt) return { ok: false, error: "Código de evento não encontrado." };
       if (evt.isLocked || Date.now() > evt.validUntil) {
         return { ok: false, error: "A licença deste evento expirou ou foi encerrada." };
       }
-      if (!participantName.trim()) {
-        return { ok: false, error: "Introduza o seu nickname para entrar." };
-      }
       if (evt.participantPinRequired && (pin || "").trim() !== evt.participantPin) {
         return { ok: false, error: "PIN de participante incorreto." };
       }
-      const nick = participantName.trim();
       const nextSess: LeanLabState["session"] = {
         ...state.session,
         isAuthenticated: true,
@@ -1513,11 +1624,16 @@ export function useLeanLabEngine() {
         isLocked: evt.isLocked,
       };
       persistSession(nextSess);
-      setState((s) => ({
-        ...s,
-        session: nextSess,
-        stationNicknames: { ...s.stationNicknames, [posto]: nick },
-      }));
+      lastBroadcastJsonRef.current = "";
+      setState((s) => {
+        const base = s.session.eventCode !== nextSess.eventCode ? createInitialState() : s;
+        return {
+          ...base,
+          registry: s.registry,
+          session: nextSess,
+          stationNicknames: { ...base.stationNicknames, [posto]: nick },
+        };
+      });
       return { ok: true };
     },
 
@@ -1534,6 +1650,26 @@ export function useLeanLabEngine() {
       setState((s) => {
         const nextReg = updater(structuredClone(s.registry));
         persistRegistry(nextReg);
+
+        const supabase = getSupabaseClient();
+        if (supabase) {
+          nextReg.events.forEach((evt) => {
+            Promise.resolve(
+              supabase.rpc("rp_upsert_event", {
+                p_event_code: evt.eventCode,
+                p_client_name: evt.clientName,
+                p_starts_at: new Date(evt.validFrom).toISOString(),
+                p_ends_at: new Date(evt.validUntil).toISOString(),
+                p_trainer_pin: evt.trainerPin || "2026",
+                p_participant_pin: evt.participantPin || "",
+                p_participant_pin_required: Boolean(evt.participantPinRequired),
+                p_active_observers_count: evt.activeObserversCount ?? 5,
+                p_is_locked: Boolean(evt.isLocked),
+              })
+            ).catch(() => {});
+          });
+        }
+
         const activeEvt = nextReg.events.find((e) => e.eventCode === s.session.eventCode) || nextReg.events[0];
         const nextSess = activeEvt
           ? {
