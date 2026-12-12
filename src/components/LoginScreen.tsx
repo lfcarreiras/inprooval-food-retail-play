@@ -70,7 +70,7 @@ export function LoginScreen({
   return (
     <div className="min-h-screen bg-white relative flex flex-col justify-center items-center px-4 py-8 overflow-y-auto">
       <div
-        className="fixed inset-0 opacity-40 pointer-events-none"
+        className="fixed inset-0 opacity-35 pointer-events-none"
         style={{
           backgroundImage:
             "radial-gradient(#cbd5e1 1px, transparent 1px)",
@@ -78,35 +78,40 @@ export function LoginScreen({
         }}
       />
 
-      <div className="relative z-10 w-full max-w-md bg-white rounded-3xl shadow-xl border border-slate-200/90 overflow-hidden">
+      {/* Artefacto 3D Three.js em marca de água no fundo */}
+      <ThreeCockpitArtifact
+        variant="control"
+        activity={0.35}
+        watermark
+        className="fixed inset-0 w-screen h-screen opacity-25 z-0"
+      />
+
+      <div className="relative z-10 w-full max-w-md bg-white/95 backdrop-blur-sm rounded-3xl shadow-xl border border-slate-200/90 overflow-hidden">
         {/* Cabeçalho Claro Editorial (Identidade inprooval.pt) */}
-        <div className="bg-[#fafafb] text-slate-900 py-5 px-6 border-b border-slate-200 flex items-center justify-between gap-3">
-          <div>
-            <div className="inline-flex items-center gap-2 mb-2">
-              <svg viewBox="14 26 262 46" className="h-5 w-auto" aria-label="Inprooval">
-                <rect x="20" y="32" width="5.5" height="34" fill="#0F172A" />
-                <path d="M 31.5 66 L 31.5 32 L 37 32 L 52 56.5 L 52 32 L 57.5 32 L 57.5 66 L 52 66 L 37 41.5 L 37 66 Z" fill="#0F172A" />
-                <path d="M 63.5 66 L 63.5 32 L 77.5 32 C 84 32, 87.5 35.5, 87.5 42.5 C 87.5 49.5, 84 53, 77.5 53 L 69 53 L 69 66 Z M 69 47.5 L 77 47.5 C 80.5 47.5, 82 45.5, 82 42.5 C 82 39.5, 80.5 37.5, 77 37.5 L 69 37.5 Z" fill="#0F172A" />
-                <path d="M 93.5 66 L 93.5 32 L 107.5 32 C 114 32, 118 35.5, 118 42.5 C 118 47, 115 50.5, 110 51.5 L 119.5 66 L 113 66 L 104.5 53.5 L 99 53.5 L 99 66 Z M 99 48 L 107 48 C 110.5 48, 112.5 46, 112.5 42.5 C 112.5 39, 110.5 37.5, 107 37.5 L 99 37.5 Z" fill="#0F172A" />
-                <g transform="translate(150.5, 49)">
-                  <circle cx="-8" cy="0" r="17" fill="none" stroke="#0F172A" strokeWidth="3.8" />
-                  <circle cx="8" cy="0" r="17" fill="none" stroke="#0EA5E9" strokeWidth="3.8" />
-                  <circle cx="0" cy="0" r="3.2" fill="#10B981" />
-                </g>
-                <path d="M 181.5 32 L 187.5 32 L 195 66 L 202.5 32 L 208.5 32 L 198 66 L 192 66 Z" fill="#0F172A" />
-                <path d="M 214.5 66 L 225 32 L 231 32 L 241.5 66 L 235.5 66 L 233 58 L 223 58 L 220.5 66 Z M 224.5 53 L 231.5 53 L 228 41.5 Z" fill="#0F172A" />
-                <path d="M 247.5 32 L 253 32 L 253 60.5 L 269.5 60.5 L 269.5 66 L 247.5 66 Z" fill="#0F172A" />
-              </svg>
-              <span className="text-xs font-mono font-bold text-sky-600 pl-2 border-l border-slate-300">
-                Supermarket Play
-              </span>
-            </div>
-            <h1 className="text-2xl title-editorial text-slate-900">Portal de Acesso</h1>
-            <p className="text-xs text-slate-500 font-mono mt-0.5">
-              Selecione o seu perfil
-            </p>
+        <div className="bg-[#fafafb]/90 text-slate-900 py-5 px-6 border-b border-slate-200">
+          <div className="inline-flex items-center gap-2 mb-2">
+            <svg viewBox="14 26 262 46" className="h-5 w-auto" aria-label="Inprooval">
+              <rect x="20" y="32" width="5.5" height="34" fill="#0F172A" />
+              <path d="M 31.5 66 L 31.5 32 L 37 32 L 52 56.5 L 52 32 L 57.5 32 L 57.5 66 L 52 66 L 37 41.5 L 37 66 Z" fill="#0F172A" />
+              <path d="M 63.5 66 L 63.5 32 L 77.5 32 C 84 32, 87.5 35.5, 87.5 42.5 C 87.5 49.5, 84 53, 77.5 53 L 69 53 L 69 66 Z M 69 47.5 L 77 47.5 C 80.5 47.5, 82 45.5, 82 42.5 C 82 39.5, 80.5 37.5, 77 37.5 L 69 37.5 Z" fill="#0F172A" />
+              <path d="M 93.5 66 L 93.5 32 L 107.5 32 C 114 32, 118 35.5, 118 42.5 C 118 47, 115 50.5, 110 51.5 L 119.5 66 L 113 66 L 104.5 53.5 L 99 53.5 L 99 66 Z M 99 48 L 107 48 C 110.5 48, 112.5 46, 112.5 42.5 C 112.5 39, 110.5 37.5, 107 37.5 L 99 37.5 Z" fill="#0F172A" />
+              <g transform="translate(150.5, 49)">
+                <circle cx="-8" cy="0" r="17" fill="none" stroke="#0F172A" strokeWidth="3.8" />
+                <circle cx="8" cy="0" r="17" fill="none" stroke="#0EA5E9" strokeWidth="3.8" />
+                <circle cx="0" cy="0" r="3.2" fill="#10B981" />
+              </g>
+              <path d="M 181.5 32 L 187.5 32 L 195 66 L 202.5 32 L 208.5 32 L 198 66 L 192 66 Z" fill="#0F172A" />
+              <path d="M 214.5 66 L 225 32 L 231 32 L 241.5 66 L 235.5 66 L 233 58 L 223 58 L 220.5 66 Z M 224.5 53 L 231.5 53 L 228 41.5 Z" fill="#0F172A" />
+              <path d="M 247.5 32 L 253 32 L 253 60.5 L 269.5 60.5 L 269.5 66 L 247.5 66 Z" fill="#0F172A" />
+            </svg>
+            <span className="text-xs font-mono font-bold text-sky-600 pl-2 border-l border-slate-300">
+              Supermarket Play
+            </span>
           </div>
-          <ThreeCockpitArtifact variant="control" activity={0.4} className="w-24 h-16 border-slate-200 bg-white" />
+          <h1 className="text-2xl title-editorial text-slate-900">Portal de Acesso</h1>
+          <p className="text-xs text-slate-500 font-mono mt-0.5">
+            Selecione o seu perfil
+          </p>
         </div>
 
         {/* Seletor de Perfil (Participante / Formador / Administrador) */}

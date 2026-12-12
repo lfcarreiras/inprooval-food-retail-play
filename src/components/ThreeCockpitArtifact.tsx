@@ -23,6 +23,7 @@ interface ThreeCockpitArtifactProps {
   activity?: number; // 0..1 normalized intensity
   className?: string;
   label?: string;
+  watermark?: boolean;
 }
 
 const PALETTE = {
@@ -39,6 +40,7 @@ export function ThreeCockpitArtifact({
   activity = 0.25,
   className = "w-32 h-16 sm:w-40 sm:h-20",
   label,
+  watermark = false,
 }: ThreeCockpitArtifactProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const liveRef = useRef({ alertLevel, activity });
@@ -67,7 +69,7 @@ export function ThreeCockpitArtifact({
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(38, width / height, 0.1, 100);
-    camera.position.set(0, 0, 5.2);
+    camera.position.set(0, 0, watermark ? 3.9 : 5.2);
 
     const root = new THREE.Group();
     scene.add(root);
@@ -244,12 +246,17 @@ export function ThreeCockpitArtifact({
 
   return (
     <div
-      className={`relative rounded-xl border border-slate-200/80 bg-[#fafafb] overflow-hidden shrink-0 ${className}`}
-      title={label || "Artefacto 3D em tempo real"}
-      aria-label={label || "Artefacto 3D em tempo real"}
+      className={
+        watermark
+          ? `pointer-events-none overflow-hidden ${className}`
+          : `relative rounded-xl border border-slate-200/80 bg-[#fafafb] overflow-hidden shrink-0 ${className}`
+      }
+      title={watermark ? undefined : label || "Artefacto 3D em tempo real"}
+      aria-hidden={watermark ? true : undefined}
+      aria-label={watermark ? undefined : label || "Artefacto 3D em tempo real"}
     >
       <div ref={containerRef} className="w-full h-full" />
-      {label && (
+      {!watermark && label && (
         <span className="pointer-events-none absolute bottom-1 right-1.5 text-[9px] font-mono uppercase tracking-wider text-slate-400">
           {label}
         </span>
