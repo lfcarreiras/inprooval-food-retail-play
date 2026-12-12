@@ -127,7 +127,7 @@ export default function LeanLabAppPage() {
       </main>
 
       <footer className="bg-white border-t border-black/10 px-4 md:px-6 py-2 text-xs text-slate-500 flex justify-between items-center font-mono">
-        <span>Inprooval® Retail Play</span>
+        <span>Inprooval® Supermarket Play</span>
         <span className="text-sky-600 font-bold">inprooval.pt</span>
       </footer>
 

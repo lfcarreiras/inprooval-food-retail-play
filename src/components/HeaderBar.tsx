@@ -88,7 +88,7 @@ export function HeaderBar({
             <path d="M 247.5 32 L 253 32 L 253 60.5 L 269.5 60.5 L 269.5 66 L 247.5 66 Z" fill="#0F172A" />
           </svg>
           <span className="text-xs sm:text-sm font-mono font-bold text-slate-800 tracking-tight pl-2 border-l border-slate-300">
-            Retail Play
+            Supermarket Play
           </span>
         </div>
 

@@ -496,7 +496,7 @@ export function ControlTower({ state, actions }: ControlTowerProps) {
         <div className="hidden print:flex justify-between items-center border-b-2 border-slate-900 pb-2 mb-3">
           <div>
             <div className="text-[10px] font-mono font-bold uppercase tracking-widest text-sky-700">
-              Inprooval® Retail Play · Relatório Oficial de Auditoria &amp; Desempenho
+              Inprooval® Supermarket Play · Relatório Oficial de Auditoria &amp; Desempenho
             </div>
             <h1 className="text-xl font-bold text-slate-900">
               Dashboard de Ronda — Ronda {state.round} ({state.scenario.toUpperCase()})

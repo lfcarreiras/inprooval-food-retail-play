@@ -92,7 +92,7 @@ export function LoginScreen({
                 <path d="M 247.5 32 L 253 32 L 253 60.5 L 269.5 60.5 L 269.5 66 L 247.5 66 Z" fill="#0F172A" />
               </svg>
               <span className="text-xs font-mono font-bold text-sky-600 pl-2 border-l border-slate-300">
-                Retail Play
+                Supermarket Play
               </span>
             </div>
             <h1 className="text-2xl title-editorial text-slate-900">Portal de Acesso</h1>
@@ -300,7 +300,7 @@ export function LoginScreen({
         </form>
 
         <div className="bg-slate-50 border-t border-slate-200 px-6 py-3 flex justify-between items-center text-[11px] font-mono text-slate-500">
-          <span>Inprooval® Retail Play</span>
+          <span>Inprooval® Supermarket Play</span>
           <span className="text-sky-600 font-bold">inprooval.pt</span>
         </div>
       </div>

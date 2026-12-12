@@ -15,7 +15,7 @@ const jetbrains = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Inprooval® Retail Play — Cockpits Operacionais & Simulação",
+  title: "Inprooval® Supermarket Play — Cockpits Operacionais & Simulação",
   description: "Simulador Operacional End-to-End com Torre de Controlo, Telemetria em Tempo Real e Cockpits Digitais.",
 };
 

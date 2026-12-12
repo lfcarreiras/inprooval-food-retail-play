@@ -64,7 +64,7 @@ export function MockupReviewOverlay({ activeStationLabel }: MockupReviewOverlayP
 
   const handleCopyToChat = () => {
     if (!desc.trim() || !pending) return;
-    const promptText = `### Ajuste solicitado no Mockup Inprooval® Retail Play:\n1. **[${category}]** em \`${pending.target}\`: ${desc.trim()}`;
+    const promptText = `### Ajuste solicitado no Mockup Inprooval® Supermarket Play:\n1. **[${category}]** em \`${pending.target}\`: ${desc.trim()}`;
     navigator.clipboard?.writeText(promptText).catch(() => {});
     setPending(null);
     setCopiedToast(true);
