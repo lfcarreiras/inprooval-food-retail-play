@@ -128,7 +128,11 @@ export function SupermarketPlayApp() {
 
         {state.session.assignedPosto === "gestao_licencas" &&
           state.session.role === "admin" && (
-            <AdminDashboardCockpit state={state} onUpdateRegistry={actions.updateRegistry} />
+            <AdminDashboardCockpit
+              state={state}
+              onUpdateRegistry={actions.updateRegistry}
+              onSetCompanyName={actions.setCompanyName}
+            />
           )}
         {state.session.assignedPosto === "facilitador" &&
           (state.session.role === "admin" || state.session.role === "trainer") && (

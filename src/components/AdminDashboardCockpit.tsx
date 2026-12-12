@@ -13,8 +13,13 @@ import {
   Lock,
   Unlock,
   Sparkles,
+  Pencil,
+  Trash2,
+  X,
+  Save,
 } from "lucide-react";
 import { getSupabaseClient } from "@/lib/supabaseClient";
+import { POSTOS_OPTIONS } from "@/data/catalog";
 import { AccessRegistry, EventLicenseRecord, LeanLabState } from "@/types/lean-lab";
 
 interface AdminParticipantRow {
@@ -66,6 +71,7 @@ interface AdminEventRow {
 interface AdminDashboardCockpitProps {
   state: LeanLabState;
   onUpdateRegistry: (updater: (prev: AccessRegistry) => AccessRegistry) => void;
+  onSetCompanyName?: (name: string) => void;
 }
 
 function toLocalDatetimeInput(ts: number): string {
@@ -88,7 +94,7 @@ function randomPassword(len = 8): string {
   return out;
 }
 
-export function AdminDashboardCockpit({ state, onUpdateRegistry }: AdminDashboardCockpitProps) {
+export function AdminDashboardCockpit({ state, onUpdateRegistry, onSetCompanyName }: AdminDashboardCockpitProps) {
   const [activeTab, setActiveTab] = useState<"licenses" | "users" | "results" | "logs">("licenses");
   const [events, setEvents] = useState<AdminEventRow[]>([]);
   const [loading, setLoading] = useState(false);
@@ -112,6 +118,26 @@ export function AdminDashboardCockpit({ state, onUpdateRegistry }: AdminDashboar
   const [activeObserversCount, setActiveObserversCount] = useState(5);
   const [formError, setFormError] = useState("");
   const [saving, setSaving] = useState(false);
+
+  // Edit Event modal state
+  const [editingEvt, setEditingEvt] = useState<AdminEventRow | null>(null);
+  const [editClientName, setEditClientName] = useState("");
+  const [editCompanyName, setEditCompanyName] = useState("");
+  const [editLicenseType, setEditLicenseType] = useState<"workshop" | "trial">("workshop");
+  const [editTrialName, setEditTrialName] = useState("");
+  const [editTrialEmail, setEditTrialEmail] = useState("");
+  const [editTrainerPin, setEditTrainerPin] = useState("");
+  const [editPartPinReq, setEditPartPinReq] = useState(true);
+  const [editPartPin, setEditPartPin] = useState("");
+  const [editObsCount, setEditObsCount] = useState(5);
+  const [editStartsAt, setEditStartsAt] = useState("");
+  const [editEndsAt, setEditEndsAt] = useState("");
+  const [editSaving, setEditSaving] = useState(false);
+
+  // Inline participant edit state (Tab 2 & Modal)
+  const [editingPartId, setEditingPartId] = useState<string | null>(null);
+  const [editPartNickname, setEditPartNickname] = useState("");
+  const [editPartStation, setEditPartStation] = useState("");
 
   const loadOverview = useCallback(async () => {
     setLoading(true);
@@ -278,6 +304,188 @@ export function AdminDashboardCockpit({ state, onUpdateRegistry }: AdminDashboar
       return reg;
     });
     await loadOverview();
+  };
+
+  const openEditModal = (evt: AdminEventRow) => {
+    setEditingEvt(evt);
+    setEditClientName(evt.client_name || "");
+    setEditCompanyName(evt.company_name || evt.rounds?.[0]?.company_name || "");
+    setEditLicenseType(evt.license_type || "workshop");
+    setEditTrialName(evt.trial_contact_name || "");
+    setEditTrialEmail(evt.trial_contact_email || "");
+    setEditTrainerPin(evt.trainer_pin || "");
+    setEditPartPinReq(evt.participant_pin_required);
+    setEditPartPin(evt.participant_pin || "");
+    setEditObsCount(evt.active_observers_count || 5);
+    setEditStartsAt(toLocalDatetimeInput(new Date(evt.starts_at).getTime()));
+    setEditEndsAt(toLocalDatetimeInput(new Date(evt.ends_at).getTime()));
+  };
+
+  const handleSaveEditEvent = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingEvt) return;
+    const fromTs = new Date(editStartsAt).getTime();
+    const untilTs = new Date(editEndsAt).getTime();
+    if (Number.isNaN(fromTs) || Number.isNaN(untilTs) || untilTs <= fromTs) {
+      setFeedback("Erro: A data de fim deve ser posterior à data de início.");
+      return;
+    }
+
+    setEditSaving(true);
+    try {
+      const cleanClient = editClientName.trim() || editingEvt.client_name;
+      const cleanCompany = editCompanyName.trim();
+      const supabase = getSupabaseClient();
+      if (supabase) {
+        await supabase.rpc("rp_upsert_event", {
+          p_event_code: editingEvt.event_code,
+          p_client_name: cleanClient,
+          p_starts_at: new Date(fromTs).toISOString(),
+          p_ends_at: new Date(untilTs).toISOString(),
+          p_trainer_pin: editTrainerPin.trim() || "2026",
+          p_participant_pin: editPartPin.trim(),
+          p_participant_pin_required: editPartPinReq,
+          p_active_observers_count: editObsCount,
+          p_is_locked: editingEvt.is_locked,
+          p_license_type: editLicenseType,
+          p_trial_contact_name: editTrialName.trim(),
+          p_trial_contact_email: editTrialEmail.trim(),
+        });
+        if (cleanCompany) {
+          await supabase.rpc("rp_update_event_company", {
+            p_event_code: editingEvt.event_code,
+            p_company_name: cleanCompany,
+          });
+        }
+      }
+
+      onUpdateRegistry((reg) => {
+        const idx = reg.events.findIndex((x) => x.eventCode === editingEvt.event_code);
+        if (idx >= 0) {
+          reg.events[idx] = {
+            ...reg.events[idx],
+            clientName: cleanClient,
+            licenseType: editLicenseType,
+            trialContactName: editTrialName.trim(),
+            trialContactEmail: editTrialEmail.trim(),
+            trainerPin: editTrainerPin.trim() || "2026",
+            participantPinRequired: editPartPinReq,
+            participantPin: editPartPin.trim(),
+            activeObserversCount: editObsCount,
+            validFrom: fromTs,
+            validUntil: untilTs,
+          };
+        }
+        return reg;
+      });
+
+      if (cleanCompany && onSetCompanyName && state.session.eventCode === editingEvt.event_code) {
+        onSetCompanyName(cleanCompany);
+      }
+
+      setEvents((prev) =>
+        prev.map((ev) =>
+          ev.event_code === editingEvt.event_code
+            ? {
+                ...ev,
+                client_name: cleanClient,
+                company_name: cleanCompany || ev.company_name,
+                license_type: editLicenseType,
+                trial_contact_name: editTrialName.trim(),
+                trial_contact_email: editTrialEmail.trim(),
+                trainer_pin: editTrainerPin.trim() || "2026",
+                participant_pin_required: editPartPinReq,
+                participant_pin: editPartPin.trim(),
+                active_observers_count: editObsCount,
+                starts_at: new Date(fromTs).toISOString(),
+                ends_at: new Date(untilTs).toISOString(),
+              }
+            : ev
+        )
+      );
+      setFeedback(`Evento ${editingEvt.event_code} atualizado com sucesso.`);
+      setEditingEvt(null);
+      await loadOverview();
+    } finally {
+      setEditSaving(false);
+    }
+  };
+
+  const handleDeleteEvent = async (evt: AdminEventRow) => {
+    if (!window.confirm(`Tem a certeza que pretende eliminar o evento ${evt.event_code} (${evt.client_name}) e todos os seus dados?`)) {
+      return;
+    }
+    const supabase = getSupabaseClient();
+    if (supabase) {
+      await supabase.rpc("rp_delete_event", { p_event_code: evt.event_code });
+    }
+    onUpdateRegistry((reg) => {
+      reg.events = reg.events.filter((x) => x.eventCode !== evt.event_code);
+      return reg;
+    });
+    setEvents((prev) => prev.filter((x) => x.event_code !== evt.event_code));
+    if (editingEvt?.event_code === evt.event_code) setEditingEvt(null);
+    setFeedback(`Evento ${evt.event_code} eliminado.`);
+  };
+
+  const handleSaveParticipant = async (evtCode: string, partId: string) => {
+    if (!editPartNickname.trim()) return;
+    const supabase = getSupabaseClient();
+    if (supabase) {
+      await supabase.rpc("rp_update_participant", {
+        p_participant_id: partId,
+        p_nickname: editPartNickname.trim(),
+        p_station_code: editPartStation,
+      });
+    }
+    setEvents((prev) =>
+      prev.map((ev) =>
+        ev.event_code !== evtCode
+          ? ev
+          : {
+              ...ev,
+              participants: ev.participants.map((p) =>
+                p.id === partId
+                  ? { ...p, nickname: editPartNickname.trim(), station_code: editPartStation }
+                  : p
+              ),
+            }
+      )
+    );
+    if (editingEvt && editingEvt.event_code === evtCode) {
+      setEditingEvt({
+        ...editingEvt,
+        participants: editingEvt.participants.map((p) =>
+          p.id === partId
+            ? { ...p, nickname: editPartNickname.trim(), station_code: editPartStation }
+            : p
+        ),
+      });
+    }
+    setEditingPartId(null);
+    setFeedback("Participante atualizado.");
+  };
+
+  const handleDeleteParticipant = async (evtCode: string, partId: string, nickname: string) => {
+    if (!window.confirm(`Eliminar o participante "${nickname}" do evento ${evtCode}?`)) return;
+    const supabase = getSupabaseClient();
+    if (supabase) {
+      await supabase.rpc("rp_delete_participant", { p_participant_id: partId });
+    }
+    setEvents((prev) =>
+      prev.map((ev) =>
+        ev.event_code !== evtCode
+          ? ev
+          : { ...ev, participants: ev.participants.filter((p) => p.id !== partId) }
+      )
+    );
+    if (editingEvt && editingEvt.event_code === evtCode) {
+      setEditingEvt({
+        ...editingEvt,
+        participants: editingEvt.participants.filter((p) => p.id !== partId),
+      });
+    }
+    setFeedback(`Participante "${nickname}" removido.`);
   };
 
   const totalParticipants = useMemo(
@@ -722,13 +930,29 @@ export function AdminDashboardCockpit({ state, onUpdateRegistry }: AdminDashboar
                           {statusLabel}
                         </span>
                       </td>
-                      <td className="py-2.5 text-right space-x-1">
+                      <td className="py-2.5 text-right whitespace-nowrap space-x-1">
+                        <button
+                          onClick={() => openEditModal(evt)}
+                          className="px-2 py-1 rounded border border-sky-200 bg-sky-50 hover:bg-sky-100 text-sky-800 text-[11px] font-mono font-bold inline-flex items-center gap-1"
+                          title="Editar evento, empresa, formador e participantes"
+                        >
+                          <Pencil className="w-3 h-3" />
+                          <span>Editar</span>
+                        </button>
                         <button
                           onClick={() => handleToggleLock(evt)}
                           className="px-2 py-1 rounded border border-slate-200 hover:bg-slate-100 text-[11px] font-mono font-bold inline-flex items-center gap-1"
+                          title={evt.is_locked ? "Reativar evento" : "Bloquear evento"}
                         >
                           {evt.is_locked ? <Unlock className="w-3 h-3" /> : <Lock className="w-3 h-3" />}
                           <span>{evt.is_locked ? "Reativar" : "Bloquear"}</span>
+                        </button>
+                        <button
+                          onClick={() => handleDeleteEvent(evt)}
+                          className="px-2 py-1 rounded border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 text-[11px] font-mono font-bold inline-flex items-center gap-1"
+                          title="Eliminar evento"
+                        >
+                          <Trash2 className="w-3 h-3" />
                         </button>
                       </td>
                     </tr>
@@ -747,35 +971,113 @@ export function AdminDashboardCockpit({ state, onUpdateRegistry }: AdminDashboar
           <table className="w-full text-left border-collapse text-xs">
             <thead>
               <tr className="border-b border-slate-200 text-[10px] font-mono uppercase text-slate-500">
-                <th className="py-2 pr-3">Evento</th>
+                <th className="py-2 pr-3">Evento / Empresa</th>
                 <th className="py-2 pr-3">Tipo</th>
                 <th className="py-2 pr-3">Nickname / Utilizador</th>
                 <th className="py-2 pr-3">Posto Atribuído</th>
-                <th className="py-2">Data / Hora de Entrada</th>
+                <th className="py-2 pr-3">Data / Hora de Entrada</th>
+                <th className="py-2 text-right">Ações</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
               {filteredEvents.flatMap((evt) =>
                 (evt.participants || []).length === 0 ? (
                   <tr key={`${evt.id}-empty`}>
-                    <td className="py-2.5 pr-3 font-mono font-bold">{evt.event_code}</td>
+                    <td className="py-2.5 pr-3 font-mono font-bold">
+                      <div>{evt.event_code}</div>
+                      <div className="text-[10px] font-normal text-slate-500">{evt.company_name || evt.client_name}</div>
+                    </td>
                     <td className="py-2.5 pr-3 font-mono text-slate-500">{evt.license_type}</td>
-                    <td colSpan={3} className="py-2.5 text-slate-400 italic">
-                      Nenhum participante registado até ao momento neste evento.
+                    <td colSpan={4} className="py-2.5 text-slate-400 italic">
+                      Nenhum participante registado até ao momento neste evento (PIN Formador: {evt.trainer_pin}).
                     </td>
                   </tr>
                 ) : (
-                  evt.participants.map((p) => (
-                    <tr key={p.id} className="hover:bg-slate-50/70">
-                      <td className="py-2.5 pr-3 font-mono font-bold text-slate-900">{evt.event_code}</td>
-                      <td className="py-2.5 pr-3 font-mono text-[11px] uppercase text-slate-500">{evt.license_type}</td>
-                      <td className="py-2.5 pr-3 font-semibold text-slate-900">{p.nickname}</td>
-                      <td className="py-2.5 pr-3 font-mono text-sky-700">{p.station_code}</td>
-                      <td className="py-2.5 font-mono text-slate-500">
-                        {new Date(p.joined_at).toLocaleString("pt-PT")}
-                      </td>
-                    </tr>
-                  ))
+                  evt.participants.map((p) => {
+                    const isEditing = editingPartId === p.id;
+                    return (
+                      <tr key={p.id} className="hover:bg-slate-50/70">
+                        <td className="py-2.5 pr-3 font-mono font-bold text-slate-900">
+                          <div>{evt.event_code}</div>
+                          <div className="text-[10px] font-normal text-slate-500">{evt.company_name || evt.client_name}</div>
+                        </td>
+                        <td className="py-2.5 pr-3 font-mono text-[11px] uppercase text-slate-500">{evt.license_type}</td>
+                        <td className="py-2.5 pr-3 font-semibold text-slate-900">
+                          {isEditing ? (
+                            <input
+                              type="text"
+                              value={editPartNickname}
+                              onChange={(e) => setEditPartNickname(e.target.value)}
+                              className="bg-white border border-sky-300 rounded px-2 py-1 text-xs w-40"
+                            />
+                          ) : (
+                            p.nickname
+                          )}
+                        </td>
+                        <td className="py-2.5 pr-3 font-mono text-sky-700">
+                          {isEditing ? (
+                            <select
+                              value={editPartStation}
+                              onChange={(e) => setEditPartStation(e.target.value)}
+                              className="bg-white border border-sky-300 rounded px-2 py-1 text-xs"
+                            >
+                              {POSTOS_OPTIONS.filter(
+                                (o) => o.value !== "gestao_licencas" && o.value !== "facilitador" && o.value !== "onboarding"
+                              ).map((o) => (
+                                <option key={o.value} value={o.value}>
+                                  {o.label}
+                                </option>
+                              ))}
+                            </select>
+                          ) : (
+                            p.station_code
+                          )}
+                        </td>
+                        <td className="py-2.5 pr-3 font-mono text-slate-500">
+                          {new Date(p.joined_at).toLocaleString("pt-PT")}
+                        </td>
+                        <td className="py-2.5 text-right whitespace-nowrap space-x-1">
+                          {isEditing ? (
+                            <>
+                              <button
+                                onClick={() => handleSaveParticipant(evt.event_code, p.id)}
+                                className="px-2 py-1 rounded bg-emerald-600 text-white text-[11px] font-mono font-bold inline-flex items-center gap-1"
+                              >
+                                <Save className="w-3 h-3" />
+                                <span>Guardar</span>
+                              </button>
+                              <button
+                                onClick={() => setEditingPartId(null)}
+                                className="px-2 py-1 rounded border border-slate-200 text-slate-600 text-[11px] font-mono"
+                              >
+                                Cancelar
+                              </button>
+                            </>
+                          ) : (
+                            <>
+                              <button
+                                onClick={() => {
+                                  setEditingPartId(p.id);
+                                  setEditPartNickname(p.nickname);
+                                  setEditPartStation(p.station_code);
+                                }}
+                                className="px-2 py-1 rounded border border-sky-200 bg-sky-50 hover:bg-sky-100 text-sky-800 text-[11px] font-mono font-bold inline-flex items-center gap-1"
+                              >
+                                <Pencil className="w-3 h-3" />
+                                <span>Editar</span>
+                              </button>
+                              <button
+                                onClick={() => handleDeleteParticipant(evt.event_code, p.id, p.nickname)}
+                                className="px-2 py-1 rounded border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 text-[11px] font-mono font-bold inline-flex items-center gap-1"
+                              >
+                                <Trash2 className="w-3 h-3" />
+                              </button>
+                            </>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })
                 )
               )}
             </tbody>
@@ -874,6 +1176,307 @@ export function AdminDashboardCockpit({ state, onUpdateRegistry }: AdminDashboar
               ))}
             </div>
           )}
+        </div>
+      )}
+
+      {/* MODAL DE EDIÇÃO COMPLETA DO EVENTO (CONTEÚDO, EMPRESA, FORMADOR & PARTICIPANTES) */}
+      {editingEvt && (
+        <div
+          className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 overflow-y-auto"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Editar Evento ${editingEvt.event_code}`}
+        >
+          <div className="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-3xl w-full overflow-hidden my-auto">
+            <div className="bg-slate-900 text-white px-5 py-3.5 flex items-center justify-between">
+              <div>
+                <div className="text-[11px] font-mono text-sky-400 uppercase">Editar Evento &amp; Acessos</div>
+                <h3 className="text-base font-heading font-bold">{editingEvt.event_code}</h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setEditingEvt(null)}
+                className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveEditEvent} className="p-5 space-y-4 text-xs">
+              <div className="grid sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">
+                    Cliente / Ação de Formação
+                  </label>
+                  <input
+                    type="text"
+                    value={editClientName}
+                    onChange={(e) => setEditClientName(e.target.value)}
+                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 font-semibold text-slate-900"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">
+                    Empresa Fictícia / Contexto em Uso
+                  </label>
+                  <input
+                    type="text"
+                    value={editCompanyName}
+                    onChange={(e) => setEditCompanyName(e.target.value)}
+                    placeholder="Ex: Supermercado Atlântico"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 font-semibold text-slate-900"
+                  />
+                </div>
+              </div>
+
+              <div className="grid sm:grid-cols-3 gap-3">
+                <div>
+                  <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">
+                    Tipo de Licença
+                  </label>
+                  <select
+                    value={editLicenseType}
+                    onChange={(e) => setEditLicenseType(e.target.value as "workshop" | "trial")}
+                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 font-semibold"
+                  >
+                    <option value="workshop">Workshop</option>
+                    <option value="trial">Trial</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">
+                    Início da Licença
+                  </label>
+                  <input
+                    type="datetime-local"
+                    value={editStartsAt}
+                    onChange={(e) => setEditStartsAt(e.target.value)}
+                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">
+                    Fim da Licença
+                  </label>
+                  <input
+                    type="datetime-local"
+                    value={editEndsAt}
+                    onChange={(e) => setEditEndsAt(e.target.value)}
+                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2"
+                  />
+                </div>
+              </div>
+
+              {editLicenseType === "trial" && (
+                <div className="grid sm:grid-cols-2 gap-3 p-3 rounded-xl bg-sky-50 border border-sky-200">
+                  <div>
+                    <label className="block text-[10px] font-bold text-sky-900 uppercase mb-1">
+                      Nome Contacto Trial
+                    </label>
+                    <input
+                      type="text"
+                      value={editTrialName}
+                      onChange={(e) => setEditTrialName(e.target.value)}
+                      className="w-full bg-white border border-sky-200 rounded-lg px-3 py-1.5"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-bold text-sky-900 uppercase mb-1">
+                      Email Contacto Trial
+                    </label>
+                    <input
+                      type="email"
+                      value={editTrialEmail}
+                      onChange={(e) => setEditTrialEmail(e.target.value)}
+                      className="w-full bg-white border border-sky-200 rounded-lg px-3 py-1.5"
+                    />
+                  </div>
+                </div>
+              )}
+
+              <div className="grid sm:grid-cols-3 gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <div>
+                  <label className="block text-[10px] font-bold text-slate-600 uppercase mb-1">
+                    Password Formador
+                  </label>
+                  <div className="flex gap-1">
+                    <input
+                      type="text"
+                      value={editTrainerPin}
+                      onChange={(e) => setEditTrainerPin(e.target.value)}
+                      className="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 font-mono font-bold"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setEditTrainerPin(randomPassword(8))}
+                      className="px-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-100"
+                      title="Gerar nova password"
+                    >
+                      <RefreshCw className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+                <div>
+                  <label className="block text-[10px] font-bold text-slate-600 uppercase mb-1">
+                    Password Participantes
+                  </label>
+                  <div className="flex gap-1">
+                    <input
+                      type="text"
+                      value={editPartPin}
+                      disabled={!editPartPinReq}
+                      onChange={(e) => setEditPartPin(e.target.value)}
+                      className="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 font-mono font-bold disabled:opacity-50"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setEditPartPin(randomPassword(8))}
+                      className="px-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-100"
+                      title="Gerar nova password"
+                    >
+                      <RefreshCw className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                  <label className="inline-flex items-center gap-1.5 mt-1 text-[10px] text-slate-500">
+                    <input
+                      type="checkbox"
+                      checked={editPartPinReq}
+                      onChange={(e) => setEditPartPinReq(e.target.checked)}
+                    />
+                    <span>Exigir PIN aos participantes</span>
+                  </label>
+                </div>
+                <div>
+                  <label className="block text-[10px] font-bold text-slate-600 uppercase mb-1">
+                    Observadores Ativos
+                  </label>
+                  <select
+                    value={editObsCount}
+                    onChange={(e) => setEditObsCount(Number(e.target.value))}
+                    className="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 font-bold"
+                  >
+                    {[1, 2, 3, 4, 5].map((n) => (
+                      <option key={n} value={n}>
+                        {n} {n === 1 ? "Observador" : "Observadores"}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              {/* Participantes inscritos neste evento */}
+              <div className="space-y-2">
+                <div className="text-[10px] font-bold text-slate-500 uppercase">
+                  Participantes Inscritos ({editingEvt.participants?.length || 0})
+                </div>
+                {(editingEvt.participants || []).length === 0 ? (
+                  <p className="text-xs text-slate-400 italic">Sem participantes inscritos neste evento.</p>
+                ) : (
+                  <div className="max-h-40 overflow-y-auto border border-slate-200 rounded-xl divide-y divide-slate-100">
+                    {editingEvt.participants.map((p) => {
+                      const isEditingP = editingPartId === p.id;
+                      return (
+                        <div key={p.id} className="px-3 py-2 flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-2 min-w-0">
+                            {isEditingP ? (
+                              <>
+                                <input
+                                  type="text"
+                                  value={editPartNickname}
+                                  onChange={(e) => setEditPartNickname(e.target.value)}
+                                  className="border border-sky-300 rounded px-2 py-1 text-xs w-32"
+                                />
+                                <select
+                                  value={editPartStation}
+                                  onChange={(e) => setEditPartStation(e.target.value)}
+                                  className="border border-sky-300 rounded px-2 py-1 text-xs"
+                                >
+                                  {POSTOS_OPTIONS.filter(
+                                    (o) => o.value !== "gestao_licencas" && o.value !== "facilitador" && o.value !== "onboarding"
+                                  ).map((o) => (
+                                    <option key={o.value} value={o.value}>
+                                      {o.short}
+                                    </option>
+                                  ))}
+                                </select>
+                              </>
+                            ) : (
+                              <>
+                                <span className="font-semibold text-slate-900">{p.nickname}</span>
+                                <span className="font-mono text-[11px] text-sky-700 bg-sky-50 px-2 py-0.5 rounded">
+                                  {p.station_code}
+                                </span>
+                              </>
+                            )}
+                          </div>
+                          <div className="flex items-center gap-1 shrink-0">
+                            {isEditingP ? (
+                              <button
+                                type="button"
+                                onClick={() => handleSaveParticipant(editingEvt.event_code, p.id)}
+                                className="px-2 py-1 rounded bg-emerald-600 text-white text-[11px] font-mono font-bold"
+                              >
+                                Guardar
+                              </button>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setEditingPartId(p.id);
+                                  setEditPartNickname(p.nickname);
+                                  setEditPartStation(p.station_code);
+                                }}
+                                className="p-1.5 rounded border border-sky-200 text-sky-700 hover:bg-sky-50"
+                                title="Editar participante"
+                              >
+                                <Pencil className="w-3 h-3" />
+                              </button>
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteParticipant(editingEvt.event_code, p.id, p.nickname)}
+                              className="p-1.5 rounded border border-red-200 text-red-700 hover:bg-red-50"
+                              title="Eliminar participante"
+                            >
+                              <Trash2 className="w-3 h-3" />
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
+              <div className="pt-3 border-t border-slate-200 flex items-center justify-between gap-2">
+                <button
+                  type="button"
+                  onClick={() => handleDeleteEvent(editingEvt)}
+                  className="px-3 py-2 rounded-xl border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 font-mono font-bold inline-flex items-center gap-1.5"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  <span>Eliminar Evento</span>
+                </button>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setEditingEvt(null)}
+                    className="px-4 py-2 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-100 font-mono font-bold"
+                  >
+                    Cancelar
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={editSaving}
+                    className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-mono font-bold inline-flex items-center gap-1.5"
+                  >
+                    <Save className="w-3.5 h-3.5" />
+                    <span>{editSaving ? "A guardar..." : "Guardar Alterações"}</span>
+                  </button>
+                </div>
+              </div>
+            </form>
+          </div>
         </div>
       )}
     </section>
