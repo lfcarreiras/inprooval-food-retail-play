@@ -40,7 +40,7 @@ export function ClienteCockpit({ cliNum, state, actions }: StationProps & { cliN
       </div>
 
       {/* 4 KPIs do Cliente */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
+      <div data-tour="tour-obs-mudas" className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
         <div className="kpi-card p-2.5 sm:p-3 border-l-4 border-l-amber-500">
           <div className="text-[10px] font-mono font-bold text-slate-400 uppercase">Listas Concluídas</div>
           <div className="text-lg sm:text-xl font-mono font-bold text-slate-900 mt-0.5">{stats.listasConcluidas} / 20</div>
@@ -62,7 +62,7 @@ export function ClienteCockpit({ cliNum, state, actions }: StationProps & { cliN
       </div>
 
       {/* Banner Campainha de Rutura */}
-      <div className="bg-red-50 border border-red-200 rounded-xl p-2.5 sm:p-3 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+      <div data-tour="tour-cliente-rutura" className="bg-red-50 border border-red-200 rounded-xl p-2.5 sm:p-3 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
         <div>
           <h3 className="text-xs sm:text-sm font-bold text-red-900">Falta algum produto na loja ou na cafetaria?</h3>
           <p className="text-[11px] text-red-700">Toque a campainha para alertar o operador de loja e registar a falha</p>
@@ -77,7 +77,7 @@ export function ClienteCockpit({ cliNum, state, actions }: StationProps & { cliN
       </div>
 
       {/* Artigos da Lista de Compras */}
-      <div className="kpi-card p-3 sm:p-4 space-y-2.5">
+      <div data-tour="tour-cliente-lista" className="kpi-card p-3 sm:p-4 space-y-2.5">
         <div className="flex flex-wrap justify-between items-center gap-2">
           <h3 className="text-xs sm:text-sm font-bold text-slate-900">Artigos da Lista de Compras</h3>
           <div className="flex items-center gap-2 text-xs font-mono">
@@ -155,7 +155,7 @@ export function ClienteCockpit({ cliNum, state, actions }: StationProps & { cliN
         </div>
 
         {/* Check-out & VOC */}
-        <div className="pt-4 border-t border-slate-200 space-y-3">
+        <div data-tour="tour-cliente-voc" className="pt-4 border-t border-slate-200 space-y-3">
           <div className="text-xs font-bold text-slate-700">Check-Out &amp; Avaliação da Satisfação (VOC)</div>
           <div className="grid grid-cols-3 gap-2">
             {(
@@ -211,7 +211,7 @@ export function LojaCockpit({ state, actions }: StationProps) {
         </div>
       </div>
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
+      <div data-tour="tour-obs-mudas" className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
         <div className="kpi-card p-2.5 sm:p-3 border-l-4 border-l-red-500">
           <div className="text-[10px] font-mono font-bold text-slate-400 uppercase">Lineares em Rutura</div>
           <div className="text-lg sm:text-xl font-mono font-bold text-red-600 mt-0.5">{ruturasCount} / 36</div>
@@ -238,6 +238,7 @@ export function LojaCockpit({ state, actions }: StationProps) {
             <span>Envios do Armazém (Prontos a Repor Linear)</span>
           </h3>
           <button
+            data-tour="tour-loja-pre-rutura"
             onClick={actions.solicitarReposicaoTodosBaixos}
             className="touch-btn px-3 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-lg text-xs font-mono font-bold"
           >
@@ -292,7 +293,7 @@ export function LojaCockpit({ state, actions }: StationProps) {
       </div>
 
       {/* Grelha dos 36 SKUs */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 max-h-[300px] sm:max-h-[420px] overflow-y-auto pr-1">
+      <div data-tour="tour-loja-lineares" className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 max-h-[300px] sm:max-h-[420px] overflow-y-auto pr-1">
         {filteredProducts.map((p) => {
           const stk = state.stocksLoja[p.id] ?? 0;
           const arm = state.stocksArmazem[p.id] ?? 0;
@@ -348,7 +349,7 @@ export function CafetariaCockpit({ state, actions }: StationProps) {
         </div>
       </div>
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
+      <div data-tour="tour-obs-mudas" className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
         <div className="kpi-card p-2.5 sm:p-3 border-l-4 border-l-amber-500">
           <div className="text-[10px] font-mono font-bold text-slate-400 uppercase">Cafés Servidos (20s)</div>
           <div className="text-lg sm:text-xl font-mono font-bold text-slate-900 mt-0.5">{state.cockpitStats.caf.cafesServidos} un.</div>
@@ -370,7 +371,7 @@ export function CafetariaCockpit({ state, actions }: StationProps) {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-4">
-        <div className="kpi-card p-3 sm:p-4 space-y-2.5">
+        <div data-tour="tour-cafetaria-espresso" className="kpi-card p-3 sm:p-4 space-y-2.5">
           <div className="flex justify-between items-center">
             <h3 className="text-sm sm:text-base font-bold text-slate-900">Máquina de Café Espresso</h3>
             <span className="text-xs font-mono px-2 py-0.5 rounded bg-slate-100 border border-slate-200">
@@ -393,7 +394,7 @@ export function CafetariaCockpit({ state, actions }: StationProps) {
           </button>
         </div>
 
-        <div className="kpi-card p-3 sm:p-4 space-y-2.5">
+        <div data-tour="tour-cafetaria-pizzas" className="kpi-card p-3 sm:p-4 space-y-2.5">
           <h3 className="text-base font-bold text-slate-900">Pizzas Prontas em Balcão</h3>
           <div className="grid grid-cols-2 gap-3">
             <div className="p-3 bg-slate-50 rounded-lg border border-slate-200">
@@ -451,7 +452,7 @@ export function PizzariaCockpit({ state, actions }: StationProps) {
         </div>
       </div>
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
+      <div data-tour="tour-obs-mudas" className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
         <div className="kpi-card p-2.5 sm:p-3 border-l-4 border-l-amber-500">
           <div className="text-[10px] font-mono font-bold text-slate-400 uppercase">Pizzas Confeccionadas</div>
           <div className="text-lg sm:text-xl font-mono font-bold text-slate-900 mt-0.5">{state.cockpitStats.piz.pizzasConfeccionadas} un.</div>
@@ -492,7 +493,7 @@ export function PizzariaCockpit({ state, actions }: StationProps) {
 
       <div className="kpi-card p-3 border-l-4 border-l-sky-500 space-y-1.5">
         <div className="text-xs sm:text-sm font-bold text-slate-900">Sinalizar Necessidade de Bases / Ingredientes à Fábrica</div>
-        <div className="flex flex-wrap gap-1.5">
+        <div data-tour="tour-pizzaria-bases" className="flex flex-wrap gap-1.5">
           <button onClick={() => actions.encomendarBasesPizzaria(4)} className="px-2.5 py-1.5 bg-sky-600 hover:bg-sky-500 text-white rounded-lg text-[11px] font-mono font-bold">
             + Pedir 4 Bases
           </button>
@@ -517,6 +518,7 @@ export function PizzariaCockpit({ state, actions }: StationProps) {
             <li>• 4x Tomate</li>
           </ul>
           <button
+            data-tour="tour-pizzaria-forno"
             disabled={state.ovenTimer > 0 || state.pizzaria.bases < 1}
             onClick={() => actions.confecionarPizza("margarita")}
             className="touch-btn w-full py-2 bg-amber-600 hover:bg-amber-500 disabled:opacity-50 text-white rounded-lg text-xs font-mono font-bold"
@@ -536,6 +538,7 @@ export function PizzariaCockpit({ state, actions }: StationProps) {
             <li>• 2x Cogumelo + 4x Salame</li>
           </ul>
           <button
+            data-tour="tour-pizzaria-forno"
             disabled={state.ovenTimer > 0 || state.pizzaria.bases < 1}
             onClick={() => actions.confecionarPizza("pepperoni")}
             className="touch-btn w-full py-2 bg-red-600 hover:bg-red-500 disabled:opacity-50 text-white rounded-lg text-xs font-mono font-bold"
@@ -605,7 +608,7 @@ export function ArmazemCockpit({ state, actions }: StationProps) {
         <p className="text-[11px] text-slate-500">Estantes: máx. 4 un. por nível • Despaletize entregas e reponha os lineares da loja</p>
       </div>
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
+      <div data-tour="tour-obs-mudas" className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
         <div className="kpi-card p-2.5 sm:p-3 border-l-4 border-l-sky-500">
           <div className="text-[10px] font-mono font-bold text-slate-400 uppercase">Caixas Despachadas Loja</div>
           <div className="text-lg sm:text-xl font-mono font-bold text-slate-900 mt-0.5">{state.cockpitStats.arm.caixasDespachadas} caixas</div>
@@ -625,7 +628,7 @@ export function ArmazemCockpit({ state, actions }: StationProps) {
       </div>
 
       {/* Cartões Kanban da Loja */}
-      <div className="bg-amber-50/70 border border-amber-200 rounded-xl p-3 space-y-2">
+      <div data-tour="tour-armazem-kanban" className="bg-amber-50/70 border border-amber-200 rounded-xl p-3 space-y-2">
         <div className="flex justify-between items-center">
           <h3 className="text-sm font-bold text-slate-900">Pedidos de Reposição da Loja (Cartões Kanban)</h3>
           <span className="text-[11px] font-mono px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300 font-bold">
@@ -657,7 +660,7 @@ export function ArmazemCockpit({ state, actions }: StationProps) {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div className="kpi-card p-5 space-y-3">
+        <div data-tour="tour-armazem-cais" className="kpi-card p-5 space-y-3">
           <h3 className="text-sm font-bold text-slate-900">Cais de Descarga (Paletes do Entreposto)</h3>
           {state.armazem.paletesCais.length === 0 ? (
             <div className="p-3 bg-slate-50 border border-slate-200 rounded-lg text-xs font-mono text-slate-500">
@@ -680,7 +683,7 @@ export function ArmazemCockpit({ state, actions }: StationProps) {
           )}
         </div>
 
-        <div className="kpi-card p-5 space-y-3">
+        <div data-tour="tour-armazem-manual" className="kpi-card p-5 space-y-3">
           <h3 className="text-sm font-bold text-slate-900">Emitir Encomenda Manual ao Técnico Administrativo</h3>
           <select
             value={selectedProd}
@@ -737,7 +740,7 @@ export function EntrepostoCockpit({ state, actions }: StationProps) {
         </div>
       </div>
 
-      <div className="kpi-card p-5 space-y-3">
+      <div data-tour="tour-entreposto-expedicao" className="kpi-card p-5 space-y-3">
         <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
           <Truck className="w-4 h-4 text-sky-600" />
           <span>Pedidos de Compra Urgente (POs Recebidas do Admin)</span>
@@ -799,7 +802,7 @@ export function AdminCockpit({ state, actions }: StationProps) {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div className="kpi-card p-5 space-y-3">
+        <div data-tour="tour-admin-encomendas" className="kpi-card p-5 space-y-3">
           <div className="flex justify-between items-center">
             <h3 className="text-sm font-bold text-slate-900">Encomendas Manuais Recebidas</h3>
             <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200">
@@ -833,7 +836,7 @@ export function AdminCockpit({ state, actions }: StationProps) {
           )}
         </div>
 
-        <div className="kpi-card p-5 space-y-3">
+        <div data-tour="tour-admin-faturas" className="kpi-card p-5 space-y-3">
           <div className="flex justify-between items-center">
             <h3 className="text-sm font-bold text-slate-900">Conferência de Faturas (Fábrica)</h3>
             <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200">
@@ -876,7 +879,7 @@ export function FabricaCockpit({ state, actions }: StationProps) {
         <p className="text-[11px] text-slate-500">Cumpra os pedidos de compra urgente da pizzaria e emita guias de transporte e faturas</p>
       </div>
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
+      <div data-tour="tour-obs-mudas" className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
         <div className="kpi-card p-2.5 sm:p-3 border-l-4 border-l-emerald-500">
           <div className="text-[10px] font-mono font-bold text-slate-400 uppercase">Bases Fabricadas</div>
           <div className="text-lg sm:text-xl font-mono font-bold text-slate-900 mt-0.5">{state.cockpitStats.fab.basesFabricadas} un.</div>
@@ -898,7 +901,7 @@ export function FabricaCockpit({ state, actions }: StationProps) {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-        <div className="kpi-card p-3 sm:p-4 space-y-2.5">
+        <div data-tour="tour-fabrica-pos" className="kpi-card p-3 sm:p-4 space-y-2.5">
           <div className="flex justify-between items-center">
             <h3 className="text-sm font-bold text-slate-900">Pedidos de Compra Urgente (POs Recebidas)</h3>
             <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200">
@@ -926,7 +929,7 @@ export function FabricaCockpit({ state, actions }: StationProps) {
           )}
         </div>
 
-        <div className="kpi-card p-5 space-y-3">
+        <div data-tour="tour-fabrica-producao" className="kpi-card p-5 space-y-3">
           <h3 className="text-sm font-bold text-slate-900">Célula de Produção de Bases de Pizza</h3>
           <p className="text-xs text-slate-500">Ronda 1: Montagem manual morosa (camada protetora, cortar e furar folha) • Ronda 2: Peça única ágil</p>
           <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-3">
@@ -1000,7 +1003,7 @@ export function ObservadorCockpit({
         </div>
       </div>
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
+      <div data-tour="tour-obs-mudas" className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
         <div className="kpi-card p-2.5 sm:p-3 border-l-4 border-l-red-500">
           <div className="text-[10px] font-mono font-bold text-slate-400 uppercase">Os Meus Registos (Obs {obsNum})</div>
           <div className="text-lg sm:text-xl font-mono font-bold text-red-600 mt-0.5">{myTotal} desperdícios</div>
@@ -1019,7 +1022,7 @@ export function ObservadorCockpit({
         </div>
       </div>
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
+      <div data-tour="tour-obs-mudas" className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
         {mudaLabels.map((m) => (
           <button
             key={m.key}

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Compass, Lock, LogOut, Volume2, VolumeX } from "lucide-react";
+import { Compass, HelpCircle, Lock, LogOut, Volume2, VolumeX } from "lucide-react";
 import { POSTOS_OPTIONS } from "@/data/catalog";
 import { AudioEngine } from "@/lib/audioEngine";
 import { LeanLabState, PostoId } from "@/types/lean-lab";
@@ -11,6 +11,7 @@ interface HeaderBarProps {
   onSwitchPosto: (p: PostoId) => void;
   onOpenLicense: () => void;
   onToggleOnboarding: () => void;
+  onStartTour: () => void;
   onboardingOpen: boolean;
   onLogout: () => void;
 }
@@ -20,6 +21,7 @@ export function HeaderBar({
   onSwitchPosto,
   onOpenLicense,
   onToggleOnboarding,
+  onStartTour,
   onboardingOpen,
   onLogout,
 }: HeaderBarProps) {
@@ -178,6 +180,20 @@ export function HeaderBar({
         <span className="text-sm font-bold text-black bg-amber-50 px-2.5 py-1 rounded border border-amber-200">
           {mins}:{secs}
         </span>
+
+        {state.session.assignedPosto !== "gestao_licencas" &&
+          state.session.assignedPosto !== "facilitador" &&
+          state.session.assignedPosto !== "onboarding" &&
+          !onboardingOpen && (
+            <button
+              onClick={onStartTour}
+              className="no-print px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-bold flex items-center gap-1.5 transition"
+              title="Repetir Tour Guiado passo a passo deste cockpit"
+            >
+              <HelpCircle className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Tour</span>
+            </button>
+          )}
 
         <button
           onClick={onToggleOnboarding}

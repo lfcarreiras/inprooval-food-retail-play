@@ -28,11 +28,13 @@ import {
   OnboardingStationId,
   mapPostoToOnboarding,
 } from "@/components/OnboardingCockpit";
+import { FirstTimeStationGuide } from "@/components/FirstTimeStationGuide";
 
 export function SupermarketPlayApp() {
   const { state, actions } = useLeanLabEngine();
   const [licenseOpen, setLicenseOpen] = useState(false);
   const [onboardingOverlay, setOnboardingOverlay] = useState(false);
+  const [tourTriggerCount, setTourTriggerCount] = useState(0);
 
   const mapOnboardingToPosto = (id: OnboardingStationId): PostoId => {
     if (id === "clientes") return "cliente_1";
@@ -60,6 +62,7 @@ export function SupermarketPlayApp() {
         state={state}
         onSwitchPosto={(p) => {
           setOnboardingOverlay(false);
+          setTourTriggerCount(0);
           actions.switchPosto(p);
         }}
         onOpenLicense={() => {
@@ -72,6 +75,7 @@ export function SupermarketPlayApp() {
             setOnboardingOverlay((prev) => !prev);
           }
         }}
+        onStartTour={() => setTourTriggerCount((c) => c + 1)}
         onboardingOpen={onboardingOverlay}
         onLogout={actions.logout}
       />
@@ -196,6 +200,17 @@ export function SupermarketPlayApp() {
         onUpdateRegistry={actions.updateRegistry}
         onUpdateSession={actions.updateSession}
       />
+
+      {!onboardingOverlay && (
+        <FirstTimeStationGuide
+          posto={state.session.assignedPosto}
+          eventCode={state.session.eventCode}
+          userName={state.session.userName}
+          forceOpenCount={tourTriggerCount}
+          onClose={() => setTourTriggerCount(0)}
+          onOpenFullOnboarding={() => setOnboardingOverlay(true)}
+        />
+      )}
     </div>
   );
 }

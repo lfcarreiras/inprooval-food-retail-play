@@ -593,7 +593,7 @@ export function mapPostoToOnboarding(p: PostoId): OnboardingStationId {
    BLUEPRINT LIVE CANVAS (Inspired by innknowledge.pt/sensor-gate/como-funciona)
    Animated CAD/blueprint characters, equipment, sensors & callout markers
    ============================================================================ */
-function BlueprintLiveCanvas({
+export function BlueprintLiveCanvas({
   station,
   stepIdx,
 }: {
