@@ -3,7 +3,6 @@
 import React, { useState } from "react";
 import { Bell, CheckCircle2, Flame, Package, AlertTriangle, Truck } from "lucide-react";
 import { LISTAS_CLIENTES, PRODUTOS_DB } from "@/data/catalog";
-import { ThreeCockpitArtifact } from "@/components/ThreeCockpitArtifact";
 import { LeanLabState, ProductFamily, VocColor } from "@/types/lean-lab";
 
 interface StationProps {
@@ -34,18 +33,9 @@ export function ClienteCockpit({ cliNum, state, actions }: StationProps & { cliN
               : "Faça compras em simultâneo com o Cliente 1 • Evite esperas desnecessárias"}
           </p>
         </div>
-        <div className="flex items-center gap-3">
-          <div className="text-right font-mono flex sm:block items-center gap-2">
-            <div className="text-[10px] text-slate-500">Lista em Mãos</div>
-            <div className="text-lg font-bold text-sky-600">Lista #{String(lista.id).padStart(2, "0")}</div>
-          </div>
-          <ThreeCockpitArtifact
-            variant="cliente"
-            alertLevel={cli.ruturasNestaLista > 0 ? "critical" : "ok"}
-            activity={totalPicados / Math.max(1, lista.itens.length)}
-            className="hidden sm:block w-24 h-12"
-            label="Cesto 3D"
-          />
+        <div className="text-right font-mono flex sm:block items-center gap-2">
+          <div className="text-[10px] text-slate-500">Lista em Mãos</div>
+          <div className="text-lg font-bold text-sky-600">Lista #{String(lista.id).padStart(2, "0")}</div>
         </div>
       </div>
 
@@ -215,18 +205,9 @@ export function LojaCockpit({ state, actions }: StationProps) {
           <h1 className="text-xl md:text-2xl title-editorial text-slate-900 mt-1">Lineares &amp; Expositores de Loja</h1>
           <p className="text-[11px] text-slate-500">Capacidade máxima por linear: 4 unidades • Chame reposição com 1 toque</p>
         </div>
-        <div className="flex items-center gap-3">
-          <div className="text-right font-mono flex sm:block items-center gap-2">
-            <div className="text-[10px] text-slate-500">Total de SKUs</div>
-            <div className="text-lg font-bold text-slate-900">36 Produtos</div>
-          </div>
-          <ThreeCockpitArtifact
-            variant="loja"
-            alertLevel={ruturasCount > 0 ? "critical" : Object.values(state.stocksLoja).some((v) => v <= 2) ? "warning" : "ok"}
-            activity={Math.min(1, state.cockpitStats.loja.unidadesVendidas / 30)}
-            className="hidden sm:block w-24 h-12"
-            label="Linear 3D"
-          />
+        <div className="text-right font-mono flex sm:block items-center gap-2">
+          <div className="text-[10px] text-slate-500">Total de SKUs</div>
+          <div className="text-lg font-bold text-slate-900">36 Produtos</div>
         </div>
       </div>
 
@@ -361,18 +342,9 @@ export function CafetariaCockpit({ state, actions }: StationProps) {
           <h1 className="text-xl md:text-2xl title-editorial text-slate-900 mt-1">Serviço de Balcão &amp; Cafetaria</h1>
           <p className="text-[11px] text-slate-500">Tirar café (20s, máx 2 por vez) • Entregue pizzas e pastéis solicitados na lista</p>
         </div>
-        <div className="flex items-center gap-3">
-          <div className="text-right font-mono">
-            <div className="text-[10px] text-slate-500">Pastéis em Balcão</div>
-            <div className="text-lg font-bold text-amber-600">{state.balcao.pasteis} un.</div>
-          </div>
-          <ThreeCockpitArtifact
-            variant="cafetaria"
-            alertLevel={state.cockpitStats.caf.reclamacoes > 0 ? "warning" : "ok"}
-            activity={state.coffeeSlots.length / 2}
-            className="hidden sm:block w-24 h-12"
-            label="Café 3D"
-          />
+        <div className="text-right font-mono">
+          <div className="text-[10px] text-slate-500">Pastéis em Balcão</div>
+          <div className="text-lg font-bold text-amber-600">{state.balcao.pasteis} un.</div>
         </div>
       </div>
 
@@ -473,18 +445,9 @@ export function PizzariaCockpit({ state, actions }: StationProps) {
           <h1 className="text-xl md:text-2xl title-editorial text-slate-900 mt-1">Célula de Confeção de Pizzas</h1>
           <p className="text-[11px] text-slate-500">Produza pizzas sob pedido • Encomende bases e ingredientes ao Técnico Administrativo</p>
         </div>
-        <div className="flex items-center gap-3">
-          <div className="text-right font-mono">
-            <div className="text-[10px] text-slate-500">Bases Disponíveis</div>
-            <div className="text-lg font-bold text-amber-600">{state.pizzaria.bases} un.</div>
-          </div>
-          <ThreeCockpitArtifact
-            variant="pizzaria"
-            alertLevel={state.pizzaria.bases === 0 ? "critical" : state.ovenTimer > 0 ? "warning" : "ok"}
-            activity={state.ovenTimer > 0 ? 0.9 : 0.2}
-            className="hidden sm:block w-24 h-12"
-            label="Forno 3D"
-          />
+        <div className="text-right font-mono">
+          <div className="text-[10px] text-slate-500">Bases Disponíveis</div>
+          <div className="text-lg font-bold text-amber-600">{state.pizzaria.bases} un.</div>
         </div>
       </div>
 
@@ -634,21 +597,12 @@ export function ArmazemCockpit({ state, actions }: StationProps) {
 
   return (
     <section className="space-y-3">
-      <div className="flex justify-between items-end border-b border-black/10 pb-2.5">
-        <div>
-          <span className="inline-block px-2 py-0.5 bg-sky-500 text-white text-[10px] font-mono font-bold uppercase rounded">
-            Posto 5: Armazém
-          </span>
-          <h1 className="text-xl md:text-2xl title-editorial text-slate-900 mt-1">Gestão de Estantes &amp; Cais de Descarga</h1>
-          <p className="text-[11px] text-slate-500">Estantes: máx. 4 un. por nível • Despaletize entregas e reponha os lineares da loja</p>
-        </div>
-        <ThreeCockpitArtifact
-          variant="armazem"
-          alertLevel={state.reposicaoLoja.pedidosPendentes.length >= 3 ? "warning" : "ok"}
-          activity={Math.min(1, (state.reposicaoLoja.pedidosPendentes.length + state.armazem.paletesCais.length) / 5)}
-          className="hidden sm:block w-24 h-12"
-          label="Estantes 3D"
-        />
+      <div className="border-b border-black/10 pb-2.5">
+        <span className="inline-block px-2 py-0.5 bg-sky-500 text-white text-[10px] font-mono font-bold uppercase rounded">
+          Posto 5: Armazém
+        </span>
+        <h1 className="text-xl md:text-2xl title-editorial text-slate-900 mt-1">Gestão de Estantes &amp; Cais de Descarga</h1>
+        <p className="text-[11px] text-slate-500">Estantes: máx. 4 un. por nível • Despaletize entregas e reponha os lineares da loja</p>
       </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
@@ -754,21 +708,12 @@ export function ArmazemCockpit({ state, actions }: StationProps) {
 export function EntrepostoCockpit({ state, actions }: StationProps) {
   return (
     <section className="space-y-6">
-      <div className="flex justify-between items-end border-b border-black/10 pb-4">
-        <div>
-          <span className="inline-block px-2.5 py-1 bg-sky-500 text-white text-[10px] font-mono font-bold uppercase rounded">
-            Posto 6: Entreposto Central
-          </span>
-          <h1 className="text-2xl md:text-3xl title-editorial text-slate-900 mt-1">Preparação de Carga &amp; Expedição</h1>
-          <p className="text-xs text-slate-500 mt-0.5">Limite: 4 unidades por palete • Transporte obrigatório de 2 paletes por viagem</p>
-        </div>
-        <ThreeCockpitArtifact
-          variant="entreposto"
-          alertLevel={state.entreposto.posPendentes.length >= 2 ? "critical" : state.round === 1 ? "warning" : "ok"}
-          activity={Math.min(1, state.entreposto.posPendentes.length / 3)}
-          className="hidden sm:block w-24 h-12"
-          label="Paletes 3D"
-        />
+      <div className="border-b border-black/10 pb-4">
+        <span className="inline-block px-2.5 py-1 bg-sky-500 text-white text-[10px] font-mono font-bold uppercase rounded">
+          Posto 6: Entreposto Central
+        </span>
+        <h1 className="text-2xl md:text-3xl title-editorial text-slate-900 mt-1">Preparação de Carga &amp; Expedição</h1>
+        <p className="text-xs text-slate-500 mt-0.5">Limite: 4 unidades por palete • Transporte obrigatório de 2 paletes por viagem</p>
       </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
@@ -824,21 +769,12 @@ export function EntrepostoCockpit({ state, actions }: StationProps) {
 export function AdminCockpit({ state, actions }: StationProps) {
   return (
     <section className="space-y-6">
-      <div className="flex justify-between items-end border-b border-black/10 pb-4">
-        <div>
-          <span className="inline-block px-2.5 py-1 bg-sky-500 text-white text-[10px] font-mono font-bold uppercase rounded">
-            Posto 7: Técnico Administrativo
-          </span>
-          <h1 className="text-2xl md:text-3xl title-editorial text-slate-900 mt-1">Aprovações, POs &amp; Faturação</h1>
-          <p className="text-xs text-slate-500 mt-0.5">Ronda 1: aguarde 10s por carimbo do gestor • Ronda 2: aprovação instantânea</p>
-        </div>
-        <ThreeCockpitArtifact
-          variant="administrativo"
-          alertLevel={state.admin.encomendasPendentes.length >= 2 ? "critical" : state.admin.encomendasPendentes.length === 1 ? "warning" : "ok"}
-          activity={Math.min(1, state.admin.encomendasPendentes.length / 3)}
-          className="hidden sm:block w-24 h-12"
-          label="Visto 3D"
-        />
+      <div className="border-b border-black/10 pb-4">
+        <span className="inline-block px-2.5 py-1 bg-sky-500 text-white text-[10px] font-mono font-bold uppercase rounded">
+          Posto 7: Técnico Administrativo
+        </span>
+        <h1 className="text-2xl md:text-3xl title-editorial text-slate-900 mt-1">Aprovações, POs &amp; Faturação</h1>
+        <p className="text-xs text-slate-500 mt-0.5">Ronda 1: aguarde 10s por carimbo do gestor • Ronda 2: aprovação instantânea</p>
       </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
@@ -932,21 +868,12 @@ export function AdminCockpit({ state, actions }: StationProps) {
 export function FabricaCockpit({ state, actions }: StationProps) {
   return (
     <section className="space-y-3">
-      <div className="flex justify-between items-end border-b border-black/10 pb-2.5">
-        <div>
-          <span className="inline-block px-2 py-0.5 bg-sky-500 text-white text-[10px] font-mono font-bold uppercase rounded">
-            Posto 8: Fábrica
-          </span>
-          <h1 className="text-xl md:text-2xl title-editorial text-slate-900 mt-1">Produção de Bases &amp; Faturação Comercial</h1>
-          <p className="text-[11px] text-slate-500">Cumpra os pedidos de compra urgente da pizzaria e emita guias de transporte e faturas</p>
-        </div>
-        <ThreeCockpitArtifact
-          variant="fabrica"
-          alertLevel={state.fabrica.posPendentes.length >= 2 ? "critical" : state.round === 1 ? "warning" : "ok"}
-          activity={Math.min(1, (state.fabrica.posPendentes.length + state.fabrica.bufferBases) / 6)}
-          className="hidden sm:block w-24 h-12"
-          label="Célula 3D"
-        />
+      <div className="border-b border-black/10 pb-2.5">
+        <span className="inline-block px-2 py-0.5 bg-sky-500 text-white text-[10px] font-mono font-bold uppercase rounded">
+          Posto 8: Fábrica
+        </span>
+        <h1 className="text-xl md:text-2xl title-editorial text-slate-900 mt-1">Produção de Bases &amp; Faturação Comercial</h1>
+        <p className="text-[11px] text-slate-500">Cumpra os pedidos de compra urgente da pizzaria e emita guias de transporte e faturas</p>
       </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
@@ -1067,18 +994,9 @@ export function ObservadorCockpit({
             Toque nos cartões a cada desperdício observado para alimentar a Reunião Diária
           </p>
         </div>
-        <div className="flex items-center gap-3">
-          <div className="text-right font-mono flex sm:block items-center gap-2">
-            <div className="text-[10px] text-slate-500">Total Consolidado (Obs 1–5)</div>
-            <div className="text-lg font-bold text-slate-900">{globalTotal} desperdícios</div>
-          </div>
-          <ThreeCockpitArtifact
-            variant="observador"
-            alertLevel={globalTotal >= 10 ? "warning" : "ok"}
-            activity={Math.min(1, globalTotal / 15)}
-            className="hidden sm:block w-24 h-12"
-            label="Radar 3D"
-          />
+        <div className="text-right font-mono flex sm:block items-center gap-2">
+          <div className="text-[10px] text-slate-500">Total Consolidado (Obs 1–5)</div>
+          <div className="text-lg font-bold text-slate-900">{globalTotal} desperdícios</div>
         </div>
       </div>
 

@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState } from "react";
-import { ThreeCockpitArtifact } from "@/components/ThreeCockpitArtifact";
 import {
   ChevronDown,
   ChevronUp,
@@ -233,18 +232,9 @@ export function ControlTower({ state, actions }: ControlTowerProps) {
       {/* Cabeçalho da Torre de Controlo (Apenas Ecrã) */}
       <div className="no-print space-y-3 border-b border-black/10 pb-4">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
-          <div className="flex items-center gap-3">
-            <ThreeCockpitArtifact
-              variant="control"
-              alertLevel={ruturasAtivas >= 5 ? "critical" : ruturasAtivas > 0 ? "warning" : "ok"}
-              activity={state.swarmRunning ? 0.85 : 0.25}
-              className="hidden sm:block w-28 h-14"
-              label="Fluxo 3D"
-            />
-            <div>
-              <h1 className="text-3xl md:text-4xl title-editorial text-slate-900">Torre de Controlo</h1>
-              <p className="text-sm text-slate-500 mt-0.5">Monitorização em tempo real</p>
-            </div>
+          <div>
+            <h1 className="text-3xl md:text-4xl title-editorial text-slate-900">Torre de Controlo</h1>
+            <p className="text-sm text-slate-500 mt-0.5">Monitorização em tempo real</p>
           </div>
 
           <div className="flex items-center gap-2.5 flex-wrap">
