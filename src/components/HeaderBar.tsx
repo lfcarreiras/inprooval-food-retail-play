@@ -68,11 +68,11 @@ export function HeaderBar({
   return (
     <header
       data-component="Cabeçalho Global"
-      className="bg-white border-b border-black/10 sticky top-0 z-40 px-4 md:px-8 py-3 flex flex-wrap justify-between items-center gap-3 shadow-sm"
+      className="bg-white/95 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-40 px-4 md:px-8 py-2.5 flex flex-wrap justify-between items-center gap-3"
     >
       <div className="flex items-center gap-3 md:gap-4 flex-wrap">
         {/* Logótipo Oficial Inprooval® */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2.5">
           <svg viewBox="14 26 262 46" className="h-6 sm:h-7 w-auto" aria-label="Inprooval">
             <rect x="20" y="32" width="5.5" height="34" fill="#0F172A" />
             <path d="M 31.5 66 L 31.5 32 L 37 32 L 52 56.5 L 52 32 L 57.5 32 L 57.5 66 L 52 66 L 37 41.5 L 37 66 Z" fill="#0F172A" />
@@ -87,7 +87,7 @@ export function HeaderBar({
             <path d="M 214.5 66 L 225 32 L 231 32 L 241.5 66 L 235.5 66 L 233 58 L 223 58 L 220.5 66 Z M 224.5 53 L 231.5 53 L 228 41.5 Z" fill="#0F172A" />
             <path d="M 247.5 32 L 253 32 L 253 60.5 L 269.5 60.5 L 269.5 66 L 247.5 66 Z" fill="#0F172A" />
           </svg>
-          <span className="text-xs sm:text-sm font-mono font-bold text-slate-800 tracking-tight pl-2 border-l border-slate-300">
+          <span className="text-xs sm:text-sm font-sans font-semibold text-sky-600 tracking-tight pl-2.5 border-l border-slate-200">
             Supermarket Play
           </span>
         </div>

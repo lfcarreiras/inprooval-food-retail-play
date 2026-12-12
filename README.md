@@ -1,4 +1,4 @@
-# Inprooval® Retail Play
+# Inprooval® Supermarket Play
 
 Simulador operacional multi-posto em tempo real (**Next.js 15 + TypeScript + Tailwind CSS + Lucide Icons + Recharts**) com suporte para deploy na **Vercel** e persistência/tempo real em **Supabase**.
 
