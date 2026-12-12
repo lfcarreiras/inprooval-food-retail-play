@@ -7,6 +7,7 @@ import { useLeanLabEngine } from "@/hooks/useLeanLabEngine";
 import { HeaderBar } from "@/components/HeaderBar";
 import { LoginScreen } from "@/components/LoginScreen";
 import { ControlTower } from "@/components/ControlTower";
+import { AdminDashboardCockpit } from "@/components/AdminDashboardCockpit";
 import {
   ClienteCockpit,
   LojaCockpit,
@@ -70,6 +71,10 @@ export function SupermarketPlayApp() {
           onDismiss={actions.dismissNotification}
         />
 
+        {state.session.assignedPosto === "gestao_licencas" &&
+          state.session.role === "admin" && (
+            <AdminDashboardCockpit state={state} onUpdateRegistry={actions.updateRegistry} />
+          )}
         {state.session.assignedPosto === "facilitador" &&
           (state.session.role === "admin" || state.session.role === "trainer") && (
             <ControlTower

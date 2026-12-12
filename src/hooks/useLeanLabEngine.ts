@@ -19,6 +19,7 @@ import {
 
 const POSTO_LABELS: Record<PostoId | "all", string> = {
   all: "Todos os Postos",
+  gestao_licencas: "Administração & Licenças",
   facilitador: "Torre de Controlo",
   cliente_1: "Posto 1A: Cliente 1",
   cliente_2: "Posto 1B: Cliente 2",
@@ -1437,7 +1438,7 @@ export function useLeanLabEngine() {
         isAuthenticated: true,
         userName: "Luís Carreiras (Administrador)",
         role: "admin",
-        assignedPosto: "facilitador",
+        assignedPosto: "gestao_licencas",
         eventCode: evt?.eventCode || state.session.eventCode,
         clientName: evt?.clientName || state.session.clientName,
         validFrom: evt?.validFrom || Date.now() - 3600000,
@@ -1665,6 +1666,9 @@ export function useLeanLabEngine() {
                 p_participant_pin_required: Boolean(evt.participantPinRequired),
                 p_active_observers_count: evt.activeObserversCount ?? 5,
                 p_is_locked: Boolean(evt.isLocked),
+                p_license_type: evt.licenseType || "workshop",
+                p_trial_contact_name: evt.trialContactName || "",
+                p_trial_contact_email: evt.trialContactEmail || "",
               })
             ).catch(() => {});
           });

@@ -58,6 +58,7 @@ export function HeaderBar({
   const maxObs = activeEvt?.activeObserversCount ?? 5;
 
   const visiblePostos = POSTOS_OPTIONS.filter((opt) => {
+    if (opt.value === "gestao_licencas" && !isAdmin) return false;
     if (opt.value.startsWith("observador_")) {
       const n = Number(opt.value.replace("observador_", ""));
       return n <= maxObs;

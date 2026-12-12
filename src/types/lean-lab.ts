@@ -1,4 +1,5 @@
 export type PostoId =
+  | 'gestao_licencas'
   | 'facilitador'
   | 'cliente_1'
   | 'cliente_2'
@@ -144,6 +145,9 @@ export interface EventLicenseRecord {
   participantPinRequired: boolean;
   participantPin: string;
   activeObserversCount: number; // 1 to 5
+  licenseType?: 'workshop' | 'trial';
+  trialContactName?: string;
+  trialContactEmail?: string;
 }
 
 export interface AccessRegistry {

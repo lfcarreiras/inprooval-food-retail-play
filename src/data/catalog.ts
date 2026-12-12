@@ -63,6 +63,7 @@ export const LISTAS_CLIENTES: ListaCliente[] = [
 ];
 
 export const POSTOS_OPTIONS: { value: PostoId; label: string; short: string }[] = [
+  { value: 'gestao_licencas', label: 'Administração & Licenças', short: 'Admin & Licenças' },
   { value: 'facilitador', label: 'Torre de Controlo', short: 'Torre de Controlo' },
   { value: 'cliente_1', label: 'Cliente 1', short: 'Cliente 1' },
   { value: 'cliente_2', label: 'Cliente 2', short: 'Cliente 2' },
