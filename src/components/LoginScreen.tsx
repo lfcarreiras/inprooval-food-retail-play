@@ -8,6 +8,8 @@ import { LeanLabState, PostoId, UserRole } from "@/types/lean-lab";
 
 interface LoginScreenProps {
   state: LeanLabState;
+  initialEventCode?: string;
+  initialPosto?: PostoId;
   onLoginAdmin: (pin: string) => { ok: boolean; error?: string };
   onLoginTrainer: (eventCode: string, pin: string) => { ok: boolean; error?: string };
   onLoginParticipant: (
@@ -20,15 +22,19 @@ interface LoginScreenProps {
 
 export function LoginScreen({
   state,
+  initialEventCode,
+  initialPosto,
   onLoginAdmin,
   onLoginTrainer,
   onLoginParticipant,
 }: LoginScreenProps) {
   const [roleTab, setRoleTab] = useState<UserRole>("participant");
-  const [eventCode, setEventCode] = useState(state.registry.events[0]?.eventCode || "INP-2026-X1");
+  const [eventCode, setEventCode] = useState(
+    initialEventCode || state.registry.events[0]?.eventCode || "INP-2026-X1"
+  );
   const [pin, setPin] = useState("");
   const [showPin, setShowPin] = useState(false);
-  const [selectedPosto, setSelectedPosto] = useState<PostoId>("cliente_1");
+  const [selectedPosto, setSelectedPosto] = useState<PostoId>(initialPosto || "cliente_1");
   const [participantName, setParticipantName] = useState("");
   const [error, setError] = useState("");
 

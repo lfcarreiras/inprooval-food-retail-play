@@ -1,0 +1,151 @@
+"use client";
+
+import React, { useState } from "react";
+import { AlertCircle } from "lucide-react";
+import { POSTOS_OPTIONS } from "@/data/catalog";
+import { useLeanLabEngine } from "@/hooks/useLeanLabEngine";
+import { HeaderBar } from "@/components/HeaderBar";
+import { LoginScreen } from "@/components/LoginScreen";
+import { ControlTower } from "@/components/ControlTower";
+import {
+  ClienteCockpit,
+  LojaCockpit,
+  CafetariaCockpit,
+  PizzariaCockpit,
+  ArmazemCockpit,
+  EntrepostoCockpit,
+  AdminCockpit,
+  FabricaCockpit,
+  ObservadorCockpit,
+} from "@/components/StationCockpits";
+import { LicenseModals } from "@/components/LicenseModals";
+import { MockupReviewOverlay } from "@/components/MockupReviewOverlay";
+import { StationAlertsBanner } from "@/components/NotificationCenter";
+import { PostoId } from "@/types/lean-lab";
+
+interface SupermarketPlayAppProps {
+  initialEventCode?: string;
+  initialPosto?: PostoId;
+}
+
+export function SupermarketPlayApp({ initialEventCode, initialPosto }: SupermarketPlayAppProps) {
+  const { state, actions } = useLeanLabEngine();
+  const [licenseOpen, setLicenseOpen] = useState(false);
+
+  const activeStationLabel =
+    POSTOS_OPTIONS.find((o) => o.value === state.session.assignedPosto)?.short || "Torre de Controlo";
+
+  if (!state.session.isAuthenticated) {
+    return (
+      <LoginScreen
+        state={state}
+        initialEventCode={initialEventCode}
+        initialPosto={initialPosto}
+        onLoginAdmin={actions.loginAsAdmin}
+        onLoginTrainer={actions.loginAsTrainer}
+        onLoginParticipant={actions.loginAsParticipant}
+      />
+    );
+  }
+
+  return (
+    <div className="flex flex-col min-h-screen">
+      <HeaderBar
+        state={state}
+        onSwitchPosto={actions.switchPosto}
+        onOpenLicense={() => {
+          if (state.session.role === "admin") setLicenseOpen(true);
+        }}
+        onLogout={actions.logout}
+      />
+
+      {state.alarmActive && (
+        <div className="bg-red-600 text-white px-4 py-2 text-center text-xs font-mono font-bold tracking-wider uppercase flex items-center justify-center gap-3 animate-pulse">
+          <AlertCircle className="w-4 h-4" />
+          <span>{state.alarmMessage}</span>
+          <button onClick={actions.dismissAlarm} className="underline ml-4 text-[10px]">
+            Silenciar
+          </button>
+        </div>
+      )}
+
+      <MockupReviewOverlay activeStationLabel={activeStationLabel} />
+
+      <main className="flex-1 px-3 py-2.5 sm:px-4 sm:py-3 md:px-6 md:py-4 max-w-[1920px] mx-auto w-full">
+        <StationAlertsBanner
+          activePosto={state.session.assignedPosto}
+          notifications={state.notifications}
+          onDismiss={actions.dismissNotification}
+        />
+
+        {state.session.assignedPosto === "facilitador" &&
+          (state.session.role === "admin" || state.session.role === "trainer") && (
+            <ControlTower
+              state={state}
+              actions={{
+                ...actions,
+                openLicenseModal: () => {
+                  if (state.session.role === "admin") setLicenseOpen(true);
+                },
+              }}
+            />
+          )}
+        {state.session.assignedPosto === "cliente_1" && (
+          <ClienteCockpit cliNum={1} state={state} actions={actions} />
+        )}
+        {state.session.assignedPosto === "cliente_2" && (
+          <ClienteCockpit cliNum={2} state={state} actions={actions} />
+        )}
+        {state.session.assignedPosto === "loja" && (
+          <LojaCockpit state={state} actions={actions} />
+        )}
+        {state.session.assignedPosto === "cafetaria" && (
+          <CafetariaCockpit state={state} actions={actions} />
+        )}
+        {state.session.assignedPosto === "pizzaria" && (
+          <PizzariaCockpit state={state} actions={actions} />
+        )}
+        {state.session.assignedPosto === "armazem" && (
+          <ArmazemCockpit state={state} actions={actions} />
+        )}
+        {state.session.assignedPosto === "entreposto" && (
+          <EntrepostoCockpit state={state} actions={actions} />
+        )}
+        {state.session.assignedPosto === "administrativo" && (
+          <AdminCockpit state={state} actions={actions} />
+        )}
+        {state.session.assignedPosto === "fabrica" && (
+          <FabricaCockpit state={state} actions={actions} />
+        )}
+        {state.session.assignedPosto === "observador_1" && (
+          <ObservadorCockpit obsNum={1} state={state} actions={actions} />
+        )}
+        {state.session.assignedPosto === "observador_2" && (
+          <ObservadorCockpit obsNum={2} state={state} actions={actions} />
+        )}
+        {state.session.assignedPosto === "observador_3" && (
+          <ObservadorCockpit obsNum={3} state={state} actions={actions} />
+        )}
+        {state.session.assignedPosto === "observador_4" && (
+          <ObservadorCockpit obsNum={4} state={state} actions={actions} />
+        )}
+        {state.session.assignedPosto === "observador_5" && (
+          <ObservadorCockpit obsNum={5} state={state} actions={actions} />
+        )}
+      </main>
+
+      <footer className="bg-white border-t border-black/10 px-4 md:px-6 py-2 text-xs text-slate-500 flex justify-between items-center font-mono">
+        <span>Inprooval® Supermarket Play</span>
+        <span className="text-sky-600 font-bold">inprooval.pt</span>
+      </footer>
+
+      <LicenseModals
+        open={licenseOpen}
+        state={state}
+        onClose={() => setLicenseOpen(false)}
+        onUpdateRegistry={actions.updateRegistry}
+        onUpdateSession={actions.updateSession}
+      />
+    </div>
+  );
+}

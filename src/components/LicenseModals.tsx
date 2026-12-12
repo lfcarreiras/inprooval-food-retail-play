@@ -245,7 +245,20 @@ export function LicenseModals({
                     <button onClick={generateCode} type="button" className="px-2.5 py-1.5 bg-slate-200 hover:bg-slate-300 rounded-lg font-bold">
                       Gerar
                     </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const origin = typeof window !== "undefined" ? window.location.origin : "https://supermarket.inprooval.pt";
+                        navigator.clipboard?.writeText(`${origin}/${eventCode.trim().toUpperCase()}`).catch(() => {});
+                      }}
+                      className="px-2.5 py-1.5 bg-sky-600 hover:bg-sky-500 text-white rounded-lg font-bold whitespace-nowrap"
+                    >
+                      Copiar Link
+                    </button>
                   </div>
+                  <p className="text-[10px] text-slate-500 mt-1">
+                    Link direto: /{eventCode.trim().toUpperCase() || "INP-2026-X1"}
+                  </p>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">

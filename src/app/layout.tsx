@@ -17,6 +17,10 @@ const jetbrains = JetBrains_Mono({
 export const metadata: Metadata = {
   title: "Inprooval® Supermarket Play — Cockpits Operacionais & Simulação",
   description: "Simulador Operacional End-to-End com Torre de Controlo, Telemetria em Tempo Real e Cockpits Digitais.",
+  robots: {
+    index: false,
+    follow: false,
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
