@@ -83,10 +83,10 @@ export function LoginScreen({
         variant="control"
         activity={0.35}
         watermark
-        className="fixed inset-0 w-screen h-screen opacity-25 z-0"
+        className="fixed inset-0 w-screen h-screen opacity-55 z-0"
       />
 
-      <div className="relative z-10 w-full max-w-md bg-white/95 backdrop-blur-sm rounded-3xl shadow-xl border border-slate-200/90 overflow-hidden">
+      <div className="relative z-10 w-full max-w-md bg-white/90 backdrop-blur-md rounded-3xl shadow-xl border border-slate-200/90 overflow-hidden">
         {/* Cabeçalho Claro Editorial (Identidade inprooval.pt) */}
         <div className="bg-[#fafafb]/90 text-slate-900 py-5 px-6 border-b border-slate-200">
           <div className="inline-flex items-center gap-2 mb-2">

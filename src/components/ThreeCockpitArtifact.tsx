@@ -18,36 +18,23 @@ export type ArtifactVariant =
 export type ArtifactAlert = "ok" | "warning" | "critical";
 
 interface ThreeCockpitArtifactProps {
-  variant: ArtifactVariant;
+  variant?: ArtifactVariant;
   alertLevel?: ArtifactAlert;
-  activity?: number; // 0..1 normalized intensity
+  activity?: number;
   className?: string;
   label?: string;
   watermark?: boolean;
 }
 
-const PALETTE = {
-  navy: 0x0f172a,
-  cyan: 0x0ea5e9,
-  emerald: 0x10b981,
-  amber: 0xf59e0b,
-  red: 0xef4444,
-};
+const COUNT = 2400;
+const MAX_LINES = 1400;
 
 export function ThreeCockpitArtifact({
-  variant,
-  alertLevel = "ok",
-  activity = 0.25,
-  className = "w-32 h-16 sm:w-40 sm:h-20",
+  className = "fixed inset-0 w-screen h-screen opacity-45 z-0",
   label,
-  watermark = false,
+  watermark = true,
 }: ThreeCockpitArtifactProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const liveRef = useRef({ alertLevel, activity });
-
-  useEffect(() => {
-    liveRef.current = { alertLevel, activity };
-  }, [alertLevel, activity]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -55,194 +42,293 @@ export function ThreeCockpitArtifact({
 
     let renderer: THREE.WebGLRenderer | null = null;
     try {
-      renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: "low-power" });
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "low-power" });
     } catch {
       return;
     }
 
-    const width = container.clientWidth || 160;
-    const height = container.clientHeight || 80;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.setSize(width, height);
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     container.innerHTML = "";
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(38, width / height, 0.1, 100);
-    camera.position.set(0, 0, watermark ? 3.9 : 5.2);
+    const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 50);
+    camera.position.set(0, 0, 7.2);
 
-    const root = new THREE.Group();
-    scene.add(root);
+    const group = new THREE.Group();
+    scene.add(group);
 
-    const accentMaterial = new THREE.PointsMaterial({
-      size: 0.085,
-      color: PALETTE.cyan,
-      transparent: true,
-      opacity: 0.9,
-    });
-    const wireMaterial = new THREE.MeshBasicMaterial({
-      color: PALETTE.navy,
-      wireframe: true,
-      transparent: true,
-      opacity: 0.26,
-    });
-    const coreMaterial = new THREE.PointsMaterial({
-      size: 0.075,
-      color: PALETTE.emerald,
-      transparent: true,
-      opacity: 0.85,
-    });
+    // Shape 0: Inprooval Dual Interlocking Rings + Core
+    const dualRings = new Float32Array(COUNT * 3);
+    // Shape 1: Fibonacci Sphere
+    const sphere = new Float32Array(COUNT * 3);
+    // Shape 2: Torus Knot
+    const torusKnot = new Float32Array(COUNT * 3);
+    // Shape 3: Double Helix
+    const helix = new Float32Array(COUNT * 3);
 
-    const buildTorusPoints = (radius: number, tube: number, radialSegs: number, tubularSegs: number) => {
-      const geo = new THREE.TorusGeometry(radius, tube, radialSegs, tubularSegs);
-      return new THREE.Points(geo, accentMaterial);
-    };
+    const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+    for (let i = 0; i < COUNT; i++) {
+      // 0. Dual Interlocking Rings + Center Core
+      if (i < 1050) {
+        const a = (i / 1050) * Math.PI * 2;
+        const r = 1.35 + (Math.random() - 0.5) * 0.22;
+        dualRings.set([Math.cos(a) * r - 0.68, Math.sin(a) * r, (Math.random() - 0.5) * 0.22], i * 3);
+      } else if (i < 2100) {
+        const a = ((i - 1050) / 1050) * Math.PI * 2;
+        const r = 1.35 + (Math.random() - 0.5) * 0.22;
+        dualRings.set([Math.cos(a) * r + 0.68, Math.sin(a) * r * 0.94, Math.sin(a) * 0.35 + (Math.random() - 0.5) * 0.22], i * 3);
+      } else {
+        const t = 1 - ((i - 2100) / 299) * 2;
+        const rad = Math.sqrt(Math.max(0, 1 - t * t));
+        const phi = goldenAngle * i;
+        dualRings.set([Math.cos(phi) * rad * 0.38, t * 0.38, Math.sin(phi) * rad * 0.38], i * 3);
+      }
 
-    let secondary: THREE.Object3D | null = null;
+      // 1. Fibonacci Sphere
+      const y = 1 - (i / (COUNT - 1)) * 2;
+      const radiusAtY = Math.sqrt(Math.max(0, 1 - y * y));
+      const theta = goldenAngle * i;
+      sphere.set([Math.cos(theta) * radiusAtY * 1.75, 1.75 * y, Math.sin(theta) * radiusAtY * 1.75], i * 3);
 
-    switch (variant) {
-      case "control": {
-        // Inspired directly by inprooval.pt hero: dual interlocking particle rings + emerald core
-        const ring1 = new THREE.Points(new THREE.TorusGeometry(1.15, 0.18, 8, 36), new THREE.PointsMaterial({ size: 0.065, color: PALETTE.navy, transparent: true, opacity: 0.78 }));
-        ring1.position.x = -0.55;
-        const ring2 = buildTorusPoints(1.15, 0.18, 8, 36);
-        ring2.position.x = 0.55;
-        ring2.rotation.x = 0.35;
-        const core = new THREE.Points(new THREE.SphereGeometry(0.32, 10, 10), coreMaterial);
-        core.position.x = 0.55;
-        root.add(ring1, ring2, core);
-        secondary = ring2;
-        break;
-      }
-      case "cliente": {
-        const basket = new THREE.Mesh(new THREE.IcosahedronGeometry(1.05, 1), wireMaterial);
-        const orbit = buildTorusPoints(1.45, 0.05, 6, 32);
-        orbit.rotation.x = Math.PI / 2.6;
-        root.add(basket, orbit);
-        secondary = orbit;
-        break;
-      }
-      case "loja": {
-        // 36 SKU shelf matrix (6x6 grid in 3D space)
-        const positions: number[] = [];
-        for (let r = 0; r < 6; r++) {
-          for (let c = 0; c < 6; c++) {
-            positions.push((c - 2.5) * 0.42, (r - 2.5) * 0.32, Math.sin(r + c) * 0.15);
-          }
-        }
-        const geo = new THREE.BufferGeometry();
-        geo.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
-        const gridPts = new THREE.Points(geo, new THREE.PointsMaterial({ size: 0.14, color: PALETTE.cyan }));
-        const frame = new THREE.Mesh(new THREE.BoxGeometry(2.6, 2.0, 0.4), wireMaterial);
-        root.add(gridPts, frame);
-        secondary = gridPts;
-        break;
-      }
-      case "cafetaria": {
-        const slot1 = buildTorusPoints(0.85, 0.12, 8, 28);
-        slot1.position.x = -0.75;
-        const slot2 = new THREE.Points(new THREE.TorusGeometry(0.85, 0.12, 8, 28), coreMaterial);
-        slot2.position.x = 0.75;
-        root.add(slot1, slot2);
-        secondary = slot2;
-        break;
-      }
-      case "pizzaria": {
-        const ovenRing = buildTorusPoints(1.25, 0.22, 10, 32);
-        const dome = new THREE.Mesh(new THREE.SphereGeometry(0.85, 12, 8), wireMaterial);
-        root.add(ovenRing, dome);
-        secondary = ovenRing;
-        break;
-      }
-      case "armazem": {
-        const rack = new THREE.Mesh(new THREE.BoxGeometry(1.8, 1.5, 1.4), wireMaterial);
-        const pts = new THREE.Points(new THREE.BoxGeometry(1.5, 1.2, 1.1, 3, 3, 2), accentMaterial);
-        root.add(rack, pts);
-        secondary = pts;
-        break;
-      }
-      case "entreposto": {
-        const helix1 = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 1.5, 8, 2, true), wireMaterial);
-        const helix2 = buildTorusPoints(1.15, 0.08, 6, 30);
-        helix2.rotation.x = Math.PI / 3;
-        root.add(helix1, helix2);
-        secondary = helix2;
-        break;
-      }
-      case "administrativo": {
-        // Hourglass / approval gate
-        const topCone = new THREE.Mesh(new THREE.ConeGeometry(0.95, 1.0, 8, 1, true), wireMaterial);
-        topCone.position.y = 0.55;
-        topCone.rotation.x = Math.PI;
-        const botCone = new THREE.Mesh(new THREE.ConeGeometry(0.95, 1.0, 8, 1, true), wireMaterial);
-        botCone.position.y = -0.55;
-        const flow = new THREE.Points(new THREE.OctahedronGeometry(0.65, 1), accentMaterial);
-        root.add(topCone, botCone, flow);
-        secondary = flow;
-        break;
-      }
-      case "fabrica": {
-        const knot = new THREE.Mesh(new THREE.TorusKnotGeometry(0.85, 0.24, 48, 8), wireMaterial);
-        const pts = new THREE.Points(new THREE.TorusKnotGeometry(0.85, 0.24, 48, 8), accentMaterial);
-        root.add(knot, pts);
-        secondary = pts;
-        break;
-      }
-      case "observador": {
-        const radar = new THREE.Mesh(new THREE.DodecahedronGeometry(1.25, 0), wireMaterial);
-        const pts = new THREE.Points(new THREE.DodecahedronGeometry(1.25, 0), new THREE.PointsMaterial({ size: 0.16, color: PALETTE.cyan }));
-        root.add(radar, pts);
-        secondary = pts;
-        break;
+      // 2. Torus Knot
+      const p = (i / COUNT) * Math.PI * 2;
+      const knotR = Math.cos(3 * p) + 2.2;
+      torusKnot.set(
+        [
+          knotR * Math.cos(2 * p) * 0.62 + (Math.random() - 0.5) * 0.2,
+          knotR * Math.sin(2 * p) * 0.62 + (Math.random() - 0.5) * 0.2,
+          -(0.62 * Math.sin(3 * p)) + (Math.random() - 0.5) * 0.2,
+        ],
+        i * 3
+      );
+
+      // 3. Double Helix
+      const strand = i % 3;
+      const hAngle = (i / COUNT) * 7 * Math.PI;
+      if (strand < 2) {
+        const offset = strand === 0 ? 0 : Math.PI;
+        helix.set([0.95 * Math.cos(hAngle + offset), (i / COUNT) * 4.2 - 2.1, 0.95 * Math.sin(hAngle + offset)], i * 3);
+      } else {
+        const bridge = 2 * Math.random() - 1;
+        helix.set([0.95 * Math.cos(hAngle) * bridge, (i / COUNT) * 4.2 - 2.1, 0.95 * Math.sin(hAngle) * bridge], i * 3);
       }
     }
 
+    const shapes = [dualRings, sphere, torusKnot, helix];
+    const palette = [0x0ea5e9, 0x0f172a, 0x10b981, 0x0284c7];
+
+    const pos = new Float32Array(COUNT * 3);
+    const vel = new Float32Array(COUNT * 3);
+    for (let i = 0; i < COUNT * 3; i++) {
+      pos[i] = (Math.random() - 0.5) * 9;
+    }
+
+    const col = new Float32Array(COUNT * 3);
+    const shadeOffsets = new Float32Array(COUNT);
+    for (let i = 0; i < COUNT; i++) {
+      shadeOffsets[i] = i % 7 === 0 ? -0.35 : 0.4 * (i % 4 === 0 ? 1 : 0);
+    }
+
+    const pointsGeo = new THREE.BufferGeometry();
+    pointsGeo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+    pointsGeo.setAttribute("color", new THREE.BufferAttribute(col, 3));
+    const pointsMat = new THREE.PointsMaterial({
+      size: 0.032,
+      vertexColors: true,
+      sizeAttenuation: true,
+    });
+    group.add(new THREE.Points(pointsGeo, pointsMat));
+
+    const linePos = new Float32Array(MAX_LINES * 6);
+    const lineCol = new Float32Array(MAX_LINES * 6);
+    const linesGeo = new THREE.BufferGeometry();
+    linesGeo.setAttribute("position", new THREE.BufferAttribute(linePos, 3));
+    linesGeo.setAttribute("color", new THREE.BufferAttribute(lineCol, 3));
+    const linesMat = new THREE.LineBasicMaterial({ vertexColors: true });
+    group.add(new THREE.LineSegments(linesGeo, linesMat));
+
+    const c1 = new THREE.Color();
+    const c2 = new THREE.Color();
+    const cMix = new THREE.Color();
+    const cWhite = new THREE.Color(1, 1, 1);
+    const cBlack = new THREE.Color(0, 0, 0);
+    const cTemp = new THREE.Color();
+    let lastHex = -1;
+
+    // Pointer interaction via Raycaster (global pointermove so it reacts even behind the card)
+    const pointerNdc = new THREE.Vector2(9, 9);
+    const raycaster = new THREE.Raycaster();
+    const hitPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
+    const worldHit = new THREE.Vector3();
+    const invMatrix = new THREE.Matrix4();
+    const localHit = new THREE.Vector3();
+
+    const onPointerMove = (e: PointerEvent) => {
+      const rect = container.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      pointerNdc.set(
+        ((e.clientX - rect.left) / rect.width) * 2 - 1,
+        -((e.clientY - rect.top) / rect.height) * 2 + 1
+      );
+    };
+    const onPointerLeave = () => pointerNdc.set(9, 9);
+    window.addEventListener("pointermove", onPointerMove, { passive: true });
+    window.addEventListener("pointerleave", onPointerLeave);
+
+    const handleResize = () => {
+      const w = container.clientWidth || window.innerWidth;
+      const h = container.clientHeight || window.innerHeight;
+      renderer?.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.position.z = w / h < 1 ? 8.8 : 6.8;
+      camera.updateProjectionMatrix();
+    };
+    const ro = new ResizeObserver(handleResize);
+    ro.observe(container);
+    handleResize();
+
+    let isVisible = true;
+    const io = new IntersectionObserver(([entry]) => {
+      isVisible = entry.isIntersecting;
+    });
+    io.observe(container);
+
+    const holdMs = 5400;
+    const morphMs = 2600;
+    const cycleMs = holdMs + morphMs;
+    const startTime = performance.now();
     let rafId = 0;
-    const clock = new THREE.Clock();
 
-    const animate = () => {
-      rafId = requestAnimationFrame(animate);
-      const dt = clock.getDelta();
-      const { alertLevel: al, activity: act } = liveRef.current;
+    const renderFrame = (now: number) => {
+      const elapsed = Math.max(0, now - startTime);
+      const idx = Math.floor(elapsed / cycleMs);
+      const mod = elapsed % cycleMs;
+      const sA = shapes[idx % shapes.length];
+      const sB = shapes[(idx + 1) % shapes.length];
+      const rawT = mod < holdMs ? 0 : (mod - holdMs) / morphMs;
+      const smoothT = rawT * rawT * (3 - 2 * rawT);
 
-      const speedMul = 0.35 + act * 1.4 + (al === "critical" ? 0.6 : al === "warning" ? 0.3 : 0);
-      root.rotation.y += dt * 0.55 * speedMul;
-      root.rotation.x = Math.sin(clock.elapsedTime * 0.7) * 0.18;
+      c1.setHex(palette[idx % palette.length]);
+      c2.setHex(palette[(idx + 1) % palette.length]);
+      cMix.copy(c1).lerp(c2, smoothT);
 
-      if (secondary) {
-        secondary.rotation.z -= dt * 0.4 * speedMul;
+      const curHex = cMix.getHex();
+      if (curHex !== lastHex) {
+        lastHex = curHex;
+        for (let i = 0; i < COUNT; i++) {
+          const off = shadeOffsets[i];
+          cTemp.copy(cMix).lerp(off < 0 ? cBlack : cWhite, Math.abs(off));
+          col.set([cTemp.r, cTemp.g, cTemp.b], i * 3);
+        }
+        pointsGeo.attributes.color.needsUpdate = true;
       }
 
-      const targetHex =
-        al === "critical" ? PALETTE.red : al === "warning" ? PALETTE.amber : PALETTE.cyan;
-      accentMaterial.color.setHex(targetHex);
-      if (variant === "loja" && secondary instanceof THREE.Points) {
-        (secondary.material as THREE.PointsMaterial).color.setHex(
-          al === "critical" ? PALETTE.red : al === "warning" ? PALETTE.amber : PALETTE.emerald
-        );
+      const springK = 0.012 + 0.03 * (1 - Math.sin(smoothT * Math.PI));
+      const turbulence = 0.0016 + 0.006 * Math.sin(smoothT * Math.PI);
+
+      group.rotation.y = 12e-5 * elapsed;
+      group.rotation.x = 0.25 * Math.sin(9e-5 * elapsed);
+      group.updateMatrixWorld();
+
+      raycaster.setFromCamera(pointerNdc, camera);
+      const hasHit = pointerNdc.x < 5 && raycaster.ray.intersectPlane(hitPlane, worldHit);
+      if (hasHit) {
+        invMatrix.copy(group.matrixWorld).invert();
+        localHit.copy(worldHit).applyMatrix4(invMatrix);
       }
+
+      const tWave = 4e-4 * elapsed;
+      for (let i = 0; i < COUNT; i++) {
+        const k = i * 3;
+        const tx = sA[k] + (sB[k] - sA[k]) * smoothT;
+        const ty = sA[k + 1] + (sB[k + 1] - sA[k + 1]) * smoothT;
+        const tz = sA[k + 2] + (sB[k + 2] - sA[k + 2]) * smoothT;
+
+        const px = pos[k];
+        const py = pos[k + 1];
+        const pz = pos[k + 2];
+
+        let vx = vel[k] + (tx - px) * springK + Math.sin(1.7 * py + tWave + i) * turbulence;
+        let vy = vel[k + 1] + (ty - py) * springK + Math.sin(1.9 * pz + 1.3 * tWave) * turbulence;
+        let vz = vel[k + 2] + (tz - pz) * springK + Math.sin(1.5 * px + 0.7 * tWave) * turbulence;
+
+        if (hasHit) {
+          const dx = px - localHit.x;
+          const dy = py - localHit.y;
+          const dz = pz - localHit.z;
+          const d2 = dx * dx + dy * dy + dz * dz;
+          if (d2 < 0.95) {
+            const push = (0.95 - d2) * 0.035;
+            vx += dx * push;
+            vy += dy * push;
+            vz += dz * push;
+          }
+        }
+
+        vx *= 0.9;
+        vy *= 0.9;
+        vz *= 0.9;
+        vel[k] = vx;
+        vel[k + 1] = vy;
+        vel[k + 2] = vz;
+        pos[k] = px + vx;
+        pos[k + 1] = py + vy;
+        pos[k + 2] = pz + vz;
+      }
+      pointsGeo.attributes.position.needsUpdate = true;
+
+      let segCount = 0;
+      const maxDistSq = 0.44 * 0.44;
+      for (let i = 0; i < 240 && segCount < MAX_LINES; i++) {
+        const a = i * 10 * 3;
+        for (let j = i + 1; j < 240 && segCount < MAX_LINES; j++) {
+          const b = j * 10 * 3;
+          const dx = pos[a] - pos[b];
+          const dy = pos[a + 1] - pos[b + 1];
+          const dz = pos[a + 2] - pos[b + 2];
+          const d2 = dx * dx + dy * dy + dz * dz;
+          if (d2 > maxDistSq) continue;
+          const fade = 0.45 + (d2 / maxDistSq) * 0.55;
+          cTemp.copy(cMix).lerp(cWhite, fade);
+          linePos.set([pos[a], pos[a + 1], pos[a + 2], pos[b], pos[b + 1], pos[b + 2]], segCount * 6);
+          lineCol.set([cTemp.r, cTemp.g, cTemp.b, cTemp.r, cTemp.g, cTemp.b], segCount * 6);
+          segCount++;
+        }
+      }
+      linesGeo.setDrawRange(0, segCount * 2);
+      linesGeo.attributes.position.needsUpdate = true;
+      linesGeo.attributes.color.needsUpdate = true;
 
       renderer?.render(scene, camera);
     };
 
-    animate();
-
-    const handleResize = () => {
-      if (!container || !renderer) return;
-      const w = container.clientWidth || 160;
-      const h = container.clientHeight || 80;
-      camera.aspect = w / h;
-      camera.updateProjectionMatrix();
-      renderer.setSize(w, h);
+    const tick = (now: number) => {
+      if (isVisible) renderFrame(now);
+      rafId = requestAnimationFrame(tick);
     };
-    window.addEventListener("resize", handleResize);
+
+    if (reducedMotion) {
+      pos.set(shapes[0]);
+      renderFrame(startTime);
+    } else {
+      rafId = requestAnimationFrame(tick);
+    }
 
     return () => {
       cancelAnimationFrame(rafId);
-      window.removeEventListener("resize", handleResize);
+      ro.disconnect();
+      io.disconnect();
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointerleave", onPointerLeave);
+      pointsGeo.dispose();
+      linesGeo.dispose();
+      pointsMat.dispose();
+      linesMat.dispose();
       renderer?.dispose();
     };
-  }, [variant]);
+  }, []);
 
   return (
     <div
@@ -251,16 +337,10 @@ export function ThreeCockpitArtifact({
           ? `pointer-events-none overflow-hidden ${className}`
           : `relative rounded-xl border border-slate-200/80 bg-[#fafafb] overflow-hidden shrink-0 ${className}`
       }
-      title={watermark ? undefined : label || "Artefacto 3D em tempo real"}
       aria-hidden={watermark ? true : undefined}
       aria-label={watermark ? undefined : label || "Artefacto 3D em tempo real"}
     >
-      <div ref={containerRef} className="w-full h-full" />
-      {!watermark && label && (
-        <span className="pointer-events-none absolute bottom-1 right-1.5 text-[9px] font-mono uppercase tracking-wider text-slate-400">
-          {label}
-        </span>
-      )}
+      <div ref={containerRef} className="w-full h-full block" />
     </div>
   );
 }
