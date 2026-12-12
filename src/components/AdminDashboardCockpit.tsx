@@ -849,7 +849,7 @@ export function AdminDashboardCockpit({ state, onUpdateRegistry, onSetCompanyNam
               <thead>
                 <tr className="border-b border-slate-200 text-[10px] font-mono uppercase text-slate-500">
                   <th className="py-2 pr-3">Evento / Tipo</th>
-                  <th className="py-2 pr-3">Cliente / Contacto</th>
+                  <th className="py-2 pr-3">Empresa Real / Cliente</th>
                   <th className="py-2 pr-3">Credenciais</th>
                   <th className="py-2 pr-3">Validade</th>
                   <th className="py-2 pr-3">Estado</th>
@@ -1022,7 +1022,7 @@ export function AdminDashboardCockpit({ state, onUpdateRegistry, onSetCompanyNam
                               className="bg-white border border-sky-300 rounded px-2 py-1 text-xs"
                             >
                               {POSTOS_OPTIONS.filter(
-                                (o) => o.value !== "gestao_licencas" && o.value !== "facilitador" && o.value !== "onboarding"
+                                (o) => o.value !== "gestao_licencas" && o.value !== "facilitador" && o.value !== "onboarding" && o.value !== "ranking_global"
                               ).map((o) => (
                                 <option key={o.value} value={o.value}>
                                   {o.label}
@@ -1205,8 +1205,8 @@ export function AdminDashboardCockpit({ state, onUpdateRegistry, onSetCompanyNam
             <form onSubmit={handleSaveEditEvent} className="p-5 space-y-4 text-xs">
               <div className="grid sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">
-                    Cliente / Ação de Formação
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">
+                    Empresa Real / Cliente (Confidencial)
                   </label>
                   <input
                     type="text"

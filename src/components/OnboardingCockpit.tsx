@@ -1434,6 +1434,267 @@ function ThreeStationStage({
 }
 
 /* ============================================================================
+   END-TO-END FLOW DIAGRAM (Between all 9 stations — Workshop Kickoff View)
+   ============================================================================ */
+function EndToEndFlowDiagram({
+  onSelectStation,
+}: {
+  onSelectStation: (id: OnboardingStationId) => void;
+}) {
+  const [simRound, setSimRound] = useState<1 | 2>(1);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const roundRef = useRef<1 | 2>(1);
+  roundRef.current = simRound;
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    let raf = 0;
+    const start = performance.now();
+
+    const nodes: {
+      id: OnboardingStationId;
+      num: string;
+      label: string;
+      sub: string;
+      x: number;
+      y: number;
+      accent: string;
+    }[] = [
+      { id: "entreposto", num: "6", label: "Entreposto", sub: "Paletes 4 un.", x: 0.12, y: 0.24, accent: "#0f172a" },
+      { id: "armazem", num: "5", label: "Armazém", sub: "Estantes & Cais", x: 0.36, y: 0.24, accent: "#0284c7" },
+      { id: "loja", num: "2", label: "Loja", sub: "36 SKUs", x: 0.62, y: 0.24, accent: "#0ea5e9" },
+      { id: "clientes", num: "1", label: "Clientes 1 & 2", sub: "20 Listas / VoC", x: 0.88, y: 0.44, accent: "#0284c7" },
+      { id: "cafetaria", num: "3", label: "Cafetaria", sub: "Café 15s & Balcão", x: 0.62, y: 0.64, accent: "#10b981" },
+      { id: "pizzaria", num: "4", label: "Pizzaria", sub: "Forno 20s", x: 0.36, y: 0.64, accent: "#f59e0b" },
+      { id: "fabrica", num: "8", label: "Fábrica", sub: "Bases & Ingr.", x: 0.12, y: 0.64, accent: "#10b981" },
+      { id: "administrativo", num: "7", label: "Administrativo", sub: "POs (10s R1)", x: 0.24, y: 0.88, accent: "#ef4444" },
+      { id: "observadores", num: "9", label: "Observadores 1–5", sub: "8 Desperdícios", x: 0.62, y: 0.88, accent: "#6366f1" },
+    ];
+
+    const render = (now: number) => {
+      raf = requestAnimationFrame(render);
+      const t = (now - start) / 1000;
+      const r = roundRef.current;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const rect = canvas.getBoundingClientRect();
+      const W = Math.max(520, Math.floor(rect.width));
+      const H = Math.max(360, Math.floor(rect.height));
+      if (canvas.width !== W * dpr || canvas.height !== H * dpr) {
+        canvas.width = W * dpr;
+        canvas.height = H * dpr;
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      // Blueprint graph-paper grid
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = "#eef2f7";
+      ctx.lineWidth = 1;
+      for (let gx = 0; gx < W; gx += 24) {
+        ctx.beginPath();
+        ctx.moveTo(gx, 0);
+        ctx.lineTo(gx, H);
+        ctx.stroke();
+      }
+      for (let gy = 0; gy < H; gy += 24) {
+        ctx.beginPath();
+        ctx.moveTo(0, gy);
+        ctx.lineTo(W, gy);
+        ctx.stroke();
+      }
+
+      const byId = Object.fromEntries(nodes.map((n) => [n.id, n]));
+
+      const drawLink = (
+        fromId: OnboardingStationId,
+        toId: OnboardingStationId,
+        color: string,
+        label: string,
+        curve = 0,
+        dashed = false
+      ) => {
+        const a = byId[fromId];
+        const b = byId[toId];
+        const x1 = a.x * W;
+        const y1 = a.y * H;
+        const x2 = b.x * W;
+        const y2 = b.y * H;
+        const mx = (x1 + x2) / 2;
+        const my = (y1 + y2) / 2 + curve;
+
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2.2;
+        if (dashed) {
+          ctx.setLineDash([6, 5]);
+          ctx.lineDashOffset = -t * 26;
+        }
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.quadraticCurveTo(mx, my, x2, y2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Moving animated packet dot along quadratic curve
+        const u = (t * 0.45) % 1;
+        const px = (1 - u) * (1 - u) * x1 + 2 * (1 - u) * u * mx + u * u * x2;
+        const py = (1 - u) * (1 - u) * y1 + 2 * (1 - u) * u * my + u * u * y2;
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.arc(px, py, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Label badge
+        ctx.fillStyle = "#ffffff";
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1;
+        ctx.font = "bold 9px monospace";
+        const tw = ctx.measureText(label).width + 10;
+        ctx.fillRect(mx - tw / 2, my - 9, tw, 16);
+        ctx.strokeRect(mx - tw / 2, my - 9, tw, 16);
+        ctx.fillStyle = color;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(label, mx, my - 0.5);
+        ctx.restore();
+      };
+
+      // Material & Info flows
+      drawLink("entreposto", "armazem", r === 1 ? "#ef4444" : "#0284c7", r === 1 ? "2 Paletes (Espera)" : "Fluxo Contínuo", -16, true);
+      drawLink("armazem", "loja", "#0ea5e9", r === 1 ? "Reposição Reativa" : "Kanban Pull", -16, true);
+      drawLink("loja", "clientes", "#0284c7", "36 SKUs", -12, false);
+      drawLink("fabrica", "pizzaria", "#10b981", "Bases & Ingr.", -16, false);
+      drawLink("pizzaria", "cafetaria", "#f59e0b", "Pizzas (20s)", -16, false);
+      drawLink("cafetaria", "clientes", "#10b981", "Café & Pizza", 14, false);
+
+      if (r === 1) {
+        drawLink("pizzaria", "administrativo", "#ef4444", "Req. Bases", 10, true);
+        drawLink("administrativo", "fabrica", "#ef4444", "PO (Visto 10s)", 10, true);
+      } else {
+        drawLink("pizzaria", "fabrica", "#10b981", "Pull Direto (0s)", 34, true);
+      }
+
+      drawLink("observadores", "cafetaria", "#6366f1", "Auditoria Gemba", 0, true);
+
+      // Draw Station Nodes
+      nodes.forEach((n) => {
+        const nx = n.x * W;
+        const ny = n.y * H;
+        const bw = 136;
+        const bh = 48;
+        ctx.save();
+        ctx.fillStyle = "#ffffff";
+        ctx.strokeStyle = n.accent;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(nx - bw / 2, ny - bh / 2, bw, bh, 10);
+        ctx.fill();
+        ctx.stroke();
+
+        // Number pill
+        ctx.fillStyle = n.accent;
+        ctx.beginPath();
+        ctx.roundRect(nx - bw / 2 + 6, ny - bh / 2 + 6, 20, 18, 5);
+        ctx.fill();
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 10px monospace";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(n.num, nx - bw / 2 + 16, ny - bh / 2 + 15.5);
+
+        // Title & Sub
+        ctx.fillStyle = "#0f172a";
+        ctx.font = "bold 11px sans-serif";
+        ctx.textAlign = "left";
+        ctx.fillText(n.label, nx - bw / 2 + 32, ny - 6);
+        ctx.fillStyle = "#64748b";
+        ctx.font = "10px monospace";
+        ctx.fillText(n.sub, nx - bw / 2 + 32, ny + 10);
+        ctx.restore();
+      });
+    };
+
+    raf = requestAnimationFrame(render);
+    return () => cancelAnimationFrame(raf);
+  }, []);
+
+  return (
+    <div className="space-y-4">
+      <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+        <div className="bg-slate-900 text-white px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
+          <span className="flex items-center gap-2">
+            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+            <span>MAPA DE FLUXO END-TO-END · CADEIA COMPLETA (9 POSTOS)</span>
+          </span>
+          <div className="inline-flex rounded-lg bg-white/10 p-0.5 text-[11px]">
+            <button
+              type="button"
+              onClick={() => setSimRound(1)}
+              className={`px-2.5 py-1 rounded-md transition-colors ${
+                simRound === 1 ? "bg-red-500 text-white font-bold" : "text-slate-300 hover:text-white"
+              }`}
+            >
+              Ronda 1 (Push / Silos)
+            </button>
+            <button
+              type="button"
+              onClick={() => setSimRound(2)}
+              className={`px-2.5 py-1 rounded-md transition-colors ${
+                simRound === 2 ? "bg-emerald-500 text-white font-bold" : "text-slate-300 hover:text-white"
+              }`}
+            >
+              Ronda 2 (Pull / Kanban)
+            </button>
+          </div>
+        </div>
+
+        <div className="relative h-[380px] sm:h-[430px] w-full">
+          <canvas ref={canvasRef} className="w-full h-full block" />
+        </div>
+
+        <div className="px-4 py-3 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div className="text-slate-600">
+            {simRound === 1 ? (
+              <span>
+                <strong className="text-red-600">Ronda 1 (Push):</strong> Reposição reativa na Loja, lote mínimo de 2 paletes no Entreposto e visto burocrático de 10s no Administrativo.
+              </span>
+            ) : (
+              <span>
+                <strong className="text-emerald-700">Ronda 2 (Pull):</strong> Cartões Kanban antecipam ruturas, Entreposto expede peça-a-peça e Pizzaria pede bases direto à Fábrica.
+              </span>
+            )}
+          </div>
+          <span className="text-[11px] font-mono text-slate-400">Clique num posto abaixo para ver o detalhe 3D</span>
+        </div>
+      </div>
+
+      {/* Quick jump cards */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+        {ONBOARDING_STATIONS.map((st, idx) => (
+          <button
+            key={st.id}
+            type="button"
+            onClick={() => onSelectStation(st.id)}
+            className="p-3 rounded-xl border border-slate-200 bg-white hover:border-sky-400 hover:bg-sky-50/40 text-left transition-all group"
+          >
+            <div className="flex items-center justify-between text-[10px] font-mono text-slate-400">
+              <span>POSTO {idx + 1}</span>
+              <ArrowRight className="w-3 h-3 text-sky-600 opacity-0 group-hover:opacity-100 transition-opacity" />
+            </div>
+            <div className="text-xs font-bold text-slate-900 mt-0.5">{st.name}</div>
+            <div className="text-[11px] text-slate-500 mt-0.5 truncate">{st.subtitle}</div>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================================
    MAIN ONBOARDING COCKPIT
    ============================================================================ */
 export function OnboardingCockpit({
@@ -1443,11 +1704,12 @@ export function OnboardingCockpit({
   initialStation?: OnboardingStationId;
   onEnterStation?: (stationId: OnboardingStationId) => void;
 }) {
-  const [selectedId, setSelectedId] = useState<OnboardingStationId>(initialStation || "clientes");
+  const [selectedTab, setSelectedTab] = useState<"flow" | OnboardingStationId>(initialStation || "flow");
   const [stepIdx, setStepIdx] = useState(0);
   const [autoPlay, setAutoPlay] = useState(true);
   const [viewMode, setViewMode] = useState<"dual" | "blueprint" | "3d">("dual");
 
+  const selectedId: OnboardingStationId = selectedTab === "flow" ? "clientes" : selectedTab;
   const station = ONBOARDING_STATIONS.find((s) => s.id === selectedId) || ONBOARDING_STATIONS[0];
   const currentStep = station.steps[stepIdx] || station.steps[0];
 
@@ -1460,7 +1722,7 @@ export function OnboardingCockpit({
   }, [autoPlay, station.steps.length, selectedId]);
 
   const handleSelectStation = (id: OnboardingStationId) => {
-    setSelectedId(id);
+    setSelectedTab(id);
     setStepIdx(0);
   };
 
@@ -1530,8 +1792,27 @@ export function OnboardingCockpit({
 
       {/* Station Pills Selector */}
       <div className="flex flex-wrap gap-2">
+        <button
+          type="button"
+          onClick={() => setSelectedTab("flow")}
+          className={`px-3 py-2 rounded-xl border text-left transition-all text-xs font-mono flex items-center gap-2 ${
+            selectedTab === "flow"
+              ? "bg-sky-600 text-white border-sky-600 shadow-sm"
+              : "bg-sky-50 text-sky-800 border-sky-200 hover:bg-sky-100"
+          }`}
+        >
+          <span
+            className={`w-5 h-5 rounded-md flex items-center justify-center text-[10px] font-bold ${
+              selectedTab === "flow" ? "bg-white text-sky-700" : "bg-sky-200 text-sky-900"
+            }`}
+          >
+            0
+          </span>
+          <span className="font-semibold">Fluxo Geral do Jogo</span>
+        </button>
+
         {ONBOARDING_STATIONS.map((st, idx) => {
-          const active = st.id === selectedId;
+          const active = selectedTab === st.id;
           return (
             <button
               key={st.id}
@@ -1556,7 +1837,10 @@ export function OnboardingCockpit({
         })}
       </div>
 
-      {/* Main Split Stage + Interactive Steps (Sensor Gate Layout) */}
+      {selectedTab === "flow" ? (
+        <EndToEndFlowDiagram onSelectStation={handleSelectStation} />
+      ) : (
+      /* Main Split Stage + Interactive Steps (Sensor Gate Layout) */
       <div className="grid lg:grid-cols-12 gap-5 items-start">
         {/* Left/Center: Animated Blueprint + 3D Stage */}
         <div className="lg:col-span-8 space-y-4">
@@ -1679,6 +1963,7 @@ export function OnboardingCockpit({
           </div>
         </div>
       </div>
+      )}
     </div>
   );
 }

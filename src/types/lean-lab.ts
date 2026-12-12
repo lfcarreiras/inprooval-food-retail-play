@@ -1,5 +1,6 @@
 export type PostoId =
   | 'gestao_licencas'
+  | 'ranking_global'
   | 'onboarding'
   | 'facilitador'
   | 'cliente_1'

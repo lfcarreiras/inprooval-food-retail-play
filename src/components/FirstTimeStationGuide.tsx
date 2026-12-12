@@ -184,7 +184,10 @@ export function FirstTimeStationGuide({
   const [rect, setRect] = useState<{ top: number; left: number; width: number; height: number } | null>(null);
 
   const isOperationalPosto =
-    posto !== "gestao_licencas" && posto !== "facilitador" && posto !== "onboarding";
+    posto !== "gestao_licencas" &&
+    posto !== "facilitador" &&
+    posto !== "onboarding" &&
+    posto !== "ranking_global";
 
   const onboardingId = mapPostoToOnboarding(posto);
   const tour = STATION_TOURS[onboardingId] || STATION_TOURS.clientes;

@@ -20,6 +20,7 @@ import {
 const POSTO_LABELS: Record<PostoId | "all", string> = {
   all: "Todos os Postos",
   gestao_licencas: "Administração & Licenças",
+  ranking_global: "Ranking Global",
   onboarding: "Onboarding & Guia 3D",
   facilitador: "Torre de Controlo",
   cliente_1: "Posto 1A: Cliente 1",
