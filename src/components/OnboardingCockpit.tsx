@@ -1142,23 +1142,9 @@ function EndToEndFlowDiagram({
       }
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      // Blueprint graph-paper grid
+      // Clean white background (grid-free)
       ctx.fillStyle = "#ffffff";
       ctx.fillRect(0, 0, W, H);
-      ctx.strokeStyle = "#eef2f7";
-      ctx.lineWidth = 1;
-      for (let gx = 0; gx < W; gx += 24) {
-        ctx.beginPath();
-        ctx.moveTo(gx, 0);
-        ctx.lineTo(gx, H);
-        ctx.stroke();
-      }
-      for (let gy = 0; gy < H; gy += 24) {
-        ctx.beginPath();
-        ctx.moveTo(0, gy);
-        ctx.lineTo(W, gy);
-        ctx.stroke();
-      }
 
       const byId = Object.fromEntries(nodes.map((n) => [n.id, n]));
 
