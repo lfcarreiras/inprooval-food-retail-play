@@ -8,11 +8,21 @@ interface MockupReviewOverlayProps {
 }
 
 export function MockupReviewOverlay({ activeStationLabel }: MockupReviewOverlayProps) {
+  const [enabled, setEnabled] = useState(false);
   const [selectMode, setSelectMode] = useState(false);
   const [pending, setPending] = useState<{ target: string; px: number; py: number } | null>(null);
   const [category, setCategory] = useState("Layout");
   const [desc, setDesc] = useState("");
   const [copiedToast, setCopiedToast] = useState(false);
+
+  // Only enable mockup review commenting in local Antigravity/dev preview (never on Vercel/production)
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const host = window.location.hostname;
+    const isLocal = host === "localhost" || host === "127.0.0.1" || window.location.protocol === "file:";
+    const isExplicit = process.env.NEXT_PUBLIC_ENABLE_MOCKUP_REVIEW === "true";
+    setEnabled(isLocal || isExplicit);
+  }, []);
 
   const detectComponentLabel = (el: HTMLElement | null): string => {
     if (!el) return activeStationLabel;
@@ -33,6 +43,7 @@ export function MockupReviewOverlay({ activeStationLabel }: MockupReviewOverlayP
 
   // Global Alt+Click listener for direct component selection without any header button
   useEffect(() => {
+    if (!enabled) return;
     const handleAltClick = (e: MouseEvent) => {
       if (!e.altKey) return;
       e.preventDefault();
@@ -43,7 +54,7 @@ export function MockupReviewOverlay({ activeStationLabel }: MockupReviewOverlayP
     };
     window.addEventListener("click", handleAltClick, true);
     return () => window.removeEventListener("click", handleAltClick, true);
-  }, [activeStationLabel]);
+  }, [activeStationLabel, enabled]);
 
   // Direct selection overlay when user activates the discreet bottom-right trigger
   useEffect(() => {
@@ -70,6 +81,8 @@ export function MockupReviewOverlay({ activeStationLabel }: MockupReviewOverlayP
     setCopiedToast(true);
     setTimeout(() => setCopiedToast(false), 3500);
   };
+
+  if (!enabled) return null;
 
   return (
     <>
