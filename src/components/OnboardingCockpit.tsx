@@ -1128,6 +1128,13 @@ function EndToEndFlowDiagram({
       { id: "observadores", num: "9", label: "Observadores 1–5", sub: "8 Desperdícios", x: 0.62, y: 0.88, accent: "#6366f1" },
     ];
 
+    const iconImgs: Record<string, HTMLImageElement> = {};
+    nodes.forEach((n) => {
+      const img = new window.Image();
+      img.src = `/onboarding/icons/${n.id}.jpg`;
+      iconImgs[n.id] = img;
+    });
+
     const render = (now: number) => {
       raf = requestAnimationFrame(render);
       const t = (now - start) / 1000;
@@ -1219,40 +1226,71 @@ function EndToEndFlowDiagram({
 
       drawLink("observadores", "cafetaria", "#6366f1", "Auditoria Gemba", 0, true);
 
-      // Draw Station Nodes
+      // Draw Station Nodes with circular CAD icons
       nodes.forEach((n) => {
         const nx = n.x * W;
         const ny = n.y * H;
-        const bw = 136;
-        const bh = 48;
+        const bw = 178;
+        const bh = 62;
+        const x0 = nx - bw / 2;
+        const y0 = ny - bh / 2;
+
         ctx.save();
         ctx.fillStyle = "#ffffff";
         ctx.strokeStyle = n.accent;
         ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.roundRect(nx - bw / 2, ny - bh / 2, bw, bh, 10);
+        ctx.roundRect(x0, y0, bw, bh, 12);
         ctx.fill();
         ctx.stroke();
 
-        // Number pill
+        // Circular CAD icon on the left
+        const iconSize = 48;
+        const icx = x0 + 8 + iconSize / 2;
+        const icy = ny;
+        const img = iconImgs[n.id];
+        if (img && img.complete && img.naturalWidth > 0) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(icx, icy, iconSize / 2, 0, Math.PI * 2);
+          ctx.clip();
+          const sw = img.naturalWidth;
+          const sh = img.naturalHeight;
+          const crop = 0.17;
+          ctx.drawImage(
+            img,
+            sw * crop,
+            sh * crop,
+            sw * (1 - 2 * crop),
+            sh * (1 - 2 * crop),
+            icx - iconSize / 2,
+            icy - iconSize / 2,
+            iconSize,
+            iconSize
+          );
+          ctx.restore();
+        }
+
+        // Number pill + Title + Sub on the right
+        const tx = x0 + 62;
         ctx.fillStyle = n.accent;
         ctx.beginPath();
-        ctx.roundRect(nx - bw / 2 + 6, ny - bh / 2 + 6, 20, 18, 5);
+        ctx.roundRect(tx, y0 + 10, 18, 16, 4);
         ctx.fill();
         ctx.fillStyle = "#ffffff";
-        ctx.font = "bold 10px monospace";
+        ctx.font = "bold 9.5px monospace";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        ctx.fillText(n.num, nx - bw / 2 + 16, ny - bh / 2 + 15.5);
+        ctx.fillText(n.num, tx + 9, y0 + 18.5);
 
-        // Title & Sub
         ctx.fillStyle = "#0f172a";
         ctx.font = "bold 11px sans-serif";
         ctx.textAlign = "left";
-        ctx.fillText(n.label, nx - bw / 2 + 32, ny - 6);
+        ctx.fillText(n.label, tx + 22, y0 + 18.5);
+
         ctx.fillStyle = "#64748b";
         ctx.font = "10px monospace";
-        ctx.fillText(n.sub, nx - bw / 2 + 32, ny + 10);
+        ctx.fillText(n.sub, tx, y0 + 42);
         ctx.restore();
       });
     };
@@ -1291,7 +1329,7 @@ function EndToEndFlowDiagram({
           </div>
         </div>
 
-        <div className="relative h-[380px] sm:h-[430px] w-full">
+        <div className="relative h-[440px] sm:h-[490px] w-full">
           <canvas ref={canvasRef} className="w-full h-full block" />
         </div>
 
