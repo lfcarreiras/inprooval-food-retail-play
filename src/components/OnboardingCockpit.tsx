@@ -1,14 +1,11 @@
-"use client";
+﻿"use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import * as THREE from "three";
 import {
   Play,
   Pause,
   ChevronLeft,
   ChevronRight,
-  Layers,
-  Box,
   Compass,
   Sparkles,
   ArrowRight,
@@ -57,16 +54,16 @@ export const ONBOARDING_STATIONS: OnboardingStationDef[] = [
     badge: "Posto 1A & 1B",
     name: "Clientes (1 & 2)",
     subtitle: "Compras no linear & pedidos na cafetaria",
-    mission: "Executar 20 listas de compras nos 15 min da ronda e avaliar o nível de serviço (VoC).",
+    mission: "Executar 20 listas de compras nos 15 min da ronda e avaliar o nÃ­vel de serviÃ§o (VoC).",
     accentHex: "#0284c7",
     steps: [
       {
         num: 1,
-        title: "Receção da lista de compras",
-        desc: "O cliente recebe uma lista com SKUs de loja (Mercearia, Frio, Eletro/Têxtil) e itens de Cafetaria/Pizzaria.",
-        rondaDiff: "Em ambas as rondas são exatamente 20 listas com ritmo calibrado para os 15 minutos.",
+        title: "ReceÃ§Ã£o da lista de compras",
+        desc: "O cliente recebe uma lista com SKUs de loja (Mercearia, Frio, Eletro/TÃªxtil) e itens de Cafetaria/Pizzaria.",
+        rondaDiff: "Em ambas as rondas sÃ£o exatamente 20 listas com ritmo calibrado para os 15 minutos.",
         estadoLabel: "NOVA LISTA",
-        fluxoLabel: "Cliente → Linear",
+        fluxoLabel: "Cliente â†’ Linear",
         regraLabel: "20 listas / 15 min",
         calloutPos: [0.16, 0.56],
         camPos: [4.2, 3.0, 5.2],
@@ -76,9 +73,9 @@ export const ONBOARDING_STATIONS: OnboardingStationDef[] = [
         num: 2,
         title: "Picagem dos produtos no linear",
         desc: "Percorre os corredores da Loja e pica cada SKU. Se o linear estiver vazio, regista venda perdida e reclama.",
-        rondaDiff: "Ronda 1: ruturas frequentes por falta de sinal visual. Ronda 2: reposição Kanban mantém stock.",
+        rondaDiff: "Ronda 1: ruturas frequentes por falta de sinal visual. Ronda 2: reposiÃ§Ã£o Kanban mantÃ©m stock.",
         estadoLabel: "A PICAR SKUS",
-        fluxoLabel: "Carrinho ↔ Estantes",
+        fluxoLabel: "Carrinho â†” Estantes",
         regraLabel: "Rutura = Venda Perdida",
         calloutPos: [0.46, 0.42],
         camPos: [0.4, 2.8, 4.8],
@@ -86,11 +83,11 @@ export const ONBOARDING_STATIONS: OnboardingStationDef[] = [
       },
       {
         num: 3,
-        title: "Pedido no balcão da Cafetaria",
-        desc: "Solicita Café Espresso, Pastel de Nata ou Pizzas. O cronómetro de espera arranca imediatamente.",
-        rondaDiff: "Espera >20s passa a Amarelo; >40s gera VoC Vermelho e reclamação formal.",
-        estadoLabel: "EM ESPERA BALCÃO",
-        fluxoLabel: "Cliente → Cafetaria",
+        title: "Pedido no balcÃ£o da Cafetaria",
+        desc: "Solicita CafÃ© Espresso, Pastel de Nata ou Pizzas. O cronÃ³metro de espera arranca imediatamente.",
+        rondaDiff: "Espera >20s passa a Amarelo; >40s gera VoC Vermelho e reclamaÃ§Ã£o formal.",
+        estadoLabel: "EM ESPERA BALCÃƒO",
+        fluxoLabel: "Cliente â†’ Cafetaria",
         regraLabel: "VoC Verde < 20s",
         calloutPos: [0.74, 0.48],
         camPos: [3.2, 2.4, 4.4],
@@ -98,11 +95,11 @@ export const ONBOARDING_STATIONS: OnboardingStationDef[] = [
       },
       {
         num: 4,
-        title: "Checkout & avaliação VoC",
-        desc: "Conclui a lista ao recolher todos os itens e atribui a cor de satisfação (Verde, Amarelo ou Vermelho).",
-        rondaDiff: "Objetivo Lean: maximizar Clientes Verdes e faturação real sem perdas.",
-        estadoLabel: "LISTA CONCLUÍDA",
-        fluxoLabel: "Checkout → Torre",
+        title: "Checkout & avaliaÃ§Ã£o VoC",
+        desc: "Conclui a lista ao recolher todos os itens e atribui a cor de satisfaÃ§Ã£o (Verde, Amarelo ou Vermelho).",
+        rondaDiff: "Objetivo Lean: maximizar Clientes Verdes e faturaÃ§Ã£o real sem perdas.",
+        estadoLabel: "LISTA CONCLUÃDA",
+        fluxoLabel: "Checkout â†’ Torre",
         regraLabel: "Meta: 100% Verdes",
         calloutPos: [0.88, 0.62],
         camPos: [4.5, 3.4, 4.5],
@@ -114,17 +111,17 @@ export const ONBOARDING_STATIONS: OnboardingStationDef[] = [
     id: "loja",
     badge: "Posto 2",
     name: "Loja (36 SKUs)",
-    subtitle: "Gestão de lineares & disparo Kanban",
-    mission: "Manter os 36 SKUs disponíveis no linear e disparar reposição antes de atingir rutura.",
+    subtitle: "GestÃ£o de lineares & disparo Kanban",
+    mission: "Manter os 36 SKUs disponÃ­veis no linear e disparar reposiÃ§Ã£o antes de atingir rutura.",
     accentHex: "#0ea5e9",
     steps: [
       {
         num: 1,
-        title: "Monitorização dos 36 SKUs",
-        desc: "Cada linear tem capacidade máxima (4 un.). O operador acompanha o consumo em tempo real pelos clientes.",
-        rondaDiff: "Na Ronda 1, o operador só descobre faltas quando o cliente toca a campainha.",
+        title: "MonitorizaÃ§Ã£o dos 36 SKUs",
+        desc: "Cada linear tem capacidade mÃ¡xima (4 un.). O operador acompanha o consumo em tempo real pelos clientes.",
+        rondaDiff: "Na Ronda 1, o operador sÃ³ descobre faltas quando o cliente toca a campainha.",
         estadoLabel: "LINEAR CONFORME",
-        fluxoLabel: "36 SKUs em exposição",
+        fluxoLabel: "36 SKUs em exposiÃ§Ã£o",
         regraLabel: "Capacidade: 4 un./SKU",
         calloutPos: [0.22, 0.38],
         camPos: [-3.2, 2.8, 5.0],
@@ -132,23 +129,23 @@ export const ONBOARDING_STATIONS: OnboardingStationDef[] = [
       },
       {
         num: 2,
-        title: "Deteção de pré-rutura",
-        desc: "Quando o stock do linear desce para 1–2 unidades, o indicador passa a Amarelo/Vermelho (alerta visual).",
-        rondaDiff: "Ronda 2 introduce sinalização visual imediata de pré-rutura no linear.",
-        estadoLabel: "PRÉ-RUTURA",
-        fluxoLabel: "Sensor Linear → Alerta",
-        regraLabel: "Ponto de Encomenda ≤ 2",
+        title: "DeteÃ§Ã£o de prÃ©-rutura",
+        desc: "Quando o stock do linear desce para 1â€“2 unidades, o indicador passa a Amarelo/Vermelho (alerta visual).",
+        rondaDiff: "Ronda 2 introduce sinalizaÃ§Ã£o visual imediata de prÃ©-rutura no linear.",
+        estadoLabel: "PRÃ‰-RUTURA",
+        fluxoLabel: "Sensor Linear â†’ Alerta",
+        regraLabel: "Ponto de Encomenda â‰¤ 2",
         calloutPos: [0.48, 0.38],
         camPos: [0.0, 2.5, 4.5],
         lookAt: [0, 0.7, 0],
       },
       {
         num: 3,
-        title: "Disparo de cartão Kanban",
-        desc: "Com um toque, envia o cartão Kanban ao Armazém pedindo reposição exata do SKU em falta.",
-        rondaDiff: "Ronda 1: pedidos reativos em lote. Ronda 2: fluxo Pull unitário via Kanban.",
+        title: "Disparo de cartÃ£o Kanban",
+        desc: "Com um toque, envia o cartÃ£o Kanban ao ArmazÃ©m pedindo reposiÃ§Ã£o exata do SKU em falta.",
+        rondaDiff: "Ronda 1: pedidos reativos em lote. Ronda 2: fluxo Pull unitÃ¡rio via Kanban.",
         estadoLabel: "KANBAN ENVIADO",
-        fluxoLabel: "Loja → Armazém",
+        fluxoLabel: "Loja â†’ ArmazÃ©m",
         regraLabel: "Sinal Pull Digital",
         calloutPos: [0.68, 0.32],
         camPos: [2.8, 2.9, 4.6],
@@ -156,11 +153,11 @@ export const ONBOARDING_STATIONS: OnboardingStationDef[] = [
       },
       {
         num: 4,
-        title: "Reposição & linear cheio",
-        desc: "O Armazém entrega as unidades no linear, restaurando o nível verde e evitando vendas perdidas.",
-        rondaDiff: "Reduz ruturas a zero e estabiliza o nível de serviço da Loja.",
+        title: "ReposiÃ§Ã£o & linear cheio",
+        desc: "O ArmazÃ©m entrega as unidades no linear, restaurando o nÃ­vel verde e evitando vendas perdidas.",
+        rondaDiff: "Reduz ruturas a zero e estabiliza o nÃ­vel de serviÃ§o da Loja.",
         estadoLabel: "REPOSTO",
-        fluxoLabel: "Armazém → Linear",
+        fluxoLabel: "ArmazÃ©m â†’ Linear",
         regraLabel: "Zero Ruturas",
         calloutPos: [0.82, 0.58],
         camPos: [4.2, 3.2, 4.8],
@@ -172,17 +169,17 @@ export const ONBOARDING_STATIONS: OnboardingStationDef[] = [
     id: "cafetaria",
     badge: "Posto 3",
     name: "Cafetaria",
-    subtitle: "Cafés, Pastéis & interface Pizzaria",
-    mission: "Atender pedidos rápidos no balcão em menos de 20s e coordenar pizzas com a Pizzaria.",
+    subtitle: "CafÃ©s, PastÃ©is & interface Pizzaria",
+    mission: "Atender pedidos rÃ¡pidos no balcÃ£o em menos de 20s e coordenar pizzas com a Pizzaria.",
     accentHex: "#10b981",
     steps: [
       {
         num: 1,
-        title: "Entrada de pedido no balcão",
-        desc: "O pedido do cliente chega ao ecrã da Cafetaria com temporizador de espera ativo.",
-        rondaDiff: "Pedidos acumulados sem visibilidade geram filas e reclamações.",
+        title: "Entrada de pedido no balcÃ£o",
+        desc: "O pedido do cliente chega ao ecrÃ£ da Cafetaria com temporizador de espera ativo.",
+        rondaDiff: "Pedidos acumulados sem visibilidade geram filas e reclamaÃ§Ãµes.",
         estadoLabel: "NOVO PEDIDO",
-        fluxoLabel: "Cliente → Balcão",
+        fluxoLabel: "Cliente â†’ BalcÃ£o",
         regraLabel: "SLA Alvo < 20s",
         calloutPos: [0.2, 0.56],
         camPos: [-3.5, 2.6, 4.6],
@@ -190,11 +187,11 @@ export const ONBOARDING_STATIONS: OnboardingStationDef[] = [
       },
       {
         num: 2,
-        title: "Extração Espresso & Pastel",
-        desc: "Aciona a máquina de café (ciclo 15s) ou serve Pastel de Nata diretamente da vitrina.",
-        rondaDiff: "Capacidade limitada da máquina exige ritmo constante sem acumular pedidos.",
-        estadoLabel: "EM EXTRAÇÃO (15S)",
-        fluxoLabel: "Máquina Espresso",
+        title: "ExtraÃ§Ã£o Espresso & Pastel",
+        desc: "Aciona a mÃ¡quina de cafÃ© (ciclo 15s) ou serve Pastel de Nata diretamente da vitrina.",
+        rondaDiff: "Capacidade limitada da mÃ¡quina exige ritmo constante sem acumular pedidos.",
+        estadoLabel: "EM EXTRAÃ‡ÃƒO (15S)",
+        fluxoLabel: "MÃ¡quina Espresso",
         regraLabel: "Ciclo fixo 15s",
         calloutPos: [0.48, 0.4],
         camPos: [0.2, 2.4, 4.2],
@@ -203,11 +200,11 @@ export const ONBOARDING_STATIONS: OnboardingStationDef[] = [
       {
         num: 3,
         title: "Encaminhamento de Pizzas",
-        desc: "Pedidos de Margarita ou Pepperoni são encaminhados para a fila da Pizzaria.",
+        desc: "Pedidos de Margarita ou Pepperoni sÃ£o encaminhados para a fila da Pizzaria.",
         rondaDiff: "Atraso na Pizzaria bloqueia a entrega completa ao cliente na Cafetaria.",
         estadoLabel: "AGUARDA PIZZARIA",
-        fluxoLabel: "Cafetaria ↔ Pizzaria",
-        regraLabel: "Sincronização Forno",
+        fluxoLabel: "Cafetaria â†” Pizzaria",
+        regraLabel: "SincronizaÃ§Ã£o Forno",
         calloutPos: [0.75, 0.42],
         camPos: [3.4, 2.7, 4.6],
         lookAt: [1.0, 0.5, 0],
@@ -215,11 +212,11 @@ export const ONBOARDING_STATIONS: OnboardingStationDef[] = [
       {
         num: 4,
         title: "Entrega ao cliente",
-        desc: "Entrega o tabuleiro completo no balcão, fechando o ciclo antes dos 40s críticos.",
-        rondaDiff: "Fluxo fluido mantém 0 reclamações e VoC Verde.",
+        desc: "Entrega o tabuleiro completo no balcÃ£o, fechando o ciclo antes dos 40s crÃ­ticos.",
+        rondaDiff: "Fluxo fluido mantÃ©m 0 reclamaÃ§Ãµes e VoC Verde.",
         estadoLabel: "SERVIDO",
-        fluxoLabel: "Balcão → Cliente",
-        regraLabel: "0 Reclamações",
+        fluxoLabel: "BalcÃ£o â†’ Cliente",
+        regraLabel: "0 ReclamaÃ§Ãµes",
         calloutPos: [0.86, 0.6],
         camPos: [4.2, 3.0, 5.0],
         lookAt: [0.4, 0.4, 0],
@@ -236,11 +233,11 @@ export const ONBOARDING_STATIONS: OnboardingStationDef[] = [
     steps: [
       {
         num: 1,
-        title: "Receção de ordem de pizza",
-        desc: "Recebe pedidos de Margarita ou Pepperoni vindos da Cafetaria e verifica ingredientes disponíveis.",
+        title: "ReceÃ§Ã£o de ordem de pizza",
+        desc: "Recebe pedidos de Margarita ou Pepperoni vindos da Cafetaria e verifica ingredientes disponÃ­veis.",
         rondaDiff: "Sem controlo de bases/queijo/tomate, a linha para subitamente.",
         estadoLabel: "ORDEM NA FILA",
-        fluxoLabel: "Cafetaria → Pizzaria",
+        fluxoLabel: "Cafetaria â†’ Pizzaria",
         regraLabel: "BOM: 1 Base + 4+4",
         calloutPos: [0.2, 0.5],
         camPos: [-3.4, 2.7, 4.8],
@@ -250,21 +247,21 @@ export const ONBOARDING_STATIONS: OnboardingStationDef[] = [
         num: 2,
         title: "Montagem & Forno (20s)",
         desc: "Consome 1 Base, 4 Queijo e 4 Tomate/Pepperoni, e coloca no forno com temporizador de 20s.",
-        rondaDiff: "O forno tem capacidade física máxima (Poka-Yoke): não aceita sobrecarga.",
+        rondaDiff: "O forno tem capacidade fÃ­sica mÃ¡xima (Poka-Yoke): nÃ£o aceita sobrecarga.",
         estadoLabel: "NO FORNO (20S)",
-        fluxoLabel: "Bancada → Forno",
-        regraLabel: "Capacidade Máx. Forno",
+        fluxoLabel: "Bancada â†’ Forno",
+        regraLabel: "Capacidade MÃ¡x. Forno",
         calloutPos: [0.52, 0.44],
         camPos: [0.2, 2.5, 4.4],
         lookAt: [0.2, 0.6, 0],
       },
       {
         num: 3,
-        title: "Saída & entrega à Cafetaria",
-        desc: "Assim que o ciclo de 20s termina, a pizza sai pronta para o balcão da Cafetaria.",
-        rondaDiff: "Tempo estável evita acumulação de clientes em espera.",
+        title: "SaÃ­da & entrega Ã  Cafetaria",
+        desc: "Assim que o ciclo de 20s termina, a pizza sai pronta para o balcÃ£o da Cafetaria.",
+        rondaDiff: "Tempo estÃ¡vel evita acumulaÃ§Ã£o de clientes em espera.",
         estadoLabel: "PIZZA PRONTA",
-        fluxoLabel: "Forno → Cafetaria",
+        fluxoLabel: "Forno â†’ Cafetaria",
         regraLabel: "Takt Time 20s",
         calloutPos: [0.76, 0.56],
         camPos: [3.2, 2.4, 4.6],
@@ -273,10 +270,10 @@ export const ONBOARDING_STATIONS: OnboardingStationDef[] = [
       {
         num: 4,
         title: "Pedido de novas bases",
-        desc: "Quando as bases baixam, dispara pedido de reposição ao Administrativo/Fábrica.",
-        rondaDiff: "Ronda 1: passa por visto de 10s no Administrativo. Ronda 2: pedido direto à Fábrica.",
-        estadoLabel: "REPOSIÇÃO BASES",
-        fluxoLabel: "Pizzaria → Admin/Fábrica",
+        desc: "Quando as bases baixam, dispara pedido de reposiÃ§Ã£o ao Administrativo/FÃ¡brica.",
+        rondaDiff: "Ronda 1: passa por visto de 10s no Administrativo. Ronda 2: pedido direto Ã  FÃ¡brica.",
+        estadoLabel: "REPOSIÃ‡ÃƒO BASES",
+        fluxoLabel: "Pizzaria â†’ Admin/FÃ¡brica",
         regraLabel: "Pull Direto (R2)",
         calloutPos: [0.85, 0.28],
         camPos: [4.2, 3.2, 4.8],
@@ -287,18 +284,18 @@ export const ONBOARDING_STATIONS: OnboardingStationDef[] = [
   {
     id: "armazem",
     badge: "Posto 5",
-    name: "Armazém",
+    name: "ArmazÃ©m",
     subtitle: "Estantes internas & Cais de descarga",
-    mission: "Atender rapidamente os Kanbans da Loja e gerir o stock tampão vindo do Entreposto.",
+    mission: "Atender rapidamente os Kanbans da Loja e gerir o stock tampÃ£o vindo do Entreposto.",
     accentHex: "#0284c7",
     steps: [
       {
         num: 1,
-        title: "Receção de Kanban da Loja",
-        desc: "Cada pré-rutura na Loja aparece como cartão Kanban prioritário no painel do Armazém.",
-        rondaDiff: "Ronda 1: deslocações desorganizadas. Ronda 2: prioridade visual clara.",
+        title: "ReceÃ§Ã£o de Kanban da Loja",
+        desc: "Cada prÃ©-rutura na Loja aparece como cartÃ£o Kanban prioritÃ¡rio no painel do ArmazÃ©m.",
+        rondaDiff: "Ronda 1: deslocaÃ§Ãµes desorganizadas. Ronda 2: prioridade visual clara.",
         estadoLabel: "KANBAN RECEBIDO",
-        fluxoLabel: "Loja → Armazém",
+        fluxoLabel: "Loja â†’ ArmazÃ©m",
         regraLabel: "Prioridade Rutura",
         calloutPos: [0.22, 0.34],
         camPos: [-3.4, 2.9, 4.9],
@@ -307,10 +304,10 @@ export const ONBOARDING_STATIONS: OnboardingStationDef[] = [
       {
         num: 2,
         title: "Picking nas estantes",
-        desc: "O operador localiza o SKU na estante de Armazém e recolhe a quantidade exata.",
-        rondaDiff: "Stock por SKU começa em 8 un.; se esgotar, aguarda palete do Entreposto.",
+        desc: "O operador localiza o SKU na estante de ArmazÃ©m e recolhe a quantidade exata.",
+        rondaDiff: "Stock por SKU comeÃ§a em 8 un.; se esgotar, aguarda palete do Entreposto.",
         estadoLabel: "EM PICKING",
-        fluxoLabel: "Estante → Porta-Paletes",
+        fluxoLabel: "Estante â†’ Porta-Paletes",
         regraLabel: "Picking Exato",
         calloutPos: [0.5, 0.45],
         camPos: [0.0, 2.6, 4.5],
@@ -319,10 +316,10 @@ export const ONBOARDING_STATIONS: OnboardingStationDef[] = [
       {
         num: 3,
         title: "Abastecimento do linear",
-        desc: "Transporta os artigos até ao linear correspondente da Loja, fechando o Kanban.",
+        desc: "Transporta os artigos atÃ© ao linear correspondente da Loja, fechando o Kanban.",
         rondaDiff: "Movimento curto e frequente evita ruturas em cascata.",
         estadoLabel: "A REPOR LOJA",
-        fluxoLabel: "Armazém → Loja",
+        fluxoLabel: "ArmazÃ©m â†’ Loja",
         regraLabel: "Fecho de Kanban",
         calloutPos: [0.76, 0.54],
         camPos: [3.1, 2.6, 4.7],
@@ -334,8 +331,8 @@ export const ONBOARDING_STATIONS: OnboardingStationDef[] = [
         desc: "Recebe paletes trazidas pela carrinha do Entreposto e arruma nas estantes.",
         rondaDiff: "Lotes de 2 paletes (R1) criam picos no Cais; pequenos lotes (R2) suavizam o trabalho.",
         estadoLabel: "CAIS EM DESCARGA",
-        fluxoLabel: "Entreposto → Cais",
-        regraLabel: "Stock Tampão",
+        fluxoLabel: "Entreposto â†’ Cais",
+        regraLabel: "Stock TampÃ£o",
         calloutPos: [0.88, 0.66],
         camPos: [4.4, 3.2, 4.8],
         lookAt: [0.4, 0.4, 0],
@@ -346,17 +343,17 @@ export const ONBOARDING_STATIONS: OnboardingStationDef[] = [
     id: "entreposto",
     badge: "Posto 6",
     name: "Entreposto",
-    subtitle: "Consolidação de paletes & carrinha",
-    mission: "Expedir paletes de 4 unidades para o Armazém sem criar esperas artificiais.",
+    subtitle: "ConsolidaÃ§Ã£o de paletes & carrinha",
+    mission: "Expedir paletes de 4 unidades para o ArmazÃ©m sem criar esperas artificiais.",
     accentHex: "#0f172a",
     steps: [
       {
         num: 1,
-        title: "Pedido de reposição do Armazém",
-        desc: "Quando um SKU baixa no Armazém, surge ordem de expedição no Entreposto.",
-        rondaDiff: "Ronda 1 bloqueia expedição até juntar 2 paletes; Ronda 2 liberta de imediato.",
+        title: "Pedido de reposiÃ§Ã£o do ArmazÃ©m",
+        desc: "Quando um SKU baixa no ArmazÃ©m, surge ordem de expediÃ§Ã£o no Entreposto.",
+        rondaDiff: "Ronda 1 bloqueia expediÃ§Ã£o atÃ© juntar 2 paletes; Ronda 2 liberta de imediato.",
         estadoLabel: "ORDEM EM ESPERA",
-        fluxoLabel: "Armazém → Entreposto",
+        fluxoLabel: "ArmazÃ©m â†’ Entreposto",
         regraLabel: "Palete = 4 un.",
         calloutPos: [0.22, 0.5],
         camPos: [-3.8, 2.8, 5.0],
@@ -365,23 +362,23 @@ export const ONBOARDING_STATIONS: OnboardingStationDef[] = [
       {
         num: 2,
         title: "Carga da carrinha no cais",
-        desc: "As paletes são carregadas na carrinha. Na Ronda 1 a carrinha fica parada à espera da 2.ª palete.",
-        rondaDiff: "Desperdício de Espera & Lote Mínimo visível na Ronda 1.",
+        desc: "As paletes sÃ£o carregadas na carrinha. Na Ronda 1 a carrinha fica parada Ã  espera da 2.Âª palete.",
+        rondaDiff: "DesperdÃ­cio de Espera & Lote MÃ­nimo visÃ­vel na Ronda 1.",
         estadoLabel: "EM CARGA NO CAIS",
-        fluxoLabel: "Cais → Carrinha",
-        regraLabel: "R1: Lote 2 | R2: Peça-a-Peça",
+        fluxoLabel: "Cais â†’ Carrinha",
+        regraLabel: "R1: Lote 2 | R2: PeÃ§a-a-PeÃ§a",
         calloutPos: [0.48, 0.52],
         camPos: [0.0, 2.5, 4.6],
         lookAt: [0, 0.5, 0],
       },
       {
         num: 3,
-        title: "Trânsito até ao Armazém",
-        desc: "A carrinha percorre o trajeto logístico até ao Cais do Armazém.",
+        title: "TrÃ¢nsito atÃ© ao ArmazÃ©m",
+        desc: "A carrinha percorre o trajeto logÃ­stico atÃ© ao Cais do ArmazÃ©m.",
         rondaDiff: "Viagens mais frequentes com lotes pequenos reduzem o Lead Time total.",
-        estadoLabel: "EM TRÂNSITO",
-        fluxoLabel: "Entreposto → Armazém",
-        regraLabel: "Lead Time Logístico",
+        estadoLabel: "EM TRÃ‚NSITO",
+        fluxoLabel: "Entreposto â†’ ArmazÃ©m",
+        regraLabel: "Lead Time LogÃ­stico",
         calloutPos: [0.72, 0.56],
         camPos: [3.2, 2.7, 4.7],
         lookAt: [0.8, 0.5, 0],
@@ -389,11 +386,11 @@ export const ONBOARDING_STATIONS: OnboardingStationDef[] = [
       {
         num: 4,
         title: "Entrega & retorno",
-        desc: "Descarrega as paletes no Armazém e regressa ao Entreposto para novo ciclo.",
+        desc: "Descarrega as paletes no ArmazÃ©m e regressa ao Entreposto para novo ciclo.",
         rondaDiff: "Zero esperas no cais elimina ruturas prolongadas na Loja.",
         estadoLabel: "ENTREGUE",
-        fluxoLabel: "Cais Armazém",
-        regraLabel: "Fluxo Contínuo",
+        fluxoLabel: "Cais ArmazÃ©m",
+        regraLabel: "Fluxo ContÃ­nuo",
         calloutPos: [0.88, 0.58],
         camPos: [4.4, 3.2, 4.8],
         lookAt: [0.5, 0.4, 0],
@@ -405,16 +402,16 @@ export const ONBOARDING_STATIONS: OnboardingStationDef[] = [
     badge: "Posto 7",
     name: "Administrativo",
     subtitle: "Ordens de Compra (PO) & Burocracia",
-    mission: "Evidenciar o impacto do visto burocrático (10s) face à automação/fluxo direto.",
+    mission: "Evidenciar o impacto do visto burocrÃ¡tico (10s) face Ã  automaÃ§Ã£o/fluxo direto.",
     accentHex: "#ef4444",
     steps: [
       {
         num: 1,
-        title: "Receção de requisição da Pizzaria",
-        desc: "O pedido de bases/ingredientes da Pizzaria entra na caixa de aprovação administrativa.",
-        rondaDiff: "Na Ronda 1 todas as requisições param aqui obrigatoriamente.",
-        estadoLabel: "REQUISIÇÃO PENDENTE",
-        fluxoLabel: "Pizzaria → Administrativo",
+        title: "ReceÃ§Ã£o de requisiÃ§Ã£o da Pizzaria",
+        desc: "O pedido de bases/ingredientes da Pizzaria entra na caixa de aprovaÃ§Ã£o administrativa.",
+        rondaDiff: "Na Ronda 1 todas as requisiÃ§Ãµes param aqui obrigatoriamente.",
+        estadoLabel: "REQUISIÃ‡ÃƒO PENDENTE",
+        fluxoLabel: "Pizzaria â†’ Administrativo",
         regraLabel: "Controlo Centralizado",
         calloutPos: [0.22, 0.48],
         camPos: [-3.4, 2.7, 4.6],
@@ -422,10 +419,10 @@ export const ONBOARDING_STATIONS: OnboardingStationDef[] = [
       },
       {
         num: 2,
-        title: "Visto burocrático (10s)",
-        desc: "O técnico valida e carimba a requisição, consumindo 10 segundos de Lead Time não-valor acrescentado.",
+        title: "Visto burocrÃ¡tico (10s)",
+        desc: "O tÃ©cnico valida e carimba a requisiÃ§Ã£o, consumindo 10 segundos de Lead Time nÃ£o-valor acrescentado.",
         rondaDiff: "Ronda 1: 10s de atraso por PO. Ronda 2: visto eliminado (fluxo direto).",
-        estadoLabel: "EM VALIDAÇÃO (10S)",
+        estadoLabel: "EM VALIDAÃ‡ÃƒO (10S)",
         fluxoLabel: "Carimbo & Registo",
         regraLabel: "Muda: Sobreprocessamento",
         calloutPos: [0.5, 0.44],
@@ -434,11 +431,11 @@ export const ONBOARDING_STATIONS: OnboardingStationDef[] = [
       },
       {
         num: 3,
-        title: "Emissão da Ordem de Compra (PO)",
-        desc: "Gera o documento oficial PO e envia à Fábrica para iniciar produção.",
+        title: "EmissÃ£o da Ordem de Compra (PO)",
+        desc: "Gera o documento oficial PO e envia Ã  FÃ¡brica para iniciar produÃ§Ã£o.",
         rondaDiff: "Cada segundo perdido aqui atrasa toda a cadeia da Pizzaria.",
         estadoLabel: "PO EMITIDA",
-        fluxoLabel: "Admin → Fábrica",
+        fluxoLabel: "Admin â†’ FÃ¡brica",
         regraLabel: "Ordem Formal",
         calloutPos: [0.76, 0.48],
         camPos: [3.2, 2.6, 4.6],
@@ -446,11 +443,11 @@ export const ONBOARDING_STATIONS: OnboardingStationDef[] = [
       },
       {
         num: 4,
-        title: "Eliminação do desperdício (R2)",
-        desc: "Na Ronda 2, o pedido segue direto da Pizzaria para a Fábrica com visibilidade em tempo real.",
-        rondaDiff: "Lead Time burocrático cai para 0 segundos.",
+        title: "EliminaÃ§Ã£o do desperdÃ­cio (R2)",
+        desc: "Na Ronda 2, o pedido segue direto da Pizzaria para a FÃ¡brica com visibilidade em tempo real.",
+        rondaDiff: "Lead Time burocrÃ¡tico cai para 0 segundos.",
         estadoLabel: "FLUXO DIRETO (0S)",
-        fluxoLabel: "Pizzaria → Fábrica",
+        fluxoLabel: "Pizzaria â†’ FÃ¡brica",
         regraLabel: "Zero Burocracia",
         calloutPos: [0.86, 0.3],
         camPos: [4.2, 3.1, 4.8],
@@ -461,18 +458,18 @@ export const ONBOARDING_STATIONS: OnboardingStationDef[] = [
   {
     id: "fabrica",
     badge: "Posto 8",
-    name: "Fábrica",
-    subtitle: "Produção de bases, ingredientes & faturas",
-    mission: "Produzir bases de pizza e ingredientes em resposta às POs e expedir sem defeitos.",
+    name: "FÃ¡brica",
+    subtitle: "ProduÃ§Ã£o de bases, ingredientes & faturas",
+    mission: "Produzir bases de pizza e ingredientes em resposta Ã s POs e expedir sem defeitos.",
     accentHex: "#10b981",
     steps: [
       {
         num: 1,
         title: "Entrada da PO / Pedido direto",
-        desc: "A Fábrica recebe a Ordem de Compra (R1) ou o sinal Pull direto da Pizzaria (R2).",
-        rondaDiff: "Ronda 2 elimina o atraso inicial de 10s da aprovação.",
+        desc: "A FÃ¡brica recebe a Ordem de Compra (R1) ou o sinal Pull direto da Pizzaria (R2).",
+        rondaDiff: "Ronda 2 elimina o atraso inicial de 10s da aprovaÃ§Ã£o.",
         estadoLabel: "PO NA LINHA",
-        fluxoLabel: "Admin/Pizzaria → Fábrica",
+        fluxoLabel: "Admin/Pizzaria â†’ FÃ¡brica",
         regraLabel: "Ordem de Fabrico",
         calloutPos: [0.2, 0.48],
         camPos: [-3.5, 2.7, 4.8],
@@ -480,23 +477,23 @@ export const ONBOARDING_STATIONS: OnboardingStationDef[] = [
       },
       {
         num: 2,
-        title: "Produção em linha",
+        title: "ProduÃ§Ã£o em linha",
         desc: "Prepara lotes de Bases de Pizza, Queijo e Tomate na linha de montagem.",
-        rondaDiff: "Ronda 1: montagem complexa. Ronda 2: pré-preparação padronizada mais rápida.",
-        estadoLabel: "EM PRODUÇÃO",
+        rondaDiff: "Ronda 1: montagem complexa. Ronda 2: prÃ©-preparaÃ§Ã£o padronizada mais rÃ¡pida.",
+        estadoLabel: "EM PRODUÃ‡ÃƒO",
         fluxoLabel: "Tapete Rolante",
-        regraLabel: "Qualidade à 1.ª",
+        regraLabel: "Qualidade Ã  1.Âª",
         calloutPos: [0.5, 0.48],
         camPos: [0.0, 2.5, 4.4],
         lookAt: [0, 0.5, 0],
       },
       {
         num: 3,
-        title: "Expedição para a Pizzaria",
+        title: "ExpediÃ§Ã£o para a Pizzaria",
         desc: "As caixas produzidas seguem diretamente para o stock da Pizzaria.",
-        rondaDiff: "Reposição rápida impede paragens do forno.",
+        rondaDiff: "ReposiÃ§Ã£o rÃ¡pida impede paragens do forno.",
         estadoLabel: "EXPEDIDO",
-        fluxoLabel: "Fábrica → Pizzaria",
+        fluxoLabel: "FÃ¡brica â†’ Pizzaria",
         regraLabel: "Entrega Direta",
         calloutPos: [0.76, 0.52],
         camPos: [3.1, 2.6, 4.6],
@@ -504,11 +501,11 @@ export const ONBOARDING_STATIONS: OnboardingStationDef[] = [
       },
       {
         num: 4,
-        title: "Faturação interna",
+        title: "FaturaÃ§Ã£o interna",
         desc: "Regista o valor produzido e o tempo de ciclo na Torre de Controlo.",
         rondaDiff: "Permite comparar produtividade e custo fabril entre rondas.",
         estadoLabel: "FATURA EMITIDA",
-        fluxoLabel: "Fábrica → Torre",
+        fluxoLabel: "FÃ¡brica â†’ Torre",
         regraLabel: "Controlo Financeiro",
         calloutPos: [0.88, 0.34],
         camPos: [4.3, 3.2, 4.8],
@@ -520,28 +517,28 @@ export const ONBOARDING_STATIONS: OnboardingStationDef[] = [
     id: "observadores",
     badge: "Posto 9 (1 a 5)",
     name: "Observadores",
-    subtitle: "Auditoria Gemba dos 8 Desperdícios",
-    mission: "Observar a operação sem intervir e registar em tempo real os 8 desperdícios (Mudas).",
+    subtitle: "Auditoria Gemba dos 8 DesperdÃ­cios",
+    mission: "Observar a operaÃ§Ã£o sem intervir e registar em tempo real os 8 desperdÃ­cios (Mudas).",
     accentHex: "#6366f1",
     steps: [
       {
         num: 1,
-        title: "Observação no Gemba",
-        desc: "Até 5 observadores posicionam-se junto aos fluxos físicos (Loja, Cafetaria, Cais, Administrativo).",
+        title: "ObservaÃ§Ã£o no Gemba",
+        desc: "AtÃ© 5 observadores posicionam-se junto aos fluxos fÃ­sicos (Loja, Cafetaria, Cais, Administrativo).",
         rondaDiff: "Olhar neutro focado no processo, nunca nas pessoas.",
         estadoLabel: "GEMBA WALK",
         fluxoLabel: "Auditoria Visual",
-        regraLabel: "Até 5 Observadores",
+        regraLabel: "AtÃ© 5 Observadores",
         calloutPos: [0.22, 0.46],
         camPos: [-3.4, 3.0, 5.0],
         lookAt: [-0.8, 0.5, 0],
       },
       {
         num: 2,
-        title: "Identificação dos 8 Desperdícios",
-        desc: "Deteta Esperas, Transporte em vazio, Stock em excesso, Movimentações, Defeitos, Sobreprodução, Sobreprocessamento e Talento.",
-        rondaDiff: "Ronda 1 gera picos de Esperas e Burocracia; Ronda 2 mede a redução real.",
-        estadoLabel: "DESPERDÍCIO DETETADO",
+        title: "IdentificaÃ§Ã£o dos 8 DesperdÃ­cios",
+        desc: "Deteta Esperas, Transporte em vazio, Stock em excesso, MovimentaÃ§Ãµes, Defeitos, SobreproduÃ§Ã£o, Sobreprocessamento e Talento.",
+        rondaDiff: "Ronda 1 gera picos de Esperas e Burocracia; Ronda 2 mede a reduÃ§Ã£o real.",
+        estadoLabel: "DESPERDÃCIO DETETADO",
         fluxoLabel: "8 Categorias Lean",
         regraLabel: "Registo 1-Clique",
         calloutPos: [0.52, 0.42],
@@ -550,11 +547,11 @@ export const ONBOARDING_STATIONS: OnboardingStationDef[] = [
       },
       {
         num: 3,
-        title: "Consolidação em tempo real",
+        title: "ConsolidaÃ§Ã£o em tempo real",
         desc: "Todos os toques dos 5 observadores somam no painel consolidado da Torre de Controlo.",
-        rondaDiff: "Cria evidência quantitativa imediata para a reunião de equipa.",
+        rondaDiff: "Cria evidÃªncia quantitativa imediata para a reuniÃ£o de equipa.",
         estadoLabel: "SINCRONIZADO",
-        fluxoLabel: "Obs 1–5 → Torre",
+        fluxoLabel: "Obs 1â€“5 â†’ Torre",
         regraLabel: "Pareto ao Vivo",
         calloutPos: [0.76, 0.44],
         camPos: [3.2, 2.7, 4.7],
@@ -563,11 +560,11 @@ export const ONBOARDING_STATIONS: OnboardingStationDef[] = [
       {
         num: 4,
         title: "Base para o Plano Kaizen",
-        desc: "No final da ronda, o ranking dos desperdícios orienta as melhorias da Ronda 2.",
-        rondaDiff: "Liga a observação de terreno diretamente às decisões de redesenho.",
+        desc: "No final da ronda, o ranking dos desperdÃ­cios orienta as melhorias da Ronda 2.",
+        rondaDiff: "Liga a observaÃ§Ã£o de terreno diretamente Ã s decisÃµes de redesenho.",
         estadoLabel: "KAIZEN ATIVO",
-        fluxoLabel: "Dados → Melhoria",
-        regraLabel: "PDCA Contínuo",
+        fluxoLabel: "Dados â†’ Melhoria",
+        regraLabel: "PDCA ContÃ­nuo",
         calloutPos: [0.88, 0.58],
         camPos: [4.3, 3.2, 4.9],
         lookAt: [0.4, 0.4, 0],
@@ -596,9 +593,11 @@ export function mapPostoToOnboarding(p: PostoId): OnboardingStationId {
 export function BlueprintLiveCanvas({
   station,
   stepIdx,
+  onSelectStep,
 }: {
   station: OnboardingStationDef;
   stepIdx: number;
+  onSelectStep?: (idx: number) => void;
 }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const stepRef = useRef(stepIdx);
@@ -815,7 +814,7 @@ export function BlueprintLiveCanvas({
             drawBox(bx + 10, floorY - 30 - r * 30, W * 0.11, 16, isLow ? red : green, isLow ? "#fee2e2" : "#dcfce7");
           }
         }
-        drawBox(W * 0.78, floorY - 96, W * 0.15, 96, navy, "#f8fafc", "ARMAZÉM");
+        drawBox(W * 0.78, floorY - 96, W * 0.15, 96, navy, "#f8fafc", "ARMAZÃ‰M");
         if (sIdx >= 2) {
           drawDashedFlow(W * 0.51, floorY - 68, W * 0.78, floorY - 68, amber, t);
           const prog = (t * 0.7) % 1;
@@ -826,7 +825,7 @@ export function BlueprintLiveCanvas({
         drawPerson(opX, floorY - 8, blue, t * 4, "OPERADOR LOJA");
       } else if (st.id === "cafetaria") {
         // Counter, Espresso machine, Pizza pass-through
-        drawBox(W * 0.26, floorY - 56, W * 0.48, 56, blue, "#f8fafc", "BALCÃO CAFETARIA");
+        drawBox(W * 0.26, floorY - 56, W * 0.48, 56, blue, "#f8fafc", "BALCÃƒO CAFETARIA");
         drawBox(W * 0.42, floorY - 102, 46, 46, navy, "#e2e8f0", "ESPRESSO");
         drawBox(W * 0.78, floorY - 90, W * 0.15, 90, amber, "#fffbeb", "PIZZARIA");
         drawPerson(W * 0.15, floorY - 8, navy, t * 2, "CLIENTE");
@@ -842,7 +841,7 @@ export function BlueprintLiveCanvas({
         // Prep bench + 20s Oven + Base stock
         drawBox(W * 0.16, floorY - 58, W * 0.24, 58, blue, "#f8fafc", "BANCADA");
         drawBox(W * 0.46, floorY - 88, W * 0.2, 88, red, "#fff1f2", "FORNO (20S)");
-        drawBox(W * 0.76, floorY - 88, W * 0.16, 88, green, "#ecfdf5", "BASES / FÁBRICA");
+        drawBox(W * 0.76, floorY - 88, W * 0.16, 88, green, "#ecfdf5", "BASES / FÃBRICA");
         // Oven door arc / heat
         if (sIdx === 1) {
           drawPulse(W * 0.56, floorY - 44, red, t * 1.4);
@@ -854,7 +853,7 @@ export function BlueprintLiveCanvas({
       } else if (st.id === "armazem") {
         // High bay racks + Dock (Cais) + Kanban arrival
         drawBox(W * 0.12, floorY - 86, W * 0.14, 86, amber, "#fffbeb", "LOJA");
-        drawBox(W * 0.36, floorY - 122, W * 0.28, 122, blue, "#f8fafc", "ESTANTES ARMAZÉM");
+        drawBox(W * 0.36, floorY - 122, W * 0.28, 122, blue, "#f8fafc", "ESTANTES ARMAZÃ‰M");
         for (let r = 0; r < 3; r++) {
           for (let c = 0; c < 3; c++) {
             drawBox(W * 0.38 + c * 38, floorY - 32 - r * 34, 26, 20, blue, "#e0f2fe");
@@ -890,8 +889,8 @@ export function BlueprintLiveCanvas({
       } else if (st.id === "administrativo") {
         drawBox(W * 0.1, floorY - 72, W * 0.16, 72, amber, "#fffbeb", "PIZZARIA");
         drawBox(W * 0.38, floorY - 64, W * 0.24, 64, sIdx === 1 ? red : blue, "#f8fafc", "MESA ADMIN (PO)");
-        drawBox(W * 0.74, floorY - 72, W * 0.16, 72, green, "#ecfdf5", "FÁBRICA");
-        drawPerson(W * 0.5, floorY - 72, navy, t * 2, "TÉCNICO ADMIN");
+        drawBox(W * 0.74, floorY - 72, W * 0.16, 72, green, "#ecfdf5", "FÃBRICA");
+        drawPerson(W * 0.5, floorY - 72, navy, t * 2, "TÃ‰CNICO ADMIN");
         if (sIdx < 3) {
           drawDashedFlow(W * 0.26, floorY - 46, W * 0.38, floorY - 46, red, t);
           drawDashedFlow(W * 0.62, floorY - 46, W * 0.74, floorY - 46, blue, t);
@@ -910,17 +909,17 @@ export function BlueprintLiveCanvas({
         }
       } else if (st.id === "fabrica") {
         // Conveyor belt + crates + dispatch
-        drawBox(W * 0.16, floorY - 42, W * 0.52, 24, navy, "#f1f5f9", "LINHA DE PRODUÇÃO");
+        drawBox(W * 0.16, floorY - 42, W * 0.52, 24, navy, "#f1f5f9", "LINHA DE PRODUÃ‡ÃƒO");
         for (let i = 0; i < 4; i++) {
           const bx = W * 0.2 + ((i * 68 + t * 44) % (W * 0.44));
           drawBox(bx, floorY - 66, 26, 22, green, "#dcfce7");
         }
-        drawBox(W * 0.76, floorY - 88, W * 0.16, 88, amber, "#fffbeb", "EXPEDIÇÃO");
-        drawPerson(W * 0.32, floorY - 50, blue, t * 3, "PRODUÇÃO");
+        drawBox(W * 0.76, floorY - 88, W * 0.16, 88, amber, "#fffbeb", "EXPEDIÃ‡ÃƒO");
+        drawPerson(W * 0.32, floorY - 50, blue, t * 3, "PRODUÃ‡ÃƒO");
         drawDashedFlow(W * 0.68, floorY - 54, W * 0.76, floorY - 54, green, t);
       } else {
         // Observadores: Gemba walk + radar scan + Kaizen board
-        drawBox(W * 0.14, floorY - 82, W * 0.22, 82, blue, "#f8fafc", "GEMBA (OPERAÇÃO)");
+        drawBox(W * 0.14, floorY - 82, W * 0.22, 82, blue, "#f8fafc", "GEMBA (OPERAÃ‡ÃƒO)");
         drawBox(W * 0.68, floorY - 96, W * 0.22, 96, "#6366f1", "#eef2ff", "QUADRO KAIZEN");
         const ox = W * (0.44 + Math.sin(t * 1.4) * 0.08);
         drawPerson(ox, floorY - 8, "#6366f1", t * 4, "OBSERVADOR");
@@ -942,17 +941,127 @@ export function BlueprintLiveCanvas({
 
   const currentStep = station.steps[stepIdx] || station.steps[0];
 
+  if (station.id === "clientes") {
+    const progressW = [185, 370, 555, 740][stepIdx] || 185;
+    const pinXs = [150, 320, 495, 665];
+    return (
+      <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-sm">
+        <div className="bg-slate-900 text-white px-4 py-2 flex items-center justify-between text-[11px] font-mono">
+          <span className="flex items-center gap-2">
+            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+            <span className="uppercase tracking-wider">{station.badge} Â· VISTA ESQUEMÃTICA AO VIVO</span>
+          </span>
+          <span className="text-sky-300">PASSO {currentStep.num} / {station.steps.length}</span>
+        </div>
+
+        <div className="relative w-full bg-white">
+          <svg viewBox="0 0 820 530" className="w-full h-auto block" xmlns="http://www.w3.org/2000/svg">
+            {[1, 2, 3, 4].map((num, idx) => (
+              <image
+                key={num}
+                href={`/onboarding/clientes/step${num}.jpg`}
+                x="0"
+                y="0"
+                width="820"
+                height="530"
+                preserveAspectRatio="xMidYMid slice"
+                style={{
+                  opacity: stepIdx === idx ? 1 : 0,
+                  transition: "opacity 0.45s ease-in-out",
+                }}
+              />
+            ))}
+
+            <path
+              d="M 160 445 L 660 445"
+              fill="none"
+              stroke="#0284c7"
+              strokeWidth="2.5"
+              strokeDasharray="8 6"
+            >
+              <animate attributeName="stroke-dashoffset" from="0" to="-28" dur="1.1s" repeatCount="indefinite" />
+            </path>
+
+            <rect x="40" y="492" width="740" height="6" rx="3" fill="#e2e8f0" />
+            <rect
+              x="40"
+              y="492"
+              width={progressW}
+              height="6"
+              rx="3"
+              fill="#0284c7"
+              style={{ transition: "width 0.45s ease" }}
+            />
+
+            {pinXs.map((cx, idx) => {
+              const isOn = stepIdx === idx;
+              return (
+                <g
+                  key={idx}
+                  className="cursor-pointer"
+                  onClick={() => onSelectStep?.(idx)}
+                >
+                  {isOn && (
+                    <circle cx={cx} cy="445" r="15" fill="none" stroke="#0284c7" strokeWidth="2">
+                      <animate attributeName="r" from="15" to="28" dur="1.5s" repeatCount="indefinite" />
+                      <animate attributeName="opacity" from="0.85" to="0" dur="1.5s" repeatCount="indefinite" />
+                    </circle>
+                  )}
+                  <circle
+                    cx={cx}
+                    cy="445"
+                    r="15"
+                    fill={isOn ? "#0284c7" : "#ffffff"}
+                    stroke={isOn ? "#ffffff" : "#0284c7"}
+                    strokeWidth="2.2"
+                  />
+                  <text
+                    x={cx}
+                    y="449"
+                    textAnchor="middle"
+                    fontFamily="ui-monospace, monospace"
+                    fontSize="13"
+                    fontWeight="800"
+                    fill={isOn ? "#ffffff" : "#0284c7"}
+                  >
+                    {idx + 1}
+                  </text>
+                </g>
+              );
+            })}
+          </svg>
+        </div>
+
+        {/* Bottom Live Display Strip */}
+        <div className="grid grid-cols-3 border-t border-slate-200 bg-slate-50 divide-x divide-slate-200 text-center font-mono">
+          <div className="p-2.5">
+            <div className="text-[10px] text-slate-400 uppercase">Estado</div>
+            <div className="text-xs font-bold text-slate-900 mt-0.5 truncate">{currentStep.estadoLabel}</div>
+          </div>
+          <div className="p-2.5">
+            <div className="text-[10px] text-slate-400 uppercase">Fluxo</div>
+            <div className="text-xs font-bold text-sky-600 mt-0.5 truncate">{currentStep.fluxoLabel}</div>
+          </div>
+          <div className="p-2.5">
+            <div className="text-[10px] text-slate-400 uppercase">Regra / SLA</div>
+            <div className="text-xs font-bold text-emerald-600 mt-0.5 truncate">{currentStep.regraLabel}</div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-sm">
       <div className="bg-slate-900 text-white px-4 py-2 flex items-center justify-between text-[11px] font-mono">
         <span className="flex items-center gap-2">
           <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-          <span className="uppercase tracking-wider">{station.badge} · VISTA ESQUEMÁTICA AO VIVO</span>
+          <span className="uppercase tracking-wider">{station.badge} Â· VISTA ESQUEMÃTICA AO VIVO</span>
         </span>
         <span className="text-sky-300">PASSO {currentStep.num} / {station.steps.length}</span>
       </div>
 
-      <div className="relative h-[260px] sm:h-[300px] w-full">
+      <div className="relative h-[320px] sm:h-[360px] w-full">
         <canvas ref={canvasRef} className="w-full h-full block" />
       </div>
 
@@ -976,465 +1085,7 @@ export function BlueprintLiveCanvas({
 }
 
 /* ============================================================================
-   INTERACTIVE THREE.JS 3D STAGE (Inspired by Sensor Gate #passos stage3d)
-   Solid + Blueprint EdgesGeometry 3D station model with smooth step camera lerp
-   ============================================================================ */
-function ThreeStationStage({
-  station,
-  stepIdx,
-}: {
-  station: OnboardingStationDef;
-  stepIdx: number;
-}) {
-  const hostRef = useRef<HTMLDivElement | null>(null);
-  const stepRef = useRef(stepIdx);
-  const stationRef = useRef(station);
-  stepRef.current = stepIdx;
-  stationRef.current = station;
-
-  useEffect(() => {
-    const host = hostRef.current;
-    if (!host) return;
-
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.setClearColor(0xffffff, 1);
-    host.innerHTML = "";
-    host.appendChild(renderer.domElement);
-
-    const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 100);
-    camera.position.set(4.5, 3.2, 5.4);
-
-    const ambient = new THREE.AmbientLight(0xffffff, 0.92);
-    const dirLight = new THREE.DirectionalLight(0xe0f2fe, 0.75);
-    dirLight.position.set(5, 8, 6);
-    scene.add(ambient, dirLight);
-
-    // Subtle CAD floor grid
-    const grid = new THREE.GridHelper(11, 22, 0x0284c7, 0xe2e8f0);
-    grid.position.y = -0.02;
-    scene.add(grid);
-
-    const group = new THREE.Group();
-    scene.add(group);
-
-    // CAD Helpers (Sensor Gate aesthetic: dark navy + blueprint blue EdgesGeometry + crisp white/slate solids)
-    const addBox = (
-      parent: THREE.Object3D,
-      w: number,
-      h: number,
-      d: number,
-      x: number,
-      y: number,
-      z: number,
-      fillHex: number,
-      edgeHex: number
-    ) => {
-      const geo = new THREE.BoxGeometry(w, h, d);
-      const mesh = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color: fillHex }));
-      mesh.position.set(x, y, z);
-      mesh.add(
-        new THREE.LineSegments(
-          new THREE.EdgesGeometry(geo),
-          new THREE.LineBasicMaterial({ color: edgeHex })
-        )
-      );
-      parent.add(mesh);
-      return mesh;
-    };
-
-    const addCylinder = (
-      parent: THREE.Object3D,
-      rTop: number,
-      rBot: number,
-      h: number,
-      x: number,
-      y: number,
-      z: number,
-      fillHex: number,
-      edgeHex: number,
-      rotZ = 0,
-      rotX = 0
-    ) => {
-      const geo = new THREE.CylinderGeometry(rTop, rBot, h, 16);
-      const mesh = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color: fillHex }));
-      mesh.position.set(x, y, z);
-      mesh.rotation.z = rotZ;
-      mesh.rotation.x = rotX;
-      mesh.add(
-        new THREE.LineSegments(
-          new THREE.EdgesGeometry(geo),
-          new THREE.LineBasicMaterial({ color: edgeHex })
-        )
-      );
-      parent.add(mesh);
-      return mesh;
-    };
-
-    const buildPerson = (parent: THREE.Object3D, x: number, y: number, z: number, colorHex: number) => {
-      const p = new THREE.Group();
-      p.position.set(x, y, z);
-      // Legs
-      addBox(p, 0.1, 0.36, 0.1, -0.08, 0.18, 0, 0x0f172a, 0x0284c7);
-      addBox(p, 0.1, 0.36, 0.1, 0.08, 0.18, 0, 0x0f172a, 0x0284c7);
-      // Torso
-      addBox(p, 0.32, 0.44, 0.18, 0, 0.58, 0, colorHex, 0x0f172a);
-      // Arms
-      addBox(p, 0.08, 0.34, 0.08, -0.22, 0.56, 0.04, 0xf8fafc, 0x0284c7);
-      addBox(p, 0.08, 0.34, 0.08, 0.22, 0.56, 0.04, 0xf8fafc, 0x0284c7);
-      // Head
-      addCylinder(p, 0.12, 0.12, 0.22, 0, 0.94, 0, 0xffffff, 0x0f172a);
-      parent.add(p);
-      return p;
-    };
-
-    // Live CanvasTexture Display (Sensor Gate signature embedded screen!)
-    const screenCanvas = document.createElement("canvas");
-    screenCanvas.width = 256;
-    screenCanvas.height = 160;
-    const screenCtx = screenCanvas.getContext("2d");
-    const screenTex = new THREE.CanvasTexture(screenCanvas);
-    const drawScreen = (title: string, bigValue: string, sub: string, accent: string) => {
-      if (!screenCtx) return;
-      screenCtx.fillStyle = "#0f172a";
-      screenCtx.fillRect(0, 0, 256, 34);
-      screenCtx.fillStyle = "#ffffff";
-      screenCtx.font = "bold 14px monospace";
-      screenCtx.fillText(title, 12, 22);
-      screenCtx.fillStyle = "#ffffff";
-      screenCtx.fillRect(0, 34, 256, 126);
-      screenCtx.strokeStyle = "#0284c7";
-      screenCtx.lineWidth = 3;
-      screenCtx.strokeRect(2, 2, 252, 156);
-      screenCtx.fillStyle = accent;
-      screenCtx.font = "bold 28px monospace";
-      screenCtx.fillText(bigValue, 14, 90);
-      screenCtx.fillStyle = "#475569";
-      screenCtx.font = "bold 13px monospace";
-      screenCtx.fillText(sub, 14, 132);
-      screenTex.needsUpdate = true;
-    };
-
-    const addDisplayUnit = (x: number, y: number, z: number, rotY = 0) => {
-      const gate = new THREE.Group();
-      gate.position.set(x, y, z);
-      gate.rotation.y = rotY;
-      addBox(gate, 0.72, 1.15, 0.12, 0, 0.58, 0, 0x0f172a, 0x0284c7);
-      const scr = new THREE.Mesh(
-        new THREE.PlaneGeometry(0.58, 0.38),
-        new THREE.MeshBasicMaterial({ map: screenTex })
-      );
-      scr.position.set(0, 0.65, 0.07);
-      gate.add(scr);
-      const led = new THREE.Mesh(
-        new THREE.SphereGeometry(0.045, 12, 12),
-        new THREE.MeshBasicMaterial({ color: 0x10b981 })
-      );
-      led.position.set(0, 1.02, 0.07);
-      gate.add(led);
-      group.add(gate);
-      return { gate, led };
-    };
-
-    // Build bespoke 3D scene for the active station
-    let animUpdate: (t: number, sIdx: number) => void = () => {};
-
-    if (station.id === "clientes") {
-      // Supermarket Shelf Gondola + Customer with Trolley + Cafeteria Counter + Checkout
-      for (let tier = 0; tier < 3; tier++) {
-        addBox(group, 1.8, 0.08, 0.52, -0.3, 0.35 + tier * 0.42, -0.8, 0xf8fafc, 0x0284c7);
-        for (let c = 0; c < 4; c++) {
-          const col = tier === 1 && c === 2 ? 0xfef3c7 : 0xe0f2fe;
-          addBox(group, 0.28, 0.24, 0.28, -0.9 + c * 0.4, 0.52 + tier * 0.42, -0.8, col, 0x0284c7);
-        }
-      }
-      addBox(group, 0.08, 1.4, 0.52, -1.2, 0.7, -0.8, 0x0f172a, 0x0284c7);
-      addBox(group, 0.08, 1.4, 0.52, 0.6, 0.7, -0.8, 0x0f172a, 0x0284c7);
-      // Cafeteria + Checkout
-      addBox(group, 1.1, 0.75, 0.6, 1.5, 0.38, -0.6, 0xf1f5f9, 0x0284c7);
-      addDisplayUnit(1.5, 0.75, -0.6, -0.2);
-
-      // Customer + Trolley
-      const shopper = new THREE.Group();
-      buildPerson(shopper, 0, 0, 0, 0x0ea5e9);
-      addBox(shopper, 0.48, 0.34, 0.36, 0.48, 0.38, 0, 0xe0f2fe, 0x0284c7);
-      addCylinder(shopper, 0.07, 0.07, 0.04, 0.3, 0.07, 0.16, 0x0f172a, 0x0284c7, 0, Math.PI / 2);
-      addCylinder(shopper, 0.07, 0.07, 0.04, 0.66, 0.07, 0.16, 0x0f172a, 0x0284c7, 0, Math.PI / 2);
-      shopper.position.set(-1.5, 0, 0.35);
-      group.add(shopper);
-
-      animUpdate = (t, sIdx) => {
-        const targets = [-1.5, -0.45, 0.85, 1.65];
-        shopper.position.x = THREE.MathUtils.lerp(shopper.position.x, targets[sIdx], 0.05);
-        shopper.position.y = Math.abs(Math.sin(t * 4)) * 0.03;
-        const st = station.steps[sIdx];
-        drawScreen("VOC CLIENTE", st.estadoLabel, st.regraLabel, sIdx === 2 ? "#f59e0b" : "#10b981");
-      };
-    } else if (station.id === "loja") {
-      // 3 Retail Bays with 36 SKU blocks + Operator + Kanban Pillar + Flying Kanban
-      for (let b = 0; b < 3; b++) {
-        const bx = -1.4 + b * 1.1;
-        addBox(group, 0.88, 1.45, 0.48, bx, 0.72, -0.6, 0xf8fafc, 0x0284c7);
-        for (let r = 0; r < 3; r++) {
-          const isAlert = b === 1 && r === 1;
-          addBox(group, 0.68, 0.22, 0.36, bx, 0.32 + r * 0.42, -0.52, isAlert ? 0xfee2e2 : 0xdcfce7, isAlert ? 0xef4444 : 0x10b981);
-        }
-      }
-      const { led } = addDisplayUnit(1.75, 0, -0.35, -0.35);
-      const op = buildPerson(group, -1.2, 0, 0.35, 0x0284c7);
-      const kanbanCard = addBox(group, 0.32, 0.22, 0.06, -0.3, 0.9, 0.1, 0xfef3c7, 0xf59e0b);
-
-      animUpdate = (t, sIdx) => {
-        const opTargets = [-1.4, -0.3, 0.4, 0.9];
-        op.position.x = THREE.MathUtils.lerp(op.position.x, opTargets[sIdx], 0.05);
-        kanbanCard.visible = sIdx >= 2;
-        kanbanCard.position.x = -0.3 + ((t * 0.8) % 1) * 1.9;
-        kanbanCard.position.y = 0.85 + Math.sin(((t * 0.8) % 1) * Math.PI) * 0.45;
-        (led.material as THREE.MeshBasicMaterial).color.setHex(sIdx === 1 ? 0xef4444 : 0x10b981);
-        drawScreen("LINEAR LOJA", sIdx === 1 ? "PRÉ-RUTURA" : sIdx >= 2 ? "KANBAN ON" : "36 SKUS OK", station.steps[sIdx].regraLabel, sIdx === 1 ? "#ef4444" : "#0ea5e9");
-      };
-    } else if (station.id === "cafetaria") {
-      // Espresso Bar Counter + Detailed Dual-Group Espresso Machine + Pastry Dome + Barista
-      addBox(group, 2.4, 0.78, 0.95, 0, 0.39, 0, 0xf8fafc, 0x0284c7);
-      // Espresso Machine
-      addBox(group, 0.75, 0.48, 0.45, -0.3, 1.02, 0, 0x0f172a, 0x0ea5e9);
-      addCylinder(group, 0.06, 0.06, 0.24, -0.45, 0.9, 0.28, 0x94a3b8, 0x0f172a, Math.PI / 2);
-      addCylinder(group, 0.06, 0.06, 0.24, -0.15, 0.9, 0.28, 0x94a3b8, 0x0f172a, Math.PI / 2);
-      // Pastry Display
-      addBox(group, 0.65, 0.38, 0.45, 0.65, 0.97, 0, 0xe0f2fe, 0x0284c7);
-      const barista = buildPerson(group, -0.3, 0, -0.82, 0x10b981);
-      addDisplayUnit(1.65, 0, -0.2, -0.35);
-      const steamOrb = new THREE.Mesh(
-        new THREE.SphereGeometry(0.12, 12, 12),
-        new THREE.MeshBasicMaterial({ color: 0x0ea5e9, transparent: true, opacity: 0.65 })
-      );
-      steamOrb.position.set(-0.3, 1.4, 0.15);
-      group.add(steamOrb);
-
-      animUpdate = (t, sIdx) => {
-        barista.position.x = Math.sin(t * 1.4) * 0.5;
-        steamOrb.visible = sIdx === 1;
-        steamOrb.position.y = 1.32 + ((t * 0.9) % 1) * 0.45;
-        drawScreen("CAFETARIA", sIdx === 1 ? "15s CAFÉ" : station.steps[sIdx].estadoLabel, station.steps[sIdx].regraLabel, "#10b981");
-      };
-    } else if (station.id === "pizzaria") {
-      // Prep Bench + Detailed Arched Pizza Oven + Glowing Heat Chamber + Pizza Peel + Pizzaiolo
-      addBox(group, 1.2, 0.74, 0.85, -1.1, 0.37, 0.1, 0xf8fafc, 0x0284c7);
-      // Pizza Disc on bench
-      addCylinder(group, 0.26, 0.26, 0.04, -1.1, 0.77, 0.1, 0xfef3c7, 0xf59e0b);
-      // Oven Body + Chimney + Glowing Mouth
-      addBox(group, 1.25, 1.15, 1.1, 0.45, 0.58, -0.2, 0x0f172a, 0x0284c7);
-      addCylinder(group, 0.14, 0.16, 0.65, 0.45, 1.45, -0.2, 0x334155, 0x0284c7);
-      const heatChamber = addBox(group, 0.68, 0.36, 0.12, 0.45, 0.62, 0.34, 0xef4444, 0xf59e0b);
-      const peelPizza = addCylinder(group, 0.22, 0.22, 0.04, -0.35, 0.62, 0.48, 0xfde68a, 0xf59e0b);
-      const pizzaiolo = buildPerson(group, -1.0, 0, 0.82, 0xf59e0b);
-      addDisplayUnit(1.75, 0, 0.2, -0.4);
-
-      animUpdate = (t, sIdx) => {
-        pizzaiolo.position.x = THREE.MathUtils.lerp(pizzaiolo.position.x, sIdx === 1 ? 0.1 : -1.0, 0.05);
-        peelPizza.position.z = sIdx === 1 ? 0.25 + Math.sin(t * 2) * 0.15 : 0.65;
-        peelPizza.position.x = sIdx >= 2 ? 0.45 : -0.35;
-        (heatChamber.material as THREE.MeshLambertMaterial).color.setHex(sIdx === 1 ? 0xef4444 : 0xf59e0b);
-        drawScreen("FORNO 20S", sIdx === 1 ? "A COZER" : station.steps[sIdx].estadoLabel, station.steps[sIdx].regraLabel, sIdx === 1 ? "#ef4444" : "#f59e0b");
-      };
-    } else if (station.id === "armazem") {
-      // High-Bay Pallet Racking (3 levels) + Pallet Jack + Loading Dock Cais
-      for (let xOff of [-1.45, -0.55, 0.35]) {
-        addBox(group, 0.08, 1.75, 0.72, xOff, 0.88, -0.6, 0x0f172a, 0x0284c7);
-      }
-      for (let r = 0; r < 3; r++) {
-        addBox(group, 1.88, 0.07, 0.72, -0.55, 0.45 + r * 0.55, -0.6, 0xe2e8f0, 0x0284c7);
-        addBox(group, 0.48, 0.34, 0.48, -1.0, 0.65 + r * 0.55, -0.6, 0xe0f2fe, 0x0284c7);
-        addBox(group, 0.48, 0.34, 0.48, -0.1, 0.65 + r * 0.55, -0.6, 0xfef3c7, 0xf59e0b);
-      }
-      // Dock Cais on right
-      addBox(group, 1.15, 0.45, 1.4, 1.55, 0.22, 0, 0xf1f5f9, 0x0f172a);
-      // Pallet Jack + Operator
-      const jack = new THREE.Group();
-      addBox(jack, 0.55, 0.1, 0.4, 0, 0.1, 0, 0x0ea5e9, 0x0f172a);
-      addBox(jack, 0.4, 0.32, 0.36, 0.05, 0.31, 0, 0xfef3c7, 0xf59e0b);
-      buildPerson(jack, -0.42, 0, 0, 0x0284c7);
-      jack.position.set(-0.5, 0, 0.55);
-      group.add(jack);
-
-      animUpdate = (t, sIdx) => {
-        const targets = [-1.1, -0.35, 0.45, 1.15];
-        jack.position.x = THREE.MathUtils.lerp(jack.position.x, targets[sIdx], 0.05);
-        drawScreen("ARMAZÉM", station.steps[sIdx].estadoLabel, station.steps[sIdx].regraLabel, "#0284c7");
-      };
-    } else if (station.id === "entreposto") {
-      // Pure Sensor Gate Dock Platform + Gate Pillar + Articulated Delivery Truck/Carrinha with 6 wheels
-      addBox(group, 1.65, 0.56, 1.9, -1.35, 0.28, 0, 0xf8fafc, 0x0284c7);
-      addDisplayUnit(-0.65, 0.56, 0.72, 0.35);
-
-      const truck = new THREE.Group();
-      // Trailer + Cab
-      addBox(truck, 1.85, 1.05, 0.96, 0.1, 0.8, 0, 0xffffff, 0x0f172a);
-      addBox(truck, 0.65, 0.78, 0.92, 1.36, 0.66, 0, 0xe0f2fe, 0x0284c7);
-      // Pallets inside trailer
-      addBox(truck, 0.44, 0.42, 0.6, -0.4, 0.55, 0, 0xfef3c7, 0xf59e0b);
-      addBox(truck, 0.44, 0.42, 0.6, 0.15, 0.55, 0, 0xfef3c7, 0xf59e0b);
-      // 6 Wheels
-      [-0.5, 0.2, 1.35].forEach((wx) => {
-        addCylinder(truck, 0.2, 0.2, 0.14, wx, 0.2, 0.5, 0x0f172a, 0x0284c7, 0, Math.PI / 2);
-        addCylinder(truck, 0.2, 0.2, 0.14, wx, 0.2, -0.5, 0x0f172a, 0x0284c7, 0, Math.PI / 2);
-      });
-      truck.position.set(0.75, 0, 0);
-      group.add(truck);
-
-      animUpdate = (t, sIdx) => {
-        const tx = sIdx === 0 ? 0.85 : sIdx === 1 ? 0.55 : sIdx === 2 ? 0.55 + ((t * 0.45) % 1.3) : 1.55;
-        truck.position.x = THREE.MathUtils.lerp(truck.position.x, tx, 0.06);
-        drawScreen("CAIS ENTREPOSTO", station.steps[sIdx].estadoLabel, station.steps[sIdx].regraLabel, sIdx === 1 ? "#f59e0b" : "#10b981");
-      };
-    } else if (station.id === "administrativo") {
-      // Desk + Monitor + Stamp Block + PO Document Packets
-      addBox(group, 1.8, 0.72, 0.95, 0, 0.36, 0, 0xf8fafc, 0x0284c7);
-      addDisplayUnit(0, 0.72, -0.25, 0);
-      buildPerson(group, 0, 0, -0.82, 0x0f172a);
-      const stamp = addCylinder(group, 0.12, 0.16, 0.24, -0.45, 0.86, 0.2, 0xef4444, 0x0f172a);
-      const poSheet = addBox(group, 0.34, 0.04, 0.44, -1.1, 0.78, 0.2, 0xfef3c7, 0xf59e0b);
-
-      animUpdate = (t, sIdx) => {
-        stamp.position.y = sIdx === 1 ? 0.86 + Math.abs(Math.sin(t * 4)) * 0.22 : 0.88;
-        if (sIdx === 3) {
-          const u = (t * 0.75) % 1;
-          poSheet.position.x = -1.3 + u * 2.6;
-          poSheet.position.y = 0.85 + Math.sin(u * Math.PI) * 0.95;
-        } else {
-          poSheet.position.x = THREE.MathUtils.lerp(poSheet.position.x, sIdx === 0 ? -0.65 : sIdx === 1 ? -0.45 : 0.65, 0.06);
-          poSheet.position.y = 0.78;
-        }
-        drawScreen("ADMIN PO", sIdx === 1 ? "VISTO 10S" : sIdx === 3 ? "0S DIRETO" : "PO EMITIDA", station.steps[sIdx].regraLabel, sIdx === 1 ? "#ef4444" : "#10b981");
-      };
-    } else if (station.id === "fabrica") {
-      // Industrial Conveyor Belt + Gantry Arch + Moving Cartons
-      addBox(group, 2.8, 0.22, 0.78, 0, 0.56, 0, 0x0f172a, 0x0284c7);
-      [-1.1, 0, 1.1].forEach((lx) => {
-        addBox(group, 0.12, 0.56, 0.68, lx, 0.28, 0, 0xf1f5f9, 0x0f172a);
-      });
-      // Gantry Arch
-      addBox(group, 0.24, 0.95, 0.92, -0.2, 1.05, 0, 0xe0f2fe, 0x0284c7);
-      addDisplayUnit(1.55, 0, -0.45, -0.35);
-
-      const crates = [0, 1, 2].map((idx) =>
-        addBox(group, 0.36, 0.3, 0.36, -1.1 + idx * 0.9, 0.82, 0, 0xdcfce7, 0x10b981)
-      );
-
-      animUpdate = (t, sIdx) => {
-        crates.forEach((c, idx) => {
-          c.position.x = -1.25 + ((t * 0.65 + idx * 0.9) % 2.5);
-        });
-        drawScreen("FÁBRICA BASES", station.steps[sIdx].estadoLabel, station.steps[sIdx].regraLabel, "#10b981");
-      };
-    } else {
-      // Observadores: Gemba Floor + Auditor with Tablet + Scanning Radar Ring + Muda Alert Cube
-      addBox(group, 1.1, 0.8, 0.7, -1.0, 0.4, -0.4, 0xf8fafc, 0x0284c7);
-      const mudaCube = addBox(group, 0.42, 0.42, 0.42, -1.0, 1.05, -0.4, 0xfee2e2, 0xef4444);
-      const auditor = buildPerson(group, 0.35, 0, 0.35, 0x6366f1);
-      addDisplayUnit(1.45, 0, -0.2, -0.35);
-
-      const radar = new THREE.Mesh(
-        new THREE.RingGeometry(0.45, 0.52, 32),
-        new THREE.MeshBasicMaterial({ color: 0x6366f1, side: THREE.DoubleSide })
-      );
-      radar.rotation.x = -Math.PI / 2;
-      radar.position.set(-1.0, 0.04, -0.4);
-      group.add(radar);
-
-      animUpdate = (t, sIdx) => {
-        auditor.position.x = 0.25 + Math.sin(t * 1.1) * 0.35;
-        mudaCube.rotation.y = t * 1.2;
-        const s = 0.9 + ((t * 0.9) % 1) * 0.8;
-        radar.scale.set(s, s, 1);
-        drawScreen("GEMBA 8 MUDAS", station.steps[sIdx].estadoLabel, station.steps[sIdx].regraLabel, "#6366f1");
-      };
-    }
-
-    let dragX = 0;
-    let dragging = false;
-    let lastX = 0;
-    const onDown = (e: PointerEvent) => {
-      dragging = true;
-      lastX = e.clientX;
-    };
-    const onMove = (e: PointerEvent) => {
-      if (!dragging) return;
-      dragX += (e.clientX - lastX) * 0.008;
-      lastX = e.clientX;
-    };
-    const onUp = () => {
-      dragging = false;
-    };
-    host.addEventListener("pointerdown", onDown);
-    window.addEventListener("pointermove", onMove);
-    window.addEventListener("pointerup", onUp);
-
-    const targetCam = new THREE.Vector3(4.5, 3.2, 5.4);
-    const currentLook = new THREE.Vector3(0, 0.5, 0);
-    const targetLook = new THREE.Vector3(0, 0.5, 0);
-
-    let raf = 0;
-    const clock = new THREE.Clock();
-    const animate = () => {
-      raf = requestAnimationFrame(animate);
-      const t = clock.getElapsedTime();
-      const w = host.clientWidth || 400;
-      const h = host.clientHeight || 300;
-      if (renderer.domElement.width !== w || renderer.domElement.height !== h) {
-        renderer.setSize(w, h, false);
-        camera.aspect = w / h;
-        camera.updateProjectionMatrix();
-      }
-
-      const st = stationRef.current;
-      const sIdx = stepRef.current;
-      const step = st.steps[sIdx] || st.steps[0];
-      targetCam.set(step.camPos[0], step.camPos[1], step.camPos[2]);
-      targetLook.set(step.lookAt[0], step.lookAt[1], step.lookAt[2]);
-
-      camera.position.lerp(targetCam, 0.06);
-      currentLook.lerp(targetLook, 0.06);
-      camera.lookAt(currentLook);
-
-      animUpdate(t, sIdx);
-      group.rotation.y = dragX + Math.sin(t * 0.25) * 0.06;
-
-      renderer.render(scene, camera);
-    };
-    raf = requestAnimationFrame(animate);
-
-    return () => {
-      cancelAnimationFrame(raf);
-      host.removeEventListener("pointerdown", onDown);
-      window.removeEventListener("pointermove", onMove);
-      window.removeEventListener("pointerup", onUp);
-      screenTex.dispose();
-      renderer.dispose();
-    };
-  }, [station.id]);
-
-  return (
-    <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-sm">
-      <div className="bg-slate-50 border-b border-slate-200 px-4 py-2 flex items-center justify-between text-[11px] font-mono text-slate-600">
-        <span className="flex items-center gap-1.5 font-bold text-slate-800">
-          <Box className="w-3.5 h-3.5 text-sky-600" />
-          <span>PALCO 3D INTERATIVO (ARRASTAR PARA RODAR)</span>
-        </span>
-        <span className="text-sky-600 font-semibold">{station.name}</span>
-      </div>
-      <div ref={hostRef} className="h-[260px] sm:h-[300px] w-full cursor-grab active:cursor-grabbing" />
-      <div className="px-4 py-2.5 border-t border-slate-200 bg-slate-50 text-[11px] font-mono text-slate-500 flex items-center justify-between">
-        <span>Câmara sincronizada com o passo {stepIdx + 1}</span>
-        <span className="text-emerald-600 font-bold">Three.js CAD + Ecrã ao Vivo</span>
-      </div>
-    </div>
-  );
-}
-
-/* ============================================================================
-   END-TO-END FLOW DIAGRAM (Between all 9 stations — Workshop Kickoff View)
+   END-TO-END FLOW DIAGRAM (Between all 9 stations â€” Workshop Kickoff View)
    ============================================================================ */
 function EndToEndFlowDiagram({
   onSelectStation,
@@ -1465,14 +1116,14 @@ function EndToEndFlowDiagram({
       accent: string;
     }[] = [
       { id: "entreposto", num: "6", label: "Entreposto", sub: "Paletes 4 un.", x: 0.12, y: 0.24, accent: "#0f172a" },
-      { id: "armazem", num: "5", label: "Armazém", sub: "Estantes & Cais", x: 0.36, y: 0.24, accent: "#0284c7" },
+      { id: "armazem", num: "5", label: "ArmazÃ©m", sub: "Estantes & Cais", x: 0.36, y: 0.24, accent: "#0284c7" },
       { id: "loja", num: "2", label: "Loja", sub: "36 SKUs", x: 0.62, y: 0.24, accent: "#0ea5e9" },
       { id: "clientes", num: "1", label: "Clientes 1 & 2", sub: "20 Listas / VoC", x: 0.88, y: 0.44, accent: "#0284c7" },
-      { id: "cafetaria", num: "3", label: "Cafetaria", sub: "Café 15s & Balcão", x: 0.62, y: 0.64, accent: "#10b981" },
+      { id: "cafetaria", num: "3", label: "Cafetaria", sub: "CafÃ© 15s & BalcÃ£o", x: 0.62, y: 0.64, accent: "#10b981" },
       { id: "pizzaria", num: "4", label: "Pizzaria", sub: "Forno 20s", x: 0.36, y: 0.64, accent: "#f59e0b" },
-      { id: "fabrica", num: "8", label: "Fábrica", sub: "Bases & Ingr.", x: 0.12, y: 0.64, accent: "#10b981" },
+      { id: "fabrica", num: "8", label: "FÃ¡brica", sub: "Bases & Ingr.", x: 0.12, y: 0.64, accent: "#10b981" },
       { id: "administrativo", num: "7", label: "Administrativo", sub: "POs (10s R1)", x: 0.24, y: 0.88, accent: "#ef4444" },
-      { id: "observadores", num: "9", label: "Observadores 1–5", sub: "8 Desperdícios", x: 0.62, y: 0.88, accent: "#6366f1" },
+      { id: "observadores", num: "9", label: "Observadores 1â€“5", sub: "8 DesperdÃ­cios", x: 0.62, y: 0.88, accent: "#6366f1" },
     ];
 
     const render = (now: number) => {
@@ -1564,12 +1215,12 @@ function EndToEndFlowDiagram({
       };
 
       // Material & Info flows
-      drawLink("entreposto", "armazem", r === 1 ? "#ef4444" : "#0284c7", r === 1 ? "2 Paletes (Espera)" : "Fluxo Contínuo", -16, true);
-      drawLink("armazem", "loja", "#0ea5e9", r === 1 ? "Reposição Reativa" : "Kanban Pull", -16, true);
+      drawLink("entreposto", "armazem", r === 1 ? "#ef4444" : "#0284c7", r === 1 ? "2 Paletes (Espera)" : "Fluxo ContÃ­nuo", -16, true);
+      drawLink("armazem", "loja", "#0ea5e9", r === 1 ? "ReposiÃ§Ã£o Reativa" : "Kanban Pull", -16, true);
       drawLink("loja", "clientes", "#0284c7", "36 SKUs", -12, false);
       drawLink("fabrica", "pizzaria", "#10b981", "Bases & Ingr.", -16, false);
       drawLink("pizzaria", "cafetaria", "#f59e0b", "Pizzas (20s)", -16, false);
-      drawLink("cafetaria", "clientes", "#10b981", "Café & Pizza", 14, false);
+      drawLink("cafetaria", "clientes", "#10b981", "CafÃ© & Pizza", 14, false);
 
       if (r === 1) {
         drawLink("pizzaria", "administrativo", "#ef4444", "Req. Bases", 10, true);
@@ -1628,7 +1279,7 @@ function EndToEndFlowDiagram({
         <div className="bg-slate-900 text-white px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
           <span className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-            <span>MAPA DE FLUXO END-TO-END · CADEIA COMPLETA (9 POSTOS)</span>
+            <span>MAPA DE FLUXO END-TO-END Â· CADEIA COMPLETA (9 POSTOS)</span>
           </span>
           <div className="inline-flex rounded-lg bg-white/10 p-0.5 text-[11px]">
             <button
@@ -1660,11 +1311,11 @@ function EndToEndFlowDiagram({
           <div className="text-slate-600">
             {simRound === 1 ? (
               <span>
-                <strong className="text-red-600">Ronda 1 (Push):</strong> Reposição reativa na Loja, lote mínimo de 2 paletes no Entreposto e visto burocrático de 10s no Administrativo.
+                <strong className="text-red-600">Ronda 1 (Push):</strong> ReposiÃ§Ã£o reativa na Loja, lote mÃ­nimo de 2 paletes no Entreposto e visto burocrÃ¡tico de 10s no Administrativo.
               </span>
             ) : (
               <span>
-                <strong className="text-emerald-700">Ronda 2 (Pull):</strong> Cartões Kanban antecipam ruturas, Entreposto expede peça-a-peça e Pizzaria pede bases direto à Fábrica.
+                <strong className="text-emerald-700">Ronda 2 (Pull):</strong> CartÃµes Kanban antecipam ruturas, Entreposto expede peÃ§a-a-peÃ§a e Pizzaria pede bases direto Ã  FÃ¡brica.
               </span>
             )}
           </div>
@@ -1707,7 +1358,6 @@ export function OnboardingCockpit({
   const [selectedTab, setSelectedTab] = useState<"flow" | OnboardingStationId>(initialStation || "flow");
   const [stepIdx, setStepIdx] = useState(0);
   const [autoPlay, setAutoPlay] = useState(true);
-  const [viewMode, setViewMode] = useState<"dual" | "blueprint" | "3d">("dual");
 
   const selectedId: OnboardingStationId = selectedTab === "flow" ? "clientes" : selectedTab;
   const station = ONBOARDING_STATIONS.find((s) => s.id === selectedId) || ONBOARDING_STATIONS[0];
@@ -1717,7 +1367,7 @@ export function OnboardingCockpit({
     if (!autoPlay) return;
     const id = setInterval(() => {
       setStepIdx((prev) => (prev + 1) % station.steps.length);
-    }, 4000);
+    }, 7000);
     return () => clearInterval(id);
   }, [autoPlay, station.steps.length, selectedId]);
 
@@ -1733,48 +1383,17 @@ export function OnboardingCockpit({
         <div className="space-y-1">
           <div className="inline-flex items-center gap-2 text-[11px] font-mono font-bold text-sky-600 uppercase tracking-wider">
             <Compass className="w-3.5 h-3.5" />
-            <span>Onboarding Interativo de Participantes · Passo a Passo</span>
+            <span>Onboarding Interativo de Participantes Â· Passo a Passo</span>
           </div>
           <h2 className="text-xl sm:text-2xl font-heading font-bold text-slate-900 tracking-tight">
             Como funciona cada posto no Supermarket Play
           </h2>
           <p className="text-xs sm:text-sm text-slate-500">
-            Selecione um posto abaixo para visualizar a dinâmica operacional animada e as regras Lean de cada momento.
+            Selecione um posto abaixo para visualizar a dinÃ¢mica operacional animada e as regras Lean de cada momento.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex rounded-xl border border-slate-200 bg-slate-100 p-1 text-xs font-mono">
-            <button
-              type="button"
-              onClick={() => setViewMode("dual")}
-              className={`px-2.5 py-1.5 rounded-lg flex items-center gap-1.5 transition-colors ${
-                viewMode === "dual" ? "bg-white text-slate-900 font-bold shadow-sm" : "text-slate-500 hover:text-slate-800"
-              }`}
-            >
-              <Layers className="w-3.5 h-3.5" />
-              <span>Vista Dupla</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setViewMode("blueprint")}
-              className={`px-2.5 py-1.5 rounded-lg transition-colors ${
-                viewMode === "blueprint" ? "bg-white text-slate-900 font-bold shadow-sm" : "text-slate-500 hover:text-slate-800"
-              }`}
-            >
-              Blueprint
-            </button>
-            <button
-              type="button"
-              onClick={() => setViewMode("3d")}
-              className={`px-2.5 py-1.5 rounded-lg transition-colors ${
-                viewMode === "3d" ? "bg-white text-slate-900 font-bold shadow-sm" : "text-slate-500 hover:text-slate-800"
-              }`}
-            >
-              3D
-            </button>
-          </div>
-
           <button
             type="button"
             onClick={() => setAutoPlay((p) => !p)}
@@ -1842,23 +1461,23 @@ export function OnboardingCockpit({
       ) : (
       /* Main Split Stage + Interactive Steps (Sensor Gate Layout) */
       <div className="grid lg:grid-cols-12 gap-5 items-start">
-        {/* Left/Center: Animated Blueprint + 3D Stage */}
+        {/* Left/Center: Animated Blueprint */}
         <div className="lg:col-span-8 space-y-4">
-          <div className={`grid gap-4 ${viewMode === "dual" ? "md:grid-cols-2" : "grid-cols-1"}`}>
-            {(viewMode === "dual" || viewMode === "blueprint") && (
-              <BlueprintLiveCanvas station={station} stepIdx={stepIdx} />
-            )}
-            {(viewMode === "dual" || viewMode === "3d") && (
-              <ThreeStationStage station={station} stepIdx={stepIdx} />
-            )}
-          </div>
+          <BlueprintLiveCanvas
+            station={station}
+            stepIdx={stepIdx}
+            onSelectStep={(idx) => {
+              setAutoPlay(false);
+              setStepIdx(idx);
+            }}
+          />
 
           {/* Active Step Detail Card */}
           <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="space-y-1.5">
               <div className="flex items-center gap-2">
                 <span className="px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 text-[11px] font-mono font-bold">
-                  {station.badge} · Passo {currentStep.num}/{station.steps.length}
+                  {station.badge} Â· Passo {currentStep.num}/{station.steps.length}
                 </span>
                 <span className="text-xs font-mono text-slate-400">{station.subtitle}</span>
               </div>
@@ -1892,7 +1511,7 @@ export function OnboardingCockpit({
                     setStepIdx((p) => (p + 1) % station.steps.length);
                   }}
                   className="p-2 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-700"
-                  title="Próximo passo"
+                  title="PrÃ³ximo passo"
                 >
                   <ChevronRight className="w-4 h-4" />
                 </button>
@@ -1914,7 +1533,7 @@ export function OnboardingCockpit({
         {/* Right: Numbered Interactive Steps List (Sensor Gate 1..4 style) */}
         <div className="lg:col-span-4 bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3">
           <div className="pb-2 border-b border-slate-200">
-            <div className="text-[11px] font-mono font-bold text-slate-400 uppercase">Missão do Posto</div>
+            <div className="text-[11px] font-mono font-bold text-slate-400 uppercase">MissÃ£o do Posto</div>
             <div className="text-sm font-medium text-slate-800 mt-1">{station.mission}</div>
           </div>
 
@@ -1954,7 +1573,7 @@ export function OnboardingCockpit({
           <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] font-mono text-slate-500">
             <span className="inline-flex items-center gap-1 text-emerald-600 font-semibold">
               <CheckCircle2 className="w-3.5 h-3.5" />
-              <span>Clique nos passos 1–4 para interagir</span>
+              <span>Clique nos passos 1â€“4 para interagir</span>
             </span>
             <span className="inline-flex items-center gap-1 text-amber-600">
               <AlertTriangle className="w-3.5 h-3.5" />

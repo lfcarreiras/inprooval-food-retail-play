@@ -66,7 +66,7 @@ export const POSTOS_OPTIONS: { value: PostoId; label: string; short: string }[] 
   { value: 'gestao_licencas', label: 'Administração & Licenças', short: 'Admin & Licenças' },
   { value: 'ranking_global', label: 'Ranking Global (Empresas Fictícias)', short: 'Ranking Global' },
   { value: 'avaliacao', label: 'Avaliação da Formação (1–10)', short: 'Avaliação' },
-  { value: 'onboarding', label: 'Onboarding & Guia 3D dos Postos', short: 'Onboarding 3D' },
+  { value: 'onboarding', label: 'Onboarding & Guia Visual dos Postos', short: 'Onboarding' },
   { value: 'facilitador', label: 'Torre de Controlo', short: 'Torre de Controlo' },
   { value: 'cliente_1', label: 'Cliente 1', short: 'Cliente 1' },
   { value: 'cliente_2', label: 'Cliente 2', short: 'Cliente 2' },

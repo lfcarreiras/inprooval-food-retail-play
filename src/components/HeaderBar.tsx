@@ -240,10 +240,10 @@ export function HeaderBar({
               ? "bg-sky-600 text-white border-sky-600 shadow-sm"
               : "bg-sky-50 hover:bg-sky-100 text-sky-700 border-sky-200"
           }`}
-          title="Abrir Guia Visual & Animação 3D dos Postos (Onboarding)"
+          title="Abrir Guia Visual Animado dos Postos (Onboarding)"
         >
           <Compass className="w-3.5 h-3.5" />
-          <span className="hidden sm:inline">Guia 3D</span>
+          <span className="hidden sm:inline">Guia Visual</span>
         </button>
 
         <button

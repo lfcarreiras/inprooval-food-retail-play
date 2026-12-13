@@ -388,7 +388,7 @@ export function FirstTimeStationGuide({
               title="Ver animação completa de todos os postos"
             >
               <Compass className="w-3.5 h-3.5" />
-              <span>Guia 3D</span>
+              <span>Guia Visual</span>
             </button>
 
             {stepIdx > 0 && (

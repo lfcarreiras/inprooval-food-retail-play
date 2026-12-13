@@ -22,7 +22,7 @@ const POSTO_LABELS: Record<PostoId | "all", string> = {
   gestao_licencas: "Administração & Licenças",
   ranking_global: "Ranking Global",
   avaliacao: "Avaliação da Formação",
-  onboarding: "Onboarding & Guia 3D",
+  onboarding: "Onboarding & Guia Visual",
   facilitador: "Torre de Controlo",
   cliente_1: "Posto 1A: Cliente 1",
   cliente_2: "Posto 1B: Cliente 2",
