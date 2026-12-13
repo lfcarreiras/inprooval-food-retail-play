@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React, { useEffect, useRef, useState } from "react";
 import {
@@ -54,16 +54,16 @@ export const ONBOARDING_STATIONS: OnboardingStationDef[] = [
     badge: "Posto 1A & 1B",
     name: "Clientes (1 & 2)",
     subtitle: "Compras no linear & pedidos na cafetaria",
-    mission: "Executar 20 listas de compras nos 15 min da ronda e avaliar o nÃ­vel de serviÃ§o (VoC).",
+    mission: "Executar 20 listas de compras nos 15 min da ronda e avaliar o nível de serviço (VoC).",
     accentHex: "#0284c7",
     steps: [
       {
         num: 1,
-        title: "ReceÃ§Ã£o da lista de compras",
-        desc: "O cliente recebe uma lista com SKUs de loja (Mercearia, Frio, Eletro/TÃªxtil) e itens de Cafetaria/Pizzaria.",
-        rondaDiff: "Em ambas as rondas sÃ£o exatamente 20 listas com ritmo calibrado para os 15 minutos.",
+        title: "Receção da lista de compras",
+        desc: "O cliente recebe uma lista com SKUs de loja (Mercearia, Frio, Eletro/Têxtil) e itens de Cafetaria/Pizzaria.",
+        rondaDiff: "Em ambas as rondas são exatamente 20 listas com ritmo calibrado para os 15 minutos.",
         estadoLabel: "NOVA LISTA",
-        fluxoLabel: "Cliente â†’ Linear",
+        fluxoLabel: "Cliente → Linear",
         regraLabel: "20 listas / 15 min",
         calloutPos: [0.16, 0.56],
         camPos: [4.2, 3.0, 5.2],
@@ -73,9 +73,9 @@ export const ONBOARDING_STATIONS: OnboardingStationDef[] = [
         num: 2,
         title: "Picagem dos produtos no linear",
         desc: "Percorre os corredores da Loja e pica cada SKU. Se o linear estiver vazio, regista venda perdida e reclama.",
-        rondaDiff: "Ronda 1: ruturas frequentes por falta de sinal visual. Ronda 2: reposiÃ§Ã£o Kanban mantÃ©m stock.",
+        rondaDiff: "Ronda 1: ruturas frequentes por falta de sinal visual. Ronda 2: reposição Kanban mantém stock.",
         estadoLabel: "A PICAR SKUS",
-        fluxoLabel: "Carrinho â†” Estantes",
+        fluxoLabel: "Carrinho ↔ Estantes",
         regraLabel: "Rutura = Venda Perdida",
         calloutPos: [0.46, 0.42],
         camPos: [0.4, 2.8, 4.8],
@@ -83,11 +83,11 @@ export const ONBOARDING_STATIONS: OnboardingStationDef[] = [
       },
       {
         num: 3,
-        title: "Pedido no balcÃ£o da Cafetaria",
-        desc: "Solicita CafÃ© Espresso, Pastel de Nata ou Pizzas. O cronÃ³metro de espera arranca imediatamente.",
-        rondaDiff: "Espera >20s passa a Amarelo; >40s gera VoC Vermelho e reclamaÃ§Ã£o formal.",
-        estadoLabel: "EM ESPERA BALCÃƒO",
-        fluxoLabel: "Cliente â†’ Cafetaria",
+        title: "Pedido no balcão da Cafetaria",
+        desc: "Solicita Café Espresso, Pastel de Nata ou Pizzas. O cronómetro de espera arranca imediatamente.",
+        rondaDiff: "Espera >20s passa a Amarelo; >40s gera VoC Vermelho e reclamação formal.",
+        estadoLabel: "EM ESPERA BALCÃO",
+        fluxoLabel: "Cliente → Cafetaria",
         regraLabel: "VoC Verde < 20s",
         calloutPos: [0.74, 0.48],
         camPos: [3.2, 2.4, 4.4],
@@ -95,11 +95,11 @@ export const ONBOARDING_STATIONS: OnboardingStationDef[] = [
       },
       {
         num: 4,
-        title: "Checkout & avaliaÃ§Ã£o VoC",
-        desc: "Conclui a lista ao recolher todos os itens e atribui a cor de satisfaÃ§Ã£o (Verde, Amarelo ou Vermelho).",
-        rondaDiff: "Objetivo Lean: maximizar Clientes Verdes e faturaÃ§Ã£o real sem perdas.",
-        estadoLabel: "LISTA CONCLUÃDA",
-        fluxoLabel: "Checkout â†’ Torre",
+        title: "Checkout & avaliação VoC",
+        desc: "Conclui a lista ao recolher todos os itens e atribui a cor de satisfação (Verde, Amarelo ou Vermelho).",
+        rondaDiff: "Objetivo Lean: maximizar Clientes Verdes e faturação real sem perdas.",
+        estadoLabel: "LISTA CONCLUÍDA",
+        fluxoLabel: "Checkout → Torre",
         regraLabel: "Meta: 100% Verdes",
         calloutPos: [0.88, 0.62],
         camPos: [4.5, 3.4, 4.5],
@@ -111,17 +111,17 @@ export const ONBOARDING_STATIONS: OnboardingStationDef[] = [
     id: "loja",
     badge: "Posto 2",
     name: "Loja (36 SKUs)",
-    subtitle: "GestÃ£o de lineares & disparo Kanban",
-    mission: "Manter os 36 SKUs disponÃ­veis no linear e disparar reposiÃ§Ã£o antes de atingir rutura.",
+    subtitle: "Gestão de lineares & disparo Kanban",
+    mission: "Manter os 36 SKUs disponíveis no linear e disparar reposição antes de atingir rutura.",
     accentHex: "#0ea5e9",
     steps: [
       {
         num: 1,
-        title: "MonitorizaÃ§Ã£o dos 36 SKUs",
-        desc: "Cada linear tem capacidade mÃ¡xima (4 un.). O operador acompanha o consumo em tempo real pelos clientes.",
-        rondaDiff: "Na Ronda 1, o operador sÃ³ descobre faltas quando o cliente toca a campainha.",
+        title: "Monitorização dos 36 SKUs",
+        desc: "Cada linear tem capacidade máxima (4 un.). O operador acompanha o consumo em tempo real pelos clientes.",
+        rondaDiff: "Na Ronda 1, o operador só descobre faltas quando o cliente toca a campainha.",
         estadoLabel: "LINEAR CONFORME",
-        fluxoLabel: "36 SKUs em exposiÃ§Ã£o",
+        fluxoLabel: "36 SKUs em exposição",
         regraLabel: "Capacidade: 4 un./SKU",
         calloutPos: [0.22, 0.38],
         camPos: [-3.2, 2.8, 5.0],
@@ -129,23 +129,23 @@ export const ONBOARDING_STATIONS: OnboardingStationDef[] = [
       },
       {
         num: 2,
-        title: "DeteÃ§Ã£o de prÃ©-rutura",
-        desc: "Quando o stock do linear desce para 1â€“2 unidades, o indicador passa a Amarelo/Vermelho (alerta visual).",
-        rondaDiff: "Ronda 2 introduce sinalizaÃ§Ã£o visual imediata de prÃ©-rutura no linear.",
-        estadoLabel: "PRÃ‰-RUTURA",
-        fluxoLabel: "Sensor Linear â†’ Alerta",
-        regraLabel: "Ponto de Encomenda â‰¤ 2",
+        title: "Deteção de pré-rutura",
+        desc: "Quando o stock do linear desce para 1–2 unidades, o indicador passa a Amarelo/Vermelho (alerta visual).",
+        rondaDiff: "Ronda 2 introduce sinalização visual imediata de pré-rutura no linear.",
+        estadoLabel: "PRÉ-RUTURA",
+        fluxoLabel: "Sensor Linear → Alerta",
+        regraLabel: "Ponto de Encomenda ≤ 2",
         calloutPos: [0.48, 0.38],
         camPos: [0.0, 2.5, 4.5],
         lookAt: [0, 0.7, 0],
       },
       {
         num: 3,
-        title: "Disparo de cartÃ£o Kanban",
-        desc: "Com um toque, envia o cartÃ£o Kanban ao ArmazÃ©m pedindo reposiÃ§Ã£o exata do SKU em falta.",
-        rondaDiff: "Ronda 1: pedidos reativos em lote. Ronda 2: fluxo Pull unitÃ¡rio via Kanban.",
+        title: "Disparo de cartão Kanban",
+        desc: "Com um toque, envia o cartão Kanban ao Armazém pedindo reposição exata do SKU em falta.",
+        rondaDiff: "Ronda 1: pedidos reativos em lote. Ronda 2: fluxo Pull unitário via Kanban.",
         estadoLabel: "KANBAN ENVIADO",
-        fluxoLabel: "Loja â†’ ArmazÃ©m",
+        fluxoLabel: "Loja → Armazém",
         regraLabel: "Sinal Pull Digital",
         calloutPos: [0.68, 0.32],
         camPos: [2.8, 2.9, 4.6],
@@ -153,11 +153,11 @@ export const ONBOARDING_STATIONS: OnboardingStationDef[] = [
       },
       {
         num: 4,
-        title: "ReposiÃ§Ã£o & linear cheio",
-        desc: "O ArmazÃ©m entrega as unidades no linear, restaurando o nÃ­vel verde e evitando vendas perdidas.",
-        rondaDiff: "Reduz ruturas a zero e estabiliza o nÃ­vel de serviÃ§o da Loja.",
+        title: "Reposição & linear cheio",
+        desc: "O Armazém entrega as unidades no linear, restaurando o nível verde e evitando vendas perdidas.",
+        rondaDiff: "Reduz ruturas a zero e estabiliza o nível de serviço da Loja.",
         estadoLabel: "REPOSTO",
-        fluxoLabel: "ArmazÃ©m â†’ Linear",
+        fluxoLabel: "Armazém → Linear",
         regraLabel: "Zero Ruturas",
         calloutPos: [0.82, 0.58],
         camPos: [4.2, 3.2, 4.8],
@@ -169,17 +169,17 @@ export const ONBOARDING_STATIONS: OnboardingStationDef[] = [
     id: "cafetaria",
     badge: "Posto 3",
     name: "Cafetaria",
-    subtitle: "CafÃ©s, PastÃ©is & interface Pizzaria",
-    mission: "Atender pedidos rÃ¡pidos no balcÃ£o em menos de 20s e coordenar pizzas com a Pizzaria.",
+    subtitle: "Cafés, Pastéis & interface Pizzaria",
+    mission: "Atender pedidos rápidos no balcão em menos de 20s e coordenar pizzas com a Pizzaria.",
     accentHex: "#10b981",
     steps: [
       {
         num: 1,
-        title: "Entrada de pedido no balcÃ£o",
-        desc: "O pedido do cliente chega ao ecrÃ£ da Cafetaria com temporizador de espera ativo.",
-        rondaDiff: "Pedidos acumulados sem visibilidade geram filas e reclamaÃ§Ãµes.",
+        title: "Entrada de pedido no balcão",
+        desc: "O pedido do cliente chega ao ecrã da Cafetaria com temporizador de espera ativo.",
+        rondaDiff: "Pedidos acumulados sem visibilidade geram filas e reclamações.",
         estadoLabel: "NOVO PEDIDO",
-        fluxoLabel: "Cliente â†’ BalcÃ£o",
+        fluxoLabel: "Cliente → Balcão",
         regraLabel: "SLA Alvo < 20s",
         calloutPos: [0.2, 0.56],
         camPos: [-3.5, 2.6, 4.6],
@@ -187,11 +187,11 @@ export const ONBOARDING_STATIONS: OnboardingStationDef[] = [
       },
       {
         num: 2,
-        title: "ExtraÃ§Ã£o Espresso & Pastel",
-        desc: "Aciona a mÃ¡quina de cafÃ© (ciclo 15s) ou serve Pastel de Nata diretamente da vitrina.",
-        rondaDiff: "Capacidade limitada da mÃ¡quina exige ritmo constante sem acumular pedidos.",
-        estadoLabel: "EM EXTRAÃ‡ÃƒO (15S)",
-        fluxoLabel: "MÃ¡quina Espresso",
+        title: "Extração Espresso & Pastel",
+        desc: "Aciona a máquina de café (ciclo 15s) ou serve Pastel de Nata diretamente da vitrina.",
+        rondaDiff: "Capacidade limitada da máquina exige ritmo constante sem acumular pedidos.",
+        estadoLabel: "EM EXTRAÇÃO (15S)",
+        fluxoLabel: "Máquina Espresso",
         regraLabel: "Ciclo fixo 15s",
         calloutPos: [0.48, 0.4],
         camPos: [0.2, 2.4, 4.2],
@@ -200,11 +200,11 @@ export const ONBOARDING_STATIONS: OnboardingStationDef[] = [
       {
         num: 3,
         title: "Encaminhamento de Pizzas",
-        desc: "Pedidos de Margarita ou Pepperoni sÃ£o encaminhados para a fila da Pizzaria.",
+        desc: "Pedidos de Margarita ou Pepperoni são encaminhados para a fila da Pizzaria.",
         rondaDiff: "Atraso na Pizzaria bloqueia a entrega completa ao cliente na Cafetaria.",
         estadoLabel: "AGUARDA PIZZARIA",
-        fluxoLabel: "Cafetaria â†” Pizzaria",
-        regraLabel: "SincronizaÃ§Ã£o Forno",
+        fluxoLabel: "Cafetaria ↔ Pizzaria",
+        regraLabel: "Sincronização Forno",
         calloutPos: [0.75, 0.42],
         camPos: [3.4, 2.7, 4.6],
         lookAt: [1.0, 0.5, 0],
@@ -212,11 +212,11 @@ export const ONBOARDING_STATIONS: OnboardingStationDef[] = [
       {
         num: 4,
         title: "Entrega ao cliente",
-        desc: "Entrega o tabuleiro completo no balcÃ£o, fechando o ciclo antes dos 40s crÃ­ticos.",
-        rondaDiff: "Fluxo fluido mantÃ©m 0 reclamaÃ§Ãµes e VoC Verde.",
+        desc: "Entrega o tabuleiro completo no balcão, fechando o ciclo antes dos 40s críticos.",
+        rondaDiff: "Fluxo fluido mantém 0 reclamações e VoC Verde.",
         estadoLabel: "SERVIDO",
-        fluxoLabel: "BalcÃ£o â†’ Cliente",
-        regraLabel: "0 ReclamaÃ§Ãµes",
+        fluxoLabel: "Balcão → Cliente",
+        regraLabel: "0 Reclamações",
         calloutPos: [0.86, 0.6],
         camPos: [4.2, 3.0, 5.0],
         lookAt: [0.4, 0.4, 0],
@@ -233,11 +233,11 @@ export const ONBOARDING_STATIONS: OnboardingStationDef[] = [
     steps: [
       {
         num: 1,
-        title: "ReceÃ§Ã£o de ordem de pizza",
-        desc: "Recebe pedidos de Margarita ou Pepperoni vindos da Cafetaria e verifica ingredientes disponÃ­veis.",
+        title: "Receção de ordem de pizza",
+        desc: "Recebe pedidos de Margarita ou Pepperoni vindos da Cafetaria e verifica ingredientes disponíveis.",
         rondaDiff: "Sem controlo de bases/queijo/tomate, a linha para subitamente.",
         estadoLabel: "ORDEM NA FILA",
-        fluxoLabel: "Cafetaria â†’ Pizzaria",
+        fluxoLabel: "Cafetaria → Pizzaria",
         regraLabel: "BOM: 1 Base + 4+4",
         calloutPos: [0.2, 0.5],
         camPos: [-3.4, 2.7, 4.8],
@@ -247,21 +247,21 @@ export const ONBOARDING_STATIONS: OnboardingStationDef[] = [
         num: 2,
         title: "Montagem & Forno (20s)",
         desc: "Consome 1 Base, 4 Queijo e 4 Tomate/Pepperoni, e coloca no forno com temporizador de 20s.",
-        rondaDiff: "O forno tem capacidade fÃ­sica mÃ¡xima (Poka-Yoke): nÃ£o aceita sobrecarga.",
+        rondaDiff: "O forno tem capacidade física máxima (Poka-Yoke): não aceita sobrecarga.",
         estadoLabel: "NO FORNO (20S)",
-        fluxoLabel: "Bancada â†’ Forno",
-        regraLabel: "Capacidade MÃ¡x. Forno",
+        fluxoLabel: "Bancada → Forno",
+        regraLabel: "Capacidade Máx. Forno",
         calloutPos: [0.52, 0.44],
         camPos: [0.2, 2.5, 4.4],
         lookAt: [0.2, 0.6, 0],
       },
       {
         num: 3,
-        title: "SaÃ­da & entrega Ã  Cafetaria",
-        desc: "Assim que o ciclo de 20s termina, a pizza sai pronta para o balcÃ£o da Cafetaria.",
-        rondaDiff: "Tempo estÃ¡vel evita acumulaÃ§Ã£o de clientes em espera.",
+        title: "Saída & entrega à Cafetaria",
+        desc: "Assim que o ciclo de 20s termina, a pizza sai pronta para o balcão da Cafetaria.",
+        rondaDiff: "Tempo estável evita acumulação de clientes em espera.",
         estadoLabel: "PIZZA PRONTA",
-        fluxoLabel: "Forno â†’ Cafetaria",
+        fluxoLabel: "Forno → Cafetaria",
         regraLabel: "Takt Time 20s",
         calloutPos: [0.76, 0.56],
         camPos: [3.2, 2.4, 4.6],
@@ -270,10 +270,10 @@ export const ONBOARDING_STATIONS: OnboardingStationDef[] = [
       {
         num: 4,
         title: "Pedido de novas bases",
-        desc: "Quando as bases baixam, dispara pedido de reposiÃ§Ã£o ao Administrativo/FÃ¡brica.",
-        rondaDiff: "Ronda 1: passa por visto de 10s no Administrativo. Ronda 2: pedido direto Ã  FÃ¡brica.",
-        estadoLabel: "REPOSIÃ‡ÃƒO BASES",
-        fluxoLabel: "Pizzaria â†’ Admin/FÃ¡brica",
+        desc: "Quando as bases baixam, dispara pedido de reposição ao Administrativo/Fábrica.",
+        rondaDiff: "Ronda 1: passa por visto de 10s no Administrativo. Ronda 2: pedido direto à Fábrica.",
+        estadoLabel: "REPOSIÇÃO BASES",
+        fluxoLabel: "Pizzaria → Admin/Fábrica",
         regraLabel: "Pull Direto (R2)",
         calloutPos: [0.85, 0.28],
         camPos: [4.2, 3.2, 4.8],
@@ -284,18 +284,18 @@ export const ONBOARDING_STATIONS: OnboardingStationDef[] = [
   {
     id: "armazem",
     badge: "Posto 5",
-    name: "ArmazÃ©m",
+    name: "Armazém",
     subtitle: "Estantes internas & Cais de descarga",
-    mission: "Atender rapidamente os Kanbans da Loja e gerir o stock tampÃ£o vindo do Entreposto.",
+    mission: "Atender rapidamente os Kanbans da Loja e gerir o stock tampão vindo do Entreposto.",
     accentHex: "#0284c7",
     steps: [
       {
         num: 1,
-        title: "ReceÃ§Ã£o de Kanban da Loja",
-        desc: "Cada prÃ©-rutura na Loja aparece como cartÃ£o Kanban prioritÃ¡rio no painel do ArmazÃ©m.",
-        rondaDiff: "Ronda 1: deslocaÃ§Ãµes desorganizadas. Ronda 2: prioridade visual clara.",
+        title: "Receção de Kanban da Loja",
+        desc: "Cada pré-rutura na Loja aparece como cartão Kanban prioritário no painel do Armazém.",
+        rondaDiff: "Ronda 1: deslocações desorganizadas. Ronda 2: prioridade visual clara.",
         estadoLabel: "KANBAN RECEBIDO",
-        fluxoLabel: "Loja â†’ ArmazÃ©m",
+        fluxoLabel: "Loja → Armazém",
         regraLabel: "Prioridade Rutura",
         calloutPos: [0.22, 0.34],
         camPos: [-3.4, 2.9, 4.9],
@@ -304,10 +304,10 @@ export const ONBOARDING_STATIONS: OnboardingStationDef[] = [
       {
         num: 2,
         title: "Picking nas estantes",
-        desc: "O operador localiza o SKU na estante de ArmazÃ©m e recolhe a quantidade exata.",
-        rondaDiff: "Stock por SKU comeÃ§a em 8 un.; se esgotar, aguarda palete do Entreposto.",
+        desc: "O operador localiza o SKU na estante de Armazém e recolhe a quantidade exata.",
+        rondaDiff: "Stock por SKU começa em 8 un.; se esgotar, aguarda palete do Entreposto.",
         estadoLabel: "EM PICKING",
-        fluxoLabel: "Estante â†’ Porta-Paletes",
+        fluxoLabel: "Estante → Porta-Paletes",
         regraLabel: "Picking Exato",
         calloutPos: [0.5, 0.45],
         camPos: [0.0, 2.6, 4.5],
@@ -316,10 +316,10 @@ export const ONBOARDING_STATIONS: OnboardingStationDef[] = [
       {
         num: 3,
         title: "Abastecimento do linear",
-        desc: "Transporta os artigos atÃ© ao linear correspondente da Loja, fechando o Kanban.",
+        desc: "Transporta os artigos até ao linear correspondente da Loja, fechando o Kanban.",
         rondaDiff: "Movimento curto e frequente evita ruturas em cascata.",
         estadoLabel: "A REPOR LOJA",
-        fluxoLabel: "ArmazÃ©m â†’ Loja",
+        fluxoLabel: "Armazém → Loja",
         regraLabel: "Fecho de Kanban",
         calloutPos: [0.76, 0.54],
         camPos: [3.1, 2.6, 4.7],
@@ -331,8 +331,8 @@ export const ONBOARDING_STATIONS: OnboardingStationDef[] = [
         desc: "Recebe paletes trazidas pela carrinha do Entreposto e arruma nas estantes.",
         rondaDiff: "Lotes de 2 paletes (R1) criam picos no Cais; pequenos lotes (R2) suavizam o trabalho.",
         estadoLabel: "CAIS EM DESCARGA",
-        fluxoLabel: "Entreposto â†’ Cais",
-        regraLabel: "Stock TampÃ£o",
+        fluxoLabel: "Entreposto → Cais",
+        regraLabel: "Stock Tampão",
         calloutPos: [0.88, 0.66],
         camPos: [4.4, 3.2, 4.8],
         lookAt: [0.4, 0.4, 0],
@@ -343,17 +343,17 @@ export const ONBOARDING_STATIONS: OnboardingStationDef[] = [
     id: "entreposto",
     badge: "Posto 6",
     name: "Entreposto",
-    subtitle: "ConsolidaÃ§Ã£o de paletes & carrinha",
-    mission: "Expedir paletes de 4 unidades para o ArmazÃ©m sem criar esperas artificiais.",
+    subtitle: "Consolidação de paletes & carrinha",
+    mission: "Expedir paletes de 4 unidades para o Armazém sem criar esperas artificiais.",
     accentHex: "#0f172a",
     steps: [
       {
         num: 1,
-        title: "Pedido de reposiÃ§Ã£o do ArmazÃ©m",
-        desc: "Quando um SKU baixa no ArmazÃ©m, surge ordem de expediÃ§Ã£o no Entreposto.",
-        rondaDiff: "Ronda 1 bloqueia expediÃ§Ã£o atÃ© juntar 2 paletes; Ronda 2 liberta de imediato.",
+        title: "Pedido de reposição do Armazém",
+        desc: "Quando um SKU baixa no Armazém, surge ordem de expedição no Entreposto.",
+        rondaDiff: "Ronda 1 bloqueia expedição até juntar 2 paletes; Ronda 2 liberta de imediato.",
         estadoLabel: "ORDEM EM ESPERA",
-        fluxoLabel: "ArmazÃ©m â†’ Entreposto",
+        fluxoLabel: "Armazém → Entreposto",
         regraLabel: "Palete = 4 un.",
         calloutPos: [0.22, 0.5],
         camPos: [-3.8, 2.8, 5.0],
@@ -362,23 +362,23 @@ export const ONBOARDING_STATIONS: OnboardingStationDef[] = [
       {
         num: 2,
         title: "Carga da carrinha no cais",
-        desc: "As paletes sÃ£o carregadas na carrinha. Na Ronda 1 a carrinha fica parada Ã  espera da 2.Âª palete.",
-        rondaDiff: "DesperdÃ­cio de Espera & Lote MÃ­nimo visÃ­vel na Ronda 1.",
+        desc: "As paletes são carregadas na carrinha. Na Ronda 1 a carrinha fica parada à espera da 2.ª palete.",
+        rondaDiff: "Desperdício de Espera & Lote Mínimo visível na Ronda 1.",
         estadoLabel: "EM CARGA NO CAIS",
-        fluxoLabel: "Cais â†’ Carrinha",
-        regraLabel: "R1: Lote 2 | R2: PeÃ§a-a-PeÃ§a",
+        fluxoLabel: "Cais → Carrinha",
+        regraLabel: "R1: Lote 2 | R2: Peça-a-Peça",
         calloutPos: [0.48, 0.52],
         camPos: [0.0, 2.5, 4.6],
         lookAt: [0, 0.5, 0],
       },
       {
         num: 3,
-        title: "TrÃ¢nsito atÃ© ao ArmazÃ©m",
-        desc: "A carrinha percorre o trajeto logÃ­stico atÃ© ao Cais do ArmazÃ©m.",
+        title: "Trânsito até ao Armazém",
+        desc: "A carrinha percorre o trajeto logístico até ao Cais do Armazém.",
         rondaDiff: "Viagens mais frequentes com lotes pequenos reduzem o Lead Time total.",
-        estadoLabel: "EM TRÃ‚NSITO",
-        fluxoLabel: "Entreposto â†’ ArmazÃ©m",
-        regraLabel: "Lead Time LogÃ­stico",
+        estadoLabel: "EM TRÂNSITO",
+        fluxoLabel: "Entreposto → Armazém",
+        regraLabel: "Lead Time Logístico",
         calloutPos: [0.72, 0.56],
         camPos: [3.2, 2.7, 4.7],
         lookAt: [0.8, 0.5, 0],
@@ -386,11 +386,11 @@ export const ONBOARDING_STATIONS: OnboardingStationDef[] = [
       {
         num: 4,
         title: "Entrega & retorno",
-        desc: "Descarrega as paletes no ArmazÃ©m e regressa ao Entreposto para novo ciclo.",
+        desc: "Descarrega as paletes no Armazém e regressa ao Entreposto para novo ciclo.",
         rondaDiff: "Zero esperas no cais elimina ruturas prolongadas na Loja.",
         estadoLabel: "ENTREGUE",
-        fluxoLabel: "Cais ArmazÃ©m",
-        regraLabel: "Fluxo ContÃ­nuo",
+        fluxoLabel: "Cais Armazém",
+        regraLabel: "Fluxo Contínuo",
         calloutPos: [0.88, 0.58],
         camPos: [4.4, 3.2, 4.8],
         lookAt: [0.5, 0.4, 0],
@@ -402,16 +402,16 @@ export const ONBOARDING_STATIONS: OnboardingStationDef[] = [
     badge: "Posto 7",
     name: "Administrativo",
     subtitle: "Ordens de Compra (PO) & Burocracia",
-    mission: "Evidenciar o impacto do visto burocrÃ¡tico (10s) face Ã  automaÃ§Ã£o/fluxo direto.",
+    mission: "Evidenciar o impacto do visto burocrático (10s) face à automação/fluxo direto.",
     accentHex: "#ef4444",
     steps: [
       {
         num: 1,
-        title: "ReceÃ§Ã£o de requisiÃ§Ã£o da Pizzaria",
-        desc: "O pedido de bases/ingredientes da Pizzaria entra na caixa de aprovaÃ§Ã£o administrativa.",
-        rondaDiff: "Na Ronda 1 todas as requisiÃ§Ãµes param aqui obrigatoriamente.",
-        estadoLabel: "REQUISIÃ‡ÃƒO PENDENTE",
-        fluxoLabel: "Pizzaria â†’ Administrativo",
+        title: "Receção de requisição da Pizzaria",
+        desc: "O pedido de bases/ingredientes da Pizzaria entra na caixa de aprovação administrativa.",
+        rondaDiff: "Na Ronda 1 todas as requisições param aqui obrigatoriamente.",
+        estadoLabel: "REQUISIÇÃO PENDENTE",
+        fluxoLabel: "Pizzaria → Administrativo",
         regraLabel: "Controlo Centralizado",
         calloutPos: [0.22, 0.48],
         camPos: [-3.4, 2.7, 4.6],
@@ -419,10 +419,10 @@ export const ONBOARDING_STATIONS: OnboardingStationDef[] = [
       },
       {
         num: 2,
-        title: "Visto burocrÃ¡tico (10s)",
-        desc: "O tÃ©cnico valida e carimba a requisiÃ§Ã£o, consumindo 10 segundos de Lead Time nÃ£o-valor acrescentado.",
+        title: "Visto burocrático (10s)",
+        desc: "O técnico valida e carimba a requisição, consumindo 10 segundos de Lead Time não-valor acrescentado.",
         rondaDiff: "Ronda 1: 10s de atraso por PO. Ronda 2: visto eliminado (fluxo direto).",
-        estadoLabel: "EM VALIDAÃ‡ÃƒO (10S)",
+        estadoLabel: "EM VALIDAÇÃO (10S)",
         fluxoLabel: "Carimbo & Registo",
         regraLabel: "Muda: Sobreprocessamento",
         calloutPos: [0.5, 0.44],
@@ -431,11 +431,11 @@ export const ONBOARDING_STATIONS: OnboardingStationDef[] = [
       },
       {
         num: 3,
-        title: "EmissÃ£o da Ordem de Compra (PO)",
-        desc: "Gera o documento oficial PO e envia Ã  FÃ¡brica para iniciar produÃ§Ã£o.",
+        title: "Emissão da Ordem de Compra (PO)",
+        desc: "Gera o documento oficial PO e envia à Fábrica para iniciar produção.",
         rondaDiff: "Cada segundo perdido aqui atrasa toda a cadeia da Pizzaria.",
         estadoLabel: "PO EMITIDA",
-        fluxoLabel: "Admin â†’ FÃ¡brica",
+        fluxoLabel: "Admin → Fábrica",
         regraLabel: "Ordem Formal",
         calloutPos: [0.76, 0.48],
         camPos: [3.2, 2.6, 4.6],
@@ -443,11 +443,11 @@ export const ONBOARDING_STATIONS: OnboardingStationDef[] = [
       },
       {
         num: 4,
-        title: "EliminaÃ§Ã£o do desperdÃ­cio (R2)",
-        desc: "Na Ronda 2, o pedido segue direto da Pizzaria para a FÃ¡brica com visibilidade em tempo real.",
-        rondaDiff: "Lead Time burocrÃ¡tico cai para 0 segundos.",
+        title: "Eliminação do desperdício (R2)",
+        desc: "Na Ronda 2, o pedido segue direto da Pizzaria para a Fábrica com visibilidade em tempo real.",
+        rondaDiff: "Lead Time burocrático cai para 0 segundos.",
         estadoLabel: "FLUXO DIRETO (0S)",
-        fluxoLabel: "Pizzaria â†’ FÃ¡brica",
+        fluxoLabel: "Pizzaria → Fábrica",
         regraLabel: "Zero Burocracia",
         calloutPos: [0.86, 0.3],
         camPos: [4.2, 3.1, 4.8],
@@ -458,18 +458,18 @@ export const ONBOARDING_STATIONS: OnboardingStationDef[] = [
   {
     id: "fabrica",
     badge: "Posto 8",
-    name: "FÃ¡brica",
-    subtitle: "ProduÃ§Ã£o de bases, ingredientes & faturas",
-    mission: "Produzir bases de pizza e ingredientes em resposta Ã s POs e expedir sem defeitos.",
+    name: "Fábrica",
+    subtitle: "Produção de bases, ingredientes & faturas",
+    mission: "Produzir bases de pizza e ingredientes em resposta às POs e expedir sem defeitos.",
     accentHex: "#10b981",
     steps: [
       {
         num: 1,
         title: "Entrada da PO / Pedido direto",
-        desc: "A FÃ¡brica recebe a Ordem de Compra (R1) ou o sinal Pull direto da Pizzaria (R2).",
-        rondaDiff: "Ronda 2 elimina o atraso inicial de 10s da aprovaÃ§Ã£o.",
+        desc: "A Fábrica recebe a Ordem de Compra (R1) ou o sinal Pull direto da Pizzaria (R2).",
+        rondaDiff: "Ronda 2 elimina o atraso inicial de 10s da aprovação.",
         estadoLabel: "PO NA LINHA",
-        fluxoLabel: "Admin/Pizzaria â†’ FÃ¡brica",
+        fluxoLabel: "Admin/Pizzaria → Fábrica",
         regraLabel: "Ordem de Fabrico",
         calloutPos: [0.2, 0.48],
         camPos: [-3.5, 2.7, 4.8],
@@ -477,23 +477,23 @@ export const ONBOARDING_STATIONS: OnboardingStationDef[] = [
       },
       {
         num: 2,
-        title: "ProduÃ§Ã£o em linha",
+        title: "Produção em linha",
         desc: "Prepara lotes de Bases de Pizza, Queijo e Tomate na linha de montagem.",
-        rondaDiff: "Ronda 1: montagem complexa. Ronda 2: prÃ©-preparaÃ§Ã£o padronizada mais rÃ¡pida.",
-        estadoLabel: "EM PRODUÃ‡ÃƒO",
+        rondaDiff: "Ronda 1: montagem complexa. Ronda 2: pré-preparação padronizada mais rápida.",
+        estadoLabel: "EM PRODUÇÃO",
         fluxoLabel: "Tapete Rolante",
-        regraLabel: "Qualidade Ã  1.Âª",
+        regraLabel: "Qualidade à 1.ª",
         calloutPos: [0.5, 0.48],
         camPos: [0.0, 2.5, 4.4],
         lookAt: [0, 0.5, 0],
       },
       {
         num: 3,
-        title: "ExpediÃ§Ã£o para a Pizzaria",
+        title: "Expedição para a Pizzaria",
         desc: "As caixas produzidas seguem diretamente para o stock da Pizzaria.",
-        rondaDiff: "ReposiÃ§Ã£o rÃ¡pida impede paragens do forno.",
+        rondaDiff: "Reposição rápida impede paragens do forno.",
         estadoLabel: "EXPEDIDO",
-        fluxoLabel: "FÃ¡brica â†’ Pizzaria",
+        fluxoLabel: "Fábrica → Pizzaria",
         regraLabel: "Entrega Direta",
         calloutPos: [0.76, 0.52],
         camPos: [3.1, 2.6, 4.6],
@@ -501,11 +501,11 @@ export const ONBOARDING_STATIONS: OnboardingStationDef[] = [
       },
       {
         num: 4,
-        title: "FaturaÃ§Ã£o interna",
+        title: "Faturação interna",
         desc: "Regista o valor produzido e o tempo de ciclo na Torre de Controlo.",
         rondaDiff: "Permite comparar produtividade e custo fabril entre rondas.",
         estadoLabel: "FATURA EMITIDA",
-        fluxoLabel: "FÃ¡brica â†’ Torre",
+        fluxoLabel: "Fábrica → Torre",
         regraLabel: "Controlo Financeiro",
         calloutPos: [0.88, 0.34],
         camPos: [4.3, 3.2, 4.8],
@@ -517,28 +517,28 @@ export const ONBOARDING_STATIONS: OnboardingStationDef[] = [
     id: "observadores",
     badge: "Posto 9 (1 a 5)",
     name: "Observadores",
-    subtitle: "Auditoria Gemba dos 8 DesperdÃ­cios",
-    mission: "Observar a operaÃ§Ã£o sem intervir e registar em tempo real os 8 desperdÃ­cios (Mudas).",
+    subtitle: "Auditoria Gemba dos 8 Desperdícios",
+    mission: "Observar a operação sem intervir e registar em tempo real os 8 desperdícios (Mudas).",
     accentHex: "#6366f1",
     steps: [
       {
         num: 1,
-        title: "ObservaÃ§Ã£o no Gemba",
-        desc: "AtÃ© 5 observadores posicionam-se junto aos fluxos fÃ­sicos (Loja, Cafetaria, Cais, Administrativo).",
+        title: "Observação no Gemba",
+        desc: "Até 5 observadores posicionam-se junto aos fluxos físicos (Loja, Cafetaria, Cais, Administrativo).",
         rondaDiff: "Olhar neutro focado no processo, nunca nas pessoas.",
         estadoLabel: "GEMBA WALK",
         fluxoLabel: "Auditoria Visual",
-        regraLabel: "AtÃ© 5 Observadores",
+        regraLabel: "Até 5 Observadores",
         calloutPos: [0.22, 0.46],
         camPos: [-3.4, 3.0, 5.0],
         lookAt: [-0.8, 0.5, 0],
       },
       {
         num: 2,
-        title: "IdentificaÃ§Ã£o dos 8 DesperdÃ­cios",
-        desc: "Deteta Esperas, Transporte em vazio, Stock em excesso, MovimentaÃ§Ãµes, Defeitos, SobreproduÃ§Ã£o, Sobreprocessamento e Talento.",
-        rondaDiff: "Ronda 1 gera picos de Esperas e Burocracia; Ronda 2 mede a reduÃ§Ã£o real.",
-        estadoLabel: "DESPERDÃCIO DETETADO",
+        title: "Identificação dos 8 Desperdícios",
+        desc: "Deteta Esperas, Transporte em vazio, Stock em excesso, Movimentações, Defeitos, Sobreprodução, Sobreprocessamento e Talento.",
+        rondaDiff: "Ronda 1 gera picos de Esperas e Burocracia; Ronda 2 mede a redução real.",
+        estadoLabel: "DESPERDÍCIO DETETADO",
         fluxoLabel: "8 Categorias Lean",
         regraLabel: "Registo 1-Clique",
         calloutPos: [0.52, 0.42],
@@ -547,11 +547,11 @@ export const ONBOARDING_STATIONS: OnboardingStationDef[] = [
       },
       {
         num: 3,
-        title: "ConsolidaÃ§Ã£o em tempo real",
+        title: "Consolidação em tempo real",
         desc: "Todos os toques dos 5 observadores somam no painel consolidado da Torre de Controlo.",
-        rondaDiff: "Cria evidÃªncia quantitativa imediata para a reuniÃ£o de equipa.",
+        rondaDiff: "Cria evidência quantitativa imediata para a reunião de equipa.",
         estadoLabel: "SINCRONIZADO",
-        fluxoLabel: "Obs 1â€“5 â†’ Torre",
+        fluxoLabel: "Obs 1–5 → Torre",
         regraLabel: "Pareto ao Vivo",
         calloutPos: [0.76, 0.44],
         camPos: [3.2, 2.7, 4.7],
@@ -560,11 +560,11 @@ export const ONBOARDING_STATIONS: OnboardingStationDef[] = [
       {
         num: 4,
         title: "Base para o Plano Kaizen",
-        desc: "No final da ronda, o ranking dos desperdÃ­cios orienta as melhorias da Ronda 2.",
-        rondaDiff: "Liga a observaÃ§Ã£o de terreno diretamente Ã s decisÃµes de redesenho.",
+        desc: "No final da ronda, o ranking dos desperdícios orienta as melhorias da Ronda 2.",
+        rondaDiff: "Liga a observação de terreno diretamente às decisões de redesenho.",
         estadoLabel: "KAIZEN ATIVO",
-        fluxoLabel: "Dados â†’ Melhoria",
-        regraLabel: "PDCA ContÃ­nuo",
+        fluxoLabel: "Dados → Melhoria",
+        regraLabel: "PDCA Contínuo",
         calloutPos: [0.88, 0.58],
         camPos: [4.3, 3.2, 4.9],
         lookAt: [0.4, 0.4, 0],
@@ -814,7 +814,7 @@ export function BlueprintLiveCanvas({
             drawBox(bx + 10, floorY - 30 - r * 30, W * 0.11, 16, isLow ? red : green, isLow ? "#fee2e2" : "#dcfce7");
           }
         }
-        drawBox(W * 0.78, floorY - 96, W * 0.15, 96, navy, "#f8fafc", "ARMAZÃ‰M");
+        drawBox(W * 0.78, floorY - 96, W * 0.15, 96, navy, "#f8fafc", "ARMAZÉM");
         if (sIdx >= 2) {
           drawDashedFlow(W * 0.51, floorY - 68, W * 0.78, floorY - 68, amber, t);
           const prog = (t * 0.7) % 1;
@@ -825,7 +825,7 @@ export function BlueprintLiveCanvas({
         drawPerson(opX, floorY - 8, blue, t * 4, "OPERADOR LOJA");
       } else if (st.id === "cafetaria") {
         // Counter, Espresso machine, Pizza pass-through
-        drawBox(W * 0.26, floorY - 56, W * 0.48, 56, blue, "#f8fafc", "BALCÃƒO CAFETARIA");
+        drawBox(W * 0.26, floorY - 56, W * 0.48, 56, blue, "#f8fafc", "BALCÃO CAFETARIA");
         drawBox(W * 0.42, floorY - 102, 46, 46, navy, "#e2e8f0", "ESPRESSO");
         drawBox(W * 0.78, floorY - 90, W * 0.15, 90, amber, "#fffbeb", "PIZZARIA");
         drawPerson(W * 0.15, floorY - 8, navy, t * 2, "CLIENTE");
@@ -841,7 +841,7 @@ export function BlueprintLiveCanvas({
         // Prep bench + 20s Oven + Base stock
         drawBox(W * 0.16, floorY - 58, W * 0.24, 58, blue, "#f8fafc", "BANCADA");
         drawBox(W * 0.46, floorY - 88, W * 0.2, 88, red, "#fff1f2", "FORNO (20S)");
-        drawBox(W * 0.76, floorY - 88, W * 0.16, 88, green, "#ecfdf5", "BASES / FÃBRICA");
+        drawBox(W * 0.76, floorY - 88, W * 0.16, 88, green, "#ecfdf5", "BASES / FÁBRICA");
         // Oven door arc / heat
         if (sIdx === 1) {
           drawPulse(W * 0.56, floorY - 44, red, t * 1.4);
@@ -853,7 +853,7 @@ export function BlueprintLiveCanvas({
       } else if (st.id === "armazem") {
         // High bay racks + Dock (Cais) + Kanban arrival
         drawBox(W * 0.12, floorY - 86, W * 0.14, 86, amber, "#fffbeb", "LOJA");
-        drawBox(W * 0.36, floorY - 122, W * 0.28, 122, blue, "#f8fafc", "ESTANTES ARMAZÃ‰M");
+        drawBox(W * 0.36, floorY - 122, W * 0.28, 122, blue, "#f8fafc", "ESTANTES ARMAZÉM");
         for (let r = 0; r < 3; r++) {
           for (let c = 0; c < 3; c++) {
             drawBox(W * 0.38 + c * 38, floorY - 32 - r * 34, 26, 20, blue, "#e0f2fe");
@@ -889,8 +889,8 @@ export function BlueprintLiveCanvas({
       } else if (st.id === "administrativo") {
         drawBox(W * 0.1, floorY - 72, W * 0.16, 72, amber, "#fffbeb", "PIZZARIA");
         drawBox(W * 0.38, floorY - 64, W * 0.24, 64, sIdx === 1 ? red : blue, "#f8fafc", "MESA ADMIN (PO)");
-        drawBox(W * 0.74, floorY - 72, W * 0.16, 72, green, "#ecfdf5", "FÃBRICA");
-        drawPerson(W * 0.5, floorY - 72, navy, t * 2, "TÃ‰CNICO ADMIN");
+        drawBox(W * 0.74, floorY - 72, W * 0.16, 72, green, "#ecfdf5", "FÁBRICA");
+        drawPerson(W * 0.5, floorY - 72, navy, t * 2, "TÉCNICO ADMIN");
         if (sIdx < 3) {
           drawDashedFlow(W * 0.26, floorY - 46, W * 0.38, floorY - 46, red, t);
           drawDashedFlow(W * 0.62, floorY - 46, W * 0.74, floorY - 46, blue, t);
@@ -909,17 +909,17 @@ export function BlueprintLiveCanvas({
         }
       } else if (st.id === "fabrica") {
         // Conveyor belt + crates + dispatch
-        drawBox(W * 0.16, floorY - 42, W * 0.52, 24, navy, "#f1f5f9", "LINHA DE PRODUÃ‡ÃƒO");
+        drawBox(W * 0.16, floorY - 42, W * 0.52, 24, navy, "#f1f5f9", "LINHA DE PRODUÇÃO");
         for (let i = 0; i < 4; i++) {
           const bx = W * 0.2 + ((i * 68 + t * 44) % (W * 0.44));
           drawBox(bx, floorY - 66, 26, 22, green, "#dcfce7");
         }
-        drawBox(W * 0.76, floorY - 88, W * 0.16, 88, amber, "#fffbeb", "EXPEDIÃ‡ÃƒO");
-        drawPerson(W * 0.32, floorY - 50, blue, t * 3, "PRODUÃ‡ÃƒO");
+        drawBox(W * 0.76, floorY - 88, W * 0.16, 88, amber, "#fffbeb", "EXPEDIÇÃO");
+        drawPerson(W * 0.32, floorY - 50, blue, t * 3, "PRODUÇÃO");
         drawDashedFlow(W * 0.68, floorY - 54, W * 0.76, floorY - 54, green, t);
       } else {
         // Observadores: Gemba walk + radar scan + Kaizen board
-        drawBox(W * 0.14, floorY - 82, W * 0.22, 82, blue, "#f8fafc", "GEMBA (OPERAÃ‡ÃƒO)");
+        drawBox(W * 0.14, floorY - 82, W * 0.22, 82, blue, "#f8fafc", "GEMBA (OPERAÇÃO)");
         drawBox(W * 0.68, floorY - 96, W * 0.22, 96, "#6366f1", "#eef2ff", "QUADRO KAIZEN");
         const ox = W * (0.44 + Math.sin(t * 1.4) * 0.08);
         drawPerson(ox, floorY - 8, "#6366f1", t * 4, "OBSERVADOR");
@@ -949,7 +949,7 @@ export function BlueprintLiveCanvas({
         <div className="bg-slate-900 text-white px-4 py-2 flex items-center justify-between text-[11px] font-mono">
           <span className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-            <span className="uppercase tracking-wider">{station.badge} Â· VISTA ESQUEMÃTICA AO VIVO</span>
+            <span className="uppercase tracking-wider">{station.badge} · VISTA ESQUEMÁTICA AO VIVO</span>
           </span>
           <span className="text-sky-300">PASSO {currentStep.num} / {station.steps.length}</span>
         </div>
@@ -1056,7 +1056,7 @@ export function BlueprintLiveCanvas({
       <div className="bg-slate-900 text-white px-4 py-2 flex items-center justify-between text-[11px] font-mono">
         <span className="flex items-center gap-2">
           <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-          <span className="uppercase tracking-wider">{station.badge} Â· VISTA ESQUEMÃTICA AO VIVO</span>
+          <span className="uppercase tracking-wider">{station.badge} · VISTA ESQUEMÁTICA AO VIVO</span>
         </span>
         <span className="text-sky-300">PASSO {currentStep.num} / {station.steps.length}</span>
       </div>
@@ -1085,7 +1085,7 @@ export function BlueprintLiveCanvas({
 }
 
 /* ============================================================================
-   END-TO-END FLOW DIAGRAM (Between all 9 stations â€” Workshop Kickoff View)
+   END-TO-END FLOW DIAGRAM (Between all 9 stations — Workshop Kickoff View)
    ============================================================================ */
 function EndToEndFlowDiagram({
   onSelectStation,
@@ -1116,14 +1116,14 @@ function EndToEndFlowDiagram({
       accent: string;
     }[] = [
       { id: "entreposto", num: "6", label: "Entreposto", sub: "Paletes 4 un.", x: 0.12, y: 0.24, accent: "#0f172a" },
-      { id: "armazem", num: "5", label: "ArmazÃ©m", sub: "Estantes & Cais", x: 0.36, y: 0.24, accent: "#0284c7" },
+      { id: "armazem", num: "5", label: "Armazém", sub: "Estantes & Cais", x: 0.36, y: 0.24, accent: "#0284c7" },
       { id: "loja", num: "2", label: "Loja", sub: "36 SKUs", x: 0.62, y: 0.24, accent: "#0ea5e9" },
       { id: "clientes", num: "1", label: "Clientes 1 & 2", sub: "20 Listas / VoC", x: 0.88, y: 0.44, accent: "#0284c7" },
-      { id: "cafetaria", num: "3", label: "Cafetaria", sub: "CafÃ© 15s & BalcÃ£o", x: 0.62, y: 0.64, accent: "#10b981" },
+      { id: "cafetaria", num: "3", label: "Cafetaria", sub: "Café 15s & Balcão", x: 0.62, y: 0.64, accent: "#10b981" },
       { id: "pizzaria", num: "4", label: "Pizzaria", sub: "Forno 20s", x: 0.36, y: 0.64, accent: "#f59e0b" },
-      { id: "fabrica", num: "8", label: "FÃ¡brica", sub: "Bases & Ingr.", x: 0.12, y: 0.64, accent: "#10b981" },
+      { id: "fabrica", num: "8", label: "Fábrica", sub: "Bases & Ingr.", x: 0.12, y: 0.64, accent: "#10b981" },
       { id: "administrativo", num: "7", label: "Administrativo", sub: "POs (10s R1)", x: 0.24, y: 0.88, accent: "#ef4444" },
-      { id: "observadores", num: "9", label: "Observadores 1â€“5", sub: "8 DesperdÃ­cios", x: 0.62, y: 0.88, accent: "#6366f1" },
+      { id: "observadores", num: "9", label: "Observadores 1–5", sub: "8 Desperdícios", x: 0.62, y: 0.88, accent: "#6366f1" },
     ];
 
     const render = (now: number) => {
@@ -1215,12 +1215,12 @@ function EndToEndFlowDiagram({
       };
 
       // Material & Info flows
-      drawLink("entreposto", "armazem", r === 1 ? "#ef4444" : "#0284c7", r === 1 ? "2 Paletes (Espera)" : "Fluxo ContÃ­nuo", -16, true);
-      drawLink("armazem", "loja", "#0ea5e9", r === 1 ? "ReposiÃ§Ã£o Reativa" : "Kanban Pull", -16, true);
+      drawLink("entreposto", "armazem", r === 1 ? "#ef4444" : "#0284c7", r === 1 ? "2 Paletes (Espera)" : "Fluxo Contínuo", -16, true);
+      drawLink("armazem", "loja", "#0ea5e9", r === 1 ? "Reposição Reativa" : "Kanban Pull", -16, true);
       drawLink("loja", "clientes", "#0284c7", "36 SKUs", -12, false);
       drawLink("fabrica", "pizzaria", "#10b981", "Bases & Ingr.", -16, false);
       drawLink("pizzaria", "cafetaria", "#f59e0b", "Pizzas (20s)", -16, false);
-      drawLink("cafetaria", "clientes", "#10b981", "CafÃ© & Pizza", 14, false);
+      drawLink("cafetaria", "clientes", "#10b981", "Café & Pizza", 14, false);
 
       if (r === 1) {
         drawLink("pizzaria", "administrativo", "#ef4444", "Req. Bases", 10, true);
@@ -1279,7 +1279,7 @@ function EndToEndFlowDiagram({
         <div className="bg-slate-900 text-white px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
           <span className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-            <span>MAPA DE FLUXO END-TO-END Â· CADEIA COMPLETA (9 POSTOS)</span>
+            <span>MAPA DE FLUXO END-TO-END · CADEIA COMPLETA (9 POSTOS)</span>
           </span>
           <div className="inline-flex rounded-lg bg-white/10 p-0.5 text-[11px]">
             <button
@@ -1311,11 +1311,11 @@ function EndToEndFlowDiagram({
           <div className="text-slate-600">
             {simRound === 1 ? (
               <span>
-                <strong className="text-red-600">Ronda 1 (Push):</strong> ReposiÃ§Ã£o reativa na Loja, lote mÃ­nimo de 2 paletes no Entreposto e visto burocrÃ¡tico de 10s no Administrativo.
+                <strong className="text-red-600">Ronda 1 (Push):</strong> Reposição reativa na Loja, lote mínimo de 2 paletes no Entreposto e visto burocrático de 10s no Administrativo.
               </span>
             ) : (
               <span>
-                <strong className="text-emerald-700">Ronda 2 (Pull):</strong> CartÃµes Kanban antecipam ruturas, Entreposto expede peÃ§a-a-peÃ§a e Pizzaria pede bases direto Ã  FÃ¡brica.
+                <strong className="text-emerald-700">Ronda 2 (Pull):</strong> Cartões Kanban antecipam ruturas, Entreposto expede peça-a-peça e Pizzaria pede bases direto à Fábrica.
               </span>
             )}
           </div>
@@ -1383,13 +1383,13 @@ export function OnboardingCockpit({
         <div className="space-y-1">
           <div className="inline-flex items-center gap-2 text-[11px] font-mono font-bold text-sky-600 uppercase tracking-wider">
             <Compass className="w-3.5 h-3.5" />
-            <span>Onboarding Interativo de Participantes Â· Passo a Passo</span>
+            <span>Onboarding Interativo de Participantes · Passo a Passo</span>
           </div>
           <h2 className="text-xl sm:text-2xl font-heading font-bold text-slate-900 tracking-tight">
             Como funciona cada posto no Supermarket Play
           </h2>
           <p className="text-xs sm:text-sm text-slate-500">
-            Selecione um posto abaixo para visualizar a dinÃ¢mica operacional animada e as regras Lean de cada momento.
+            Selecione um posto abaixo para visualizar a dinâmica operacional animada e as regras Lean de cada momento.
           </p>
         </div>
 
@@ -1477,7 +1477,7 @@ export function OnboardingCockpit({
             <div className="space-y-1.5">
               <div className="flex items-center gap-2">
                 <span className="px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 text-[11px] font-mono font-bold">
-                  {station.badge} Â· Passo {currentStep.num}/{station.steps.length}
+                  {station.badge} · Passo {currentStep.num}/{station.steps.length}
                 </span>
                 <span className="text-xs font-mono text-slate-400">{station.subtitle}</span>
               </div>
@@ -1511,7 +1511,7 @@ export function OnboardingCockpit({
                     setStepIdx((p) => (p + 1) % station.steps.length);
                   }}
                   className="p-2 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-700"
-                  title="PrÃ³ximo passo"
+                  title="Próximo passo"
                 >
                   <ChevronRight className="w-4 h-4" />
                 </button>
@@ -1533,7 +1533,7 @@ export function OnboardingCockpit({
         {/* Right: Numbered Interactive Steps List (Sensor Gate 1..4 style) */}
         <div className="lg:col-span-4 bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3">
           <div className="pb-2 border-b border-slate-200">
-            <div className="text-[11px] font-mono font-bold text-slate-400 uppercase">MissÃ£o do Posto</div>
+            <div className="text-[11px] font-mono font-bold text-slate-400 uppercase">Missão do Posto</div>
             <div className="text-sm font-medium text-slate-800 mt-1">{station.mission}</div>
           </div>
 
@@ -1573,7 +1573,7 @@ export function OnboardingCockpit({
           <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] font-mono text-slate-500">
             <span className="inline-flex items-center gap-1 text-emerald-600 font-semibold">
               <CheckCircle2 className="w-3.5 h-3.5" />
-              <span>Clique nos passos 1â€“4 para interagir</span>
+              <span>Clique nos passos 1–4 para interagir</span>
             </span>
             <span className="inline-flex items-center gap-1 text-amber-600">
               <AlertTriangle className="w-3.5 h-3.5" />
