@@ -1281,28 +1281,41 @@ function EndToEndFlowDiagram({
 
       drawLink("observadores", "cafetaria", "#6366f1", "Auditoria Gemba", 0, true);
 
-      // Draw Station Nodes with circular CAD icons
+      // Draw Station Nodes with larger circular CAD icons & thin subtle borders
       nodes.forEach((n) => {
+        const iconSize = 58;
+        ctx.font = "bold 11.5px sans-serif";
+        const labelW = ctx.measureText(n.label).width;
+        ctx.font = "10px monospace";
+        const subW = ctx.measureText(n.sub).width;
+        const contentW = Math.max(24 + labelW, subW);
+        const bw = Math.max(204, Math.ceil(10 + iconSize + 10 + contentW + 16));
+        const bh = 72;
+
         const nx = n.x * W;
         const ny = n.y * H;
-        const bw = 188;
-        const bh = 62;
-        const x0 = nx - bw / 2;
-        const y0 = ny - bh / 2;
+        const x0 = Math.max(8, Math.min(W - bw - 8, nx - bw / 2));
+        const y0 = Math.max(8, Math.min(H - bh - 8, ny - bh / 2));
 
         ctx.save();
+        ctx.shadowColor = "rgba(15, 23, 42, 0.06)";
+        ctx.shadowBlur = 10;
+        ctx.shadowOffsetY = 2;
         ctx.fillStyle = "#ffffff";
-        ctx.strokeStyle = n.accent;
-        ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.roundRect(x0, y0, bw, bh, 12);
+        ctx.roundRect(x0, y0, bw, bh, 14);
         ctx.fill();
+
+        ctx.shadowColor = "transparent";
+        ctx.shadowBlur = 0;
+        ctx.shadowOffsetY = 0;
+        ctx.strokeStyle = "#cbd5e1";
+        ctx.lineWidth = 1;
         ctx.stroke();
 
         // Circular CAD icon on the left
-        const iconSize = 48;
-        const icx = x0 + 7 + iconSize / 2;
-        const icy = ny;
+        const icx = x0 + 10 + iconSize / 2;
+        const icy = y0 + bh / 2;
         const img = iconImgs[n.id];
         if (img && img.complete && img.naturalWidth > 0) {
           ctx.save();
@@ -1311,7 +1324,7 @@ function EndToEndFlowDiagram({
           ctx.clip();
           const sw = img.naturalWidth;
           const sh = img.naturalHeight;
-          const crop = 0.17;
+          const crop = 0.175;
           ctx.drawImage(
             img,
             sw * crop,
@@ -1327,25 +1340,25 @@ function EndToEndFlowDiagram({
         }
 
         // Number pill + Title + Sub on the right
-        const tx = x0 + 60;
+        const tx = x0 + 10 + iconSize + 10;
         ctx.fillStyle = n.accent;
         ctx.beginPath();
-        ctx.roundRect(tx, y0 + 10, 18, 16, 4);
+        ctx.roundRect(tx, y0 + 14, 18, 16, 4);
         ctx.fill();
         ctx.fillStyle = "#ffffff";
         ctx.font = "bold 9.5px monospace";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        ctx.fillText(n.num, tx + 9, y0 + 18.5);
+        ctx.fillText(n.num, tx + 9, y0 + 22.5);
 
         ctx.fillStyle = "#0f172a";
-        ctx.font = "bold 11px sans-serif";
+        ctx.font = "bold 11.5px sans-serif";
         ctx.textAlign = "left";
-        ctx.fillText(n.label, tx + 22, y0 + 18.5);
+        ctx.fillText(n.label, tx + 23, y0 + 22.5);
 
         ctx.fillStyle = "#64748b";
         ctx.font = "10px monospace";
-        ctx.fillText(n.sub, tx, y0 + 42);
+        ctx.fillText(n.sub, tx, y0 + 48);
         ctx.restore();
       });
     };
