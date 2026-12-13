@@ -15,7 +15,13 @@ function getPostoIconUrl(p: PostoId): string | null {
   if (p === "entreposto") return "/onboarding/icons/entreposto.jpg";
   if (p === "administrativo") return "/onboarding/icons/administrativo.jpg";
   if (p === "fabrica") return "/onboarding/icons/fabrica.jpg";
-  if (p === "obs1" || p === "obs2" || p === "obs3" || p === "obs4" || p === "obs5") {
+  if (
+    p === "observador_1" ||
+    p === "observador_2" ||
+    p === "observador_3" ||
+    p === "observador_4" ||
+    p === "observador_5"
+  ) {
     return "/onboarding/icons/observadores.jpg";
   }
   return null;
