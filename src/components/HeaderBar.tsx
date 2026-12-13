@@ -6,6 +6,21 @@ import { POSTOS_OPTIONS } from "@/data/catalog";
 import { AudioEngine } from "@/lib/audioEngine";
 import { LeanLabState, PostoId } from "@/types/lean-lab";
 
+function getPostoIconUrl(p: PostoId): string | null {
+  if (p === "cliente_1" || p === "cliente_2") return "/onboarding/icons/clientes.jpg";
+  if (p === "loja") return "/onboarding/icons/loja.jpg";
+  if (p === "cafetaria") return "/onboarding/icons/cafetaria.jpg";
+  if (p === "pizzaria") return "/onboarding/icons/pizzaria.jpg";
+  if (p === "armazem") return "/onboarding/icons/armazem.jpg";
+  if (p === "entreposto") return "/onboarding/icons/entreposto.jpg";
+  if (p === "administrativo") return "/onboarding/icons/administrativo.jpg";
+  if (p === "fabrica") return "/onboarding/icons/fabrica.jpg";
+  if (p === "obs1" || p === "obs2" || p === "obs3" || p === "obs4" || p === "obs5") {
+    return "/onboarding/icons/observadores.jpg";
+  }
+  return null;
+}
+
 interface HeaderBarProps {
   state: LeanLabState;
   onSwitchPosto: (p: PostoId) => void;
@@ -111,6 +126,15 @@ export function HeaderBar({
 
         {canSwitchStations ? (
           <div className="flex items-center gap-2">
+            {getPostoIconUrl(state.session.assignedPosto) && (
+              <div className="w-9 h-9 rounded-full overflow-hidden border border-slate-200 bg-white shrink-0 shadow-sm">
+                <img
+                  src={getPostoIconUrl(state.session.assignedPosto)!}
+                  alt={currentShort}
+                  className="w-full h-full object-cover scale-[1.45]"
+                />
+              </div>
+            )}
             <label htmlFor="postoSelector" className="text-xs font-mono font-bold text-slate-500 uppercase">
               Posto:
             </label>
@@ -128,7 +152,16 @@ export function HeaderBar({
             </select>
           </div>
         ) : (
-          <div className="flex items-center gap-2 bg-sky-50 border border-sky-200 text-sky-900 text-xs font-mono font-bold rounded-lg px-3 py-1.5 shadow-sm">
+          <div className="flex items-center gap-2 bg-sky-50 border border-sky-200 text-sky-900 text-xs font-mono font-bold rounded-lg px-2.5 py-1 shadow-sm">
+            {getPostoIconUrl(state.session.assignedPosto) && (
+              <div className="w-7 h-7 rounded-full overflow-hidden border border-sky-200 bg-white shrink-0">
+                <img
+                  src={getPostoIconUrl(state.session.assignedPosto)!}
+                  alt={currentShort}
+                  className="w-full h-full object-cover scale-[1.45]"
+                />
+              </div>
+            )}
             <Lock className="w-3.5 h-3.5 text-sky-600" />
             <span>{currentShort}</span>
             <span className="px-2 py-0.5 rounded bg-sky-600 text-white text-[10px]">{state.session.userName}</span>
