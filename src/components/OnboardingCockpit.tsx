@@ -1173,15 +1173,15 @@ function EndToEndFlowDiagram({
       y: number;
       accent: string;
     }[] = [
-      { id: "entreposto", num: "6", label: "Entreposto", sub: "Paletes 4 un.", x: 0.12, y: 0.20, accent: "#0f172a" },
-      { id: "armazem", num: "5", label: "Armazém", sub: "Estantes & Cais", x: 0.36, y: 0.20, accent: "#0284c7" },
-      { id: "loja", num: "2", label: "Loja", sub: "36 SKUs", x: 0.62, y: 0.20, accent: "#0ea5e9" },
-      { id: "clientes", num: "1", label: "Clientes 1 & 2", sub: "20 Listas / VoC", x: 0.88, y: 0.43, accent: "#0284c7" },
-      { id: "cafetaria", num: "3", label: "Cafetaria", sub: "Café 15s & Balcão", x: 0.62, y: 0.60, accent: "#10b981" },
-      { id: "pizzaria", num: "4", label: "Pizzaria", sub: "Forno 20s", x: 0.36, y: 0.60, accent: "#f59e0b" },
-      { id: "fabrica", num: "8", label: "Fábrica", sub: "Bases & Ingr.", x: 0.12, y: 0.60, accent: "#10b981" },
-      { id: "administrativo", num: "7", label: "Administrativo", sub: "POs (10s R1)", x: 0.24, y: 0.84, accent: "#ef4444" },
-      { id: "observadores", num: "9", label: "Observadores 1–5", sub: "8 Desperdícios", x: 0.62, y: 0.84, accent: "#6366f1" },
+      { id: "entreposto", num: "6", label: "Entreposto", sub: "Paletes 4 un.", x: 0.12, y: 0.17, accent: "#0f172a" },
+      { id: "armazem", num: "5", label: "Armazém", sub: "Estantes & Cais", x: 0.36, y: 0.17, accent: "#0284c7" },
+      { id: "loja", num: "2", label: "Loja", sub: "36 SKUs", x: 0.62, y: 0.17, accent: "#0ea5e9" },
+      { id: "clientes", num: "1", label: "Clientes 1 & 2", sub: "20 Listas / VoC", x: 0.88, y: 0.39, accent: "#0284c7" },
+      { id: "cafetaria", num: "3", label: "Cafetaria", sub: "Café 15s & Balcão", x: 0.62, y: 0.56, accent: "#10b981" },
+      { id: "pizzaria", num: "4", label: "Pizzaria", sub: "Forno 20s", x: 0.36, y: 0.56, accent: "#f59e0b" },
+      { id: "fabrica", num: "8", label: "Fábrica", sub: "Bases & Ingr.", x: 0.12, y: 0.56, accent: "#10b981" },
+      { id: "administrativo", num: "7", label: "Administrativo", sub: "POs (10s R1)", x: 0.22, y: 0.81, accent: "#ef4444" },
+      { id: "observadores", num: "9", label: "Observadores 1–5", sub: "8 Desperdícios", x: 0.54, y: 0.81, accent: "#6366f1" },
     ];
 
     const iconImgs: Record<string, HTMLImageElement> = {};
@@ -1265,6 +1265,51 @@ function EndToEndFlowDiagram({
         ctx.restore();
       };
 
+      // Observers Gemba sightlines radiating to all 8 operational stations
+      const obsNode = byId["observadores"];
+      const ox = obsNode.x * W;
+      const oy = obsNode.y * H;
+      const observedIds: OnboardingStationId[] = [
+        "entreposto",
+        "armazem",
+        "loja",
+        "clientes",
+        "cafetaria",
+        "pizzaria",
+        "fabrica",
+        "administrativo",
+      ];
+      ctx.save();
+      ctx.strokeStyle = "rgba(99, 102, 241, 0.32)";
+      ctx.lineWidth = 1.4;
+      ctx.setLineDash([4, 6]);
+      ctx.lineDashOffset = -t * 16;
+      observedIds.forEach((tid) => {
+        const target = byId[tid];
+        ctx.beginPath();
+        ctx.moveTo(ox, oy);
+        ctx.lineTo(target.x * W, target.y * H);
+        ctx.stroke();
+      });
+      ctx.setLineDash([]);
+      // Single clean Gemba badge above Observadores
+      const gLabel = "Auditoria Gemba · Todos os Postos";
+      ctx.font = "bold 9px monospace";
+      const gTw = ctx.measureText(gLabel).width + 12;
+      const gY = oy - 54;
+      ctx.fillStyle = "#ffffff";
+      ctx.strokeStyle = "#6366f1";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.roundRect(ox - gTw / 2, gY - 8, gTw, 16, 4);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#6366f1";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(gLabel, ox, gY + 0.5);
+      ctx.restore();
+
       // Material & Info flows
       drawLink("entreposto", "armazem", r === 1 ? "#ef4444" : "#0284c7", r === 1 ? "2 Paletes (Espera)" : "Fluxo Contínuo", -16, true);
       drawLink("armazem", "loja", "#0ea5e9", r === 1 ? "Reposição Reativa" : "Kanban Pull", -16, true);
@@ -1279,8 +1324,6 @@ function EndToEndFlowDiagram({
       } else {
         drawLink("pizzaria", "fabrica", "#10b981", "Pull Direto (0s)", 34, true);
       }
-
-      drawLink("observadores", "cafetaria", "#6366f1", "Auditoria Gemba", 0, true);
 
       // Draw Station Nodes (box-free: large circular CAD icon + centered caption underneath)
       nodes.forEach((n) => {
@@ -1395,7 +1438,7 @@ function EndToEndFlowDiagram({
           </div>
         </div>
 
-        <div className="relative h-[490px] sm:h-[560px] w-full">
+        <div className="relative h-[460px] sm:h-[510px] w-full">
           <canvas ref={canvasRef} className="w-full h-full block" />
         </div>
 
