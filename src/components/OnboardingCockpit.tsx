@@ -14,6 +14,7 @@ import {
   Package,
 } from "lucide-react";
 import { PostoId } from "@/types/lean-lab";
+import { PRODUTOS_DB } from "@/data/catalog";
 
 export type OnboardingStationId =
   | "clientes"
@@ -1690,6 +1691,45 @@ export function OnboardingCockpit({
                 </div>
               ))}
             </div>
+
+            {(station.id === "loja" || station.id === "armazem" || station.id === "entreposto") && (
+              <div className="pt-2 space-y-2">
+                <div className="text-[10px] font-mono font-bold text-slate-500 uppercase">
+                  Lista Completa dos 36 Artigos ({station.id === "loja" ? "4 un./artigo" : station.id === "armazem" ? "8 un./artigo" : "4 un./palete"})
+                </div>
+                <div className="max-h-60 overflow-y-auto pr-1 space-y-2">
+                  {[
+                    { key: "mercearia_seca", title: "Mercearia Seca" },
+                    { key: "frio_fruta", title: "Frio & Fruta" },
+                    { key: "eletro_vestuario", title: "Eletro & Têxtil" },
+                  ].map((fam) => {
+                    const items = PRODUTOS_DB.filter((p) => p.familia === fam.key);
+                    const qtyText = station.id === "loja" ? "4 un." : station.id === "armazem" ? "8 un." : "4 un./pal.";
+                    return (
+                      <div key={fam.key} className="rounded-lg border border-slate-200/80 bg-slate-50/70 p-2">
+                        <div className="text-[10px] font-mono font-bold text-sky-700 uppercase mb-1.5">
+                          {fam.title} ({items.length})
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-1">
+                          {items.map((p) => (
+                            <div
+                              key={p.id}
+                              className="flex items-center justify-between gap-1.5 bg-white rounded border border-slate-200/70 px-2 py-1 text-[11px]"
+                            >
+                              <span className="text-slate-700 truncate">
+                                <span className="font-mono text-[10px] text-slate-400 mr-1">{p.id.toUpperCase()}</span>
+                                {p.nome}
+                              </span>
+                              <span className="font-mono font-bold text-slate-900 shrink-0">{qtyText}</span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </div>
