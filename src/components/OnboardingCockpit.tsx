@@ -955,13 +955,13 @@ export function BlueprintLiveCanvas({
         </div>
 
         <div className="relative w-full bg-white">
-          <svg viewBox="0 0 820 530" className="w-full h-auto block" xmlns="http://www.w3.org/2000/svg">
+          <svg viewBox="0 0 820 438" className="w-full h-auto block" xmlns="http://www.w3.org/2000/svg">
             {[1, 2, 3, 4].map((num, idx) => (
               <image
                 key={num}
                 href={`/onboarding/clientes/step${num}.jpg`}
                 x="0"
-                y="0"
+                y="-92"
                 width="820"
                 height="530"
                 preserveAspectRatio="xMidYMid slice"
@@ -973,7 +973,7 @@ export function BlueprintLiveCanvas({
             ))}
 
             <path
-              d="M 160 445 L 660 445"
+              d="M 160 353 L 660 353"
               fill="none"
               stroke="#0284c7"
               strokeWidth="2.5"
@@ -982,10 +982,10 @@ export function BlueprintLiveCanvas({
               <animate attributeName="stroke-dashoffset" from="0" to="-28" dur="1.1s" repeatCount="indefinite" />
             </path>
 
-            <rect x="40" y="492" width="740" height="6" rx="3" fill="#e2e8f0" />
+            <rect x="40" y="400" width="740" height="6" rx="3" fill="#e2e8f0" />
             <rect
               x="40"
-              y="492"
+              y="400"
               width={progressW}
               height="6"
               rx="3"
@@ -1002,14 +1002,14 @@ export function BlueprintLiveCanvas({
                   onClick={() => onSelectStep?.(idx)}
                 >
                   {isOn && (
-                    <circle cx={cx} cy="445" r="15" fill="none" stroke="#0284c7" strokeWidth="2">
+                    <circle cx={cx} cy="353" r="15" fill="none" stroke="#0284c7" strokeWidth="2">
                       <animate attributeName="r" from="15" to="28" dur="1.5s" repeatCount="indefinite" />
                       <animate attributeName="opacity" from="0.85" to="0" dur="1.5s" repeatCount="indefinite" />
                     </circle>
                   )}
                   <circle
                     cx={cx}
-                    cy="445"
+                    cy="353"
                     r="15"
                     fill={isOn ? "#0284c7" : "#ffffff"}
                     stroke={isOn ? "#ffffff" : "#0284c7"}
@@ -1017,7 +1017,7 @@ export function BlueprintLiveCanvas({
                   />
                   <text
                     x={cx}
-                    y="449"
+                    y="357"
                     textAnchor="middle"
                     fontFamily="ui-monospace, monospace"
                     fontSize="13"
