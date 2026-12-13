@@ -941,7 +941,7 @@ export function BlueprintLiveCanvas({
 
   const currentStep = station.steps[stepIdx] || station.steps[0];
 
-  if (station.id === "clientes" || station.id === "loja" || station.id === "cafetaria" || station.id === "pizzaria" || station.id === "armazem") {
+  if (station.id === "clientes" || station.id === "loja" || station.id === "cafetaria" || station.id === "pizzaria" || station.id === "armazem" || station.id === "entreposto") {
     const progressW = [185, 370, 555, 740][stepIdx] || 185;
     const pinXs = [150, 320, 495, 665];
     const isClientes = station.id === "clientes";
