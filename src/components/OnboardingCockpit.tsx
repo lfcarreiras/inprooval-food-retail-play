@@ -941,9 +941,11 @@ export function BlueprintLiveCanvas({
 
   const currentStep = station.steps[stepIdx] || station.steps[0];
 
-  if (station.id === "clientes") {
+  if (station.id === "clientes" || station.id === "loja") {
     const progressW = [185, 370, 555, 740][stepIdx] || 185;
     const pinXs = [150, 320, 495, 665];
+    const isClientes = station.id === "clientes";
+    const imgFolder = isClientes ? "clientes" : "loja";
     return (
       <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-sm">
         <div className="bg-slate-900 text-white px-4 py-2 flex items-center justify-between text-[11px] font-mono">
@@ -959,11 +961,11 @@ export function BlueprintLiveCanvas({
             {[1, 2, 3, 4].map((num, idx) => (
               <image
                 key={num}
-                href={`/onboarding/clientes/step${num}.jpg`}
+                href={`/onboarding/${imgFolder}/step${num}.jpg`}
                 x="0"
-                y="-92"
+                y={isClientes ? -92 : 0}
                 width="820"
-                height="530"
+                height={isClientes ? 530 : 438}
                 preserveAspectRatio="xMidYMid slice"
                 style={{
                   opacity: stepIdx === idx ? 1 : 0,
