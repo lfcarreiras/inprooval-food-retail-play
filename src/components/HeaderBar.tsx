@@ -132,15 +132,6 @@ export function HeaderBar({
 
         {canSwitchStations ? (
           <div className="flex items-center gap-2">
-            {getPostoIconUrl(state.session.assignedPosto) && (
-              <div className="w-9 h-9 rounded-full overflow-hidden border border-slate-200 bg-white shrink-0 shadow-sm">
-                <img
-                  src={getPostoIconUrl(state.session.assignedPosto)!}
-                  alt={currentShort}
-                  className="w-full h-full object-cover scale-[1.45]"
-                />
-              </div>
-            )}
             <label htmlFor="postoSelector" className="text-xs font-mono font-bold text-slate-500 uppercase">
               Posto:
             </label>
@@ -158,16 +149,7 @@ export function HeaderBar({
             </select>
           </div>
         ) : (
-          <div className="flex items-center gap-2 bg-sky-50 border border-sky-200 text-sky-900 text-xs font-mono font-bold rounded-lg px-2.5 py-1 shadow-sm">
-            {getPostoIconUrl(state.session.assignedPosto) && (
-              <div className="w-7 h-7 rounded-full overflow-hidden border border-sky-200 bg-white shrink-0">
-                <img
-                  src={getPostoIconUrl(state.session.assignedPosto)!}
-                  alt={currentShort}
-                  className="w-full h-full object-cover scale-[1.45]"
-                />
-              </div>
-            )}
+          <div className="flex items-center gap-2 bg-sky-50 border border-sky-200 text-sky-900 text-xs font-mono font-bold rounded-lg px-3 py-1.5 shadow-sm">
             <Lock className="w-3.5 h-3.5 text-sky-600" />
             <span>{currentShort}</span>
             <span className="px-2 py-0.5 rounded bg-sky-600 text-white text-[10px]">{state.session.userName}</span>
@@ -305,6 +287,19 @@ export function HeaderBar({
           <LogOut className="w-3.5 h-3.5" />
           <span className="hidden sm:inline">Sair</span>
         </button>
+
+        {getPostoIconUrl(state.session.assignedPosto) && (
+          <div
+            className="w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-full overflow-hidden border border-slate-200 bg-white shrink-0 shadow-sm"
+            title={currentShort}
+          >
+            <img
+              src={getPostoIconUrl(state.session.assignedPosto)!}
+              alt={currentShort}
+              className="w-full h-full object-cover scale-[1.45]"
+            />
+          </div>
+        )}
       </div>
     </header>
   );
