@@ -11,6 +11,7 @@ import {
   ArrowRight,
   CheckCircle2,
   AlertTriangle,
+  Package,
 } from "lucide-react";
 import { PostoId } from "@/types/lean-lab";
 
@@ -45,6 +46,7 @@ interface OnboardingStationDef {
   subtitle: string;
   mission: string;
   accentHex: string;
+  initialItems: { label: string; qty: string }[];
   steps: StationStep[];
 }
 
@@ -56,6 +58,12 @@ export const ONBOARDING_STATIONS: OnboardingStationDef[] = [
     subtitle: "Compras no linear & pedidos na cafetaria",
     mission: "Executar 20 listas de compras nos 15 min da ronda e avaliar o nível de serviço (VoC).",
     accentHex: "#0284c7",
+    initialItems: [
+      { label: "Listas de compras / ronda", qty: "20 listas" },
+      { label: "Clientes ativos em simultâneo", qty: "2 (1A & 1B)" },
+      { label: "Carrinhos de compras", qty: "2 un." },
+      { label: "Cartões VoC (Verde/Amarelo/Vermelho)", qty: "3 cores" },
+    ],
     steps: [
       {
         num: 1,
@@ -114,6 +122,12 @@ export const ONBOARDING_STATIONS: OnboardingStationDef[] = [
     subtitle: "Gestão de lineares & disparo Kanban",
     mission: "Manter os 36 SKUs disponíveis no linear e disparar reposição antes de atingir rutura.",
     accentHex: "#0ea5e9",
+    initialItems: [
+      { label: "SKUs expostos no linear", qty: "36 SKUs" },
+      { label: "Stock inicial por SKU", qty: "4 un. / SKU" },
+      { label: "Stock total inicial em Loja", qty: "144 un." },
+      { label: "Cartões Kanban de linear", qty: "36 cartões" },
+    ],
     steps: [
       {
         num: 1,
@@ -172,6 +186,12 @@ export const ONBOARDING_STATIONS: OnboardingStationDef[] = [
     subtitle: "Cafés, Pastéis & interface Pizzaria",
     mission: "Atender pedidos rápidos no balcão em menos de 20s e coordenar pizzas com a Pizzaria.",
     accentHex: "#10b981",
+    initialItems: [
+      { label: "Pizza Margarita (balcão)", qty: "1 un." },
+      { label: "Pizza Pepperoni (balcão)", qty: "1 un." },
+      { label: "Pastéis de Nata", qty: "40 un." },
+      { label: "Máquina Café Espresso (15s)", qty: "1 un." },
+    ],
     steps: [
       {
         num: 1,
@@ -230,6 +250,14 @@ export const ONBOARDING_STATIONS: OnboardingStationDef[] = [
     subtitle: "Montagem, Forno 20s & Bases",
     mission: "Confeccionar pizzas dentro da capacidade Poka-Yoke do forno e garantir stock de bases.",
     accentHex: "#f59e0b",
+    initialItems: [
+      { label: "Bases de Pizza", qty: "2 un." },
+      { label: "Queijo", qty: "20 un." },
+      { label: "Tomate", qty: "20 un." },
+      { label: "Salame / Pepperoni", qty: "20 un." },
+      { label: "Cogumelo", qty: "20 un." },
+      { label: "Forno Poka-Yoke (20s)", qty: "1 un." },
+    ],
     steps: [
       {
         num: 1,
@@ -288,6 +316,12 @@ export const ONBOARDING_STATIONS: OnboardingStationDef[] = [
     subtitle: "Estantes internas & Cais de descarga",
     mission: "Atender rapidamente os Kanbans da Loja e gerir o stock tampão vindo do Entreposto.",
     accentHex: "#0284c7",
+    initialItems: [
+      { label: "SKUs em estante de Armazém", qty: "36 SKUs" },
+      { label: "Stock inicial por SKU", qty: "8 un. / SKU" },
+      { label: "Stock total inicial em Armazém", qty: "288 un." },
+      { label: "Paletes em espera no Cais", qty: "0 un." },
+    ],
     steps: [
       {
         num: 1,
@@ -346,6 +380,12 @@ export const ONBOARDING_STATIONS: OnboardingStationDef[] = [
     subtitle: "Consolidação de paletes & carrinha",
     mission: "Expedir paletes de 4 unidades para o Armazém sem criar esperas artificiais.",
     accentHex: "#0f172a",
+    initialItems: [
+      { label: "Unidades por palete", qty: "4 un. / palete" },
+      { label: "Lote de expedição (R1 vs R2)", qty: "2 pal. (R1) | 1 (R2)" },
+      { label: "Carrinha de transporte", qty: "1 un." },
+      { label: "POs pendentes no arranque", qty: "0 un." },
+    ],
     steps: [
       {
         num: 1,
@@ -404,6 +444,11 @@ export const ONBOARDING_STATIONS: OnboardingStationDef[] = [
     subtitle: "Ordens de Compra (PO) & Burocracia",
     mission: "Evidenciar o impacto do visto burocrático (10s) face à automação/fluxo direto.",
     accentHex: "#ef4444",
+    initialItems: [
+      { label: "Ordens de Compra (PO) iniciais", qty: "0 un." },
+      { label: "Faturas pendentes iniciais", qty: "0 un." },
+      { label: "Carimbo / Visto (R1 vs R2)", qty: "10s (R1) | 0s (R2)" },
+    ],
     steps: [
       {
         num: 1,
@@ -462,6 +507,11 @@ export const ONBOARDING_STATIONS: OnboardingStationDef[] = [
     subtitle: "Produção de bases, ingredientes & faturas",
     mission: "Produzir bases de pizza e ingredientes em resposta às POs e expedir sem defeitos.",
     accentHex: "#10b981",
+    initialItems: [
+      { label: "Buffer inicial de Bases", qty: "0 un." },
+      { label: "POs em fila no arranque", qty: "0 un." },
+      { label: "Matéria-prima (Bases/Queijo/Tomate/Salame/Cogumelo)", qty: "Linha pronta" },
+    ],
     steps: [
       {
         num: 1,
@@ -520,6 +570,11 @@ export const ONBOARDING_STATIONS: OnboardingStationDef[] = [
     subtitle: "Auditoria Gemba dos 8 Desperdícios",
     mission: "Observar a operação sem intervir e registar em tempo real os 8 desperdícios (Mudas).",
     accentHex: "#6366f1",
+    initialItems: [
+      { label: "Postos de Observação (Gemba)", qty: "5 postos (1–5)" },
+      { label: "Categorias de Desperdício Lean", qty: "8 categorias" },
+      { label: "Registos iniciais no arranque", qty: "0 registos" },
+    ],
     steps: [
       {
         num: 1,
@@ -1230,7 +1285,7 @@ function EndToEndFlowDiagram({
       nodes.forEach((n) => {
         const nx = n.x * W;
         const ny = n.y * H;
-        const bw = 178;
+        const bw = 188;
         const bh = 62;
         const x0 = nx - bw / 2;
         const y0 = ny - bh / 2;
@@ -1246,7 +1301,7 @@ function EndToEndFlowDiagram({
 
         // Circular CAD icon on the left
         const iconSize = 48;
-        const icx = x0 + 8 + iconSize / 2;
+        const icx = x0 + 7 + iconSize / 2;
         const icy = ny;
         const img = iconImgs[n.id];
         if (img && img.complete && img.naturalWidth > 0) {
@@ -1272,7 +1327,7 @@ function EndToEndFlowDiagram({
         }
 
         // Number pill + Title + Sub on the right
-        const tx = x0 + 62;
+        const tx = x0 + 60;
         ctx.fillStyle = n.accent;
         ctx.beginPath();
         ctx.roundRect(tx, y0 + 10, 18, 16, 4);
@@ -1605,6 +1660,26 @@ export function OnboardingCockpit({
               <AlertTriangle className="w-3.5 h-3.5" />
               <span>Foco Lean</span>
             </span>
+          </div>
+
+          <div className="pt-3 border-t border-slate-200 space-y-2">
+            <div className="flex items-center gap-1.5 text-[11px] font-mono font-bold text-slate-500 uppercase">
+              <Package className="w-3.5 h-3.5 text-sky-600" />
+              <span>Stock & Material Inicial (Arranque)</span>
+            </div>
+            <div className="grid grid-cols-1 gap-1.5">
+              {station.initialItems.map((item) => (
+                <div
+                  key={item.label}
+                  className="flex items-center justify-between gap-2 rounded-lg bg-slate-50 border border-slate-200/80 px-2.5 py-1.5 text-xs"
+                >
+                  <span className="text-slate-700 font-medium">{item.label}</span>
+                  <span className="px-2 py-0.5 rounded-md bg-white border border-slate-200 font-mono font-bold text-slate-900 text-[11px] shrink-0">
+                    {item.qty}
+                  </span>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </div>
