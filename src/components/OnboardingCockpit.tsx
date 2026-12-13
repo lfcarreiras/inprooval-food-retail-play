@@ -1180,8 +1180,8 @@ function EndToEndFlowDiagram({
       { id: "cafetaria", num: "3", label: "Cafetaria", sub: "Café 15s & Balcão", x: 0.62, y: 0.56, accent: "#10b981" },
       { id: "pizzaria", num: "4", label: "Pizzaria", sub: "Forno 20s", x: 0.36, y: 0.56, accent: "#f59e0b" },
       { id: "fabrica", num: "8", label: "Fábrica", sub: "Bases & Ingr.", x: 0.12, y: 0.56, accent: "#10b981" },
-      { id: "administrativo", num: "7", label: "Administrativo", sub: "POs (10s R1)", x: 0.22, y: 0.81, accent: "#ef4444" },
-      { id: "observadores", num: "9", label: "Observadores 1–5", sub: "8 Desperdícios", x: 0.54, y: 0.81, accent: "#6366f1" },
+      { id: "administrativo", num: "7", label: "Administrativo", sub: "POs (10s R1)", x: 0.23, y: 0.82, accent: "#ef4444" },
+      { id: "observadores", num: "9", label: "Observadores 1–5", sub: "8 Desperdícios", x: 0.50, y: 0.82, accent: "#6366f1" },
     ];
 
     const iconImgs: Record<string, HTMLImageElement> = {};
@@ -1293,7 +1293,7 @@ function EndToEndFlowDiagram({
       });
       ctx.setLineDash([]);
       // Single clean Gemba badge above Observadores
-      const gLabel = "Auditoria Gemba · Todos os Postos";
+      const gLabel = "Auditoria Gemba 360°";
       ctx.font = "bold 9px monospace";
       const gTw = ctx.measureText(gLabel).width + 12;
       const gY = oy - 54;
@@ -1319,8 +1319,8 @@ function EndToEndFlowDiagram({
       drawLink("cafetaria", "clientes", "#10b981", "Café & Pizza", 14, false);
 
       if (r === 1) {
-        drawLink("pizzaria", "administrativo", "#ef4444", "Req. Bases", 10, true);
-        drawLink("administrativo", "fabrica", "#ef4444", "PO (Visto 10s)", 10, true);
+        drawLink("pizzaria", "administrativo", "#ef4444", "Req. Bases", 16, true);
+        drawLink("administrativo", "fabrica", "#ef4444", "PO (Visto 10s)", 26, true);
       } else {
         drawLink("pizzaria", "fabrica", "#10b981", "Pull Direto (0s)", 34, true);
       }
