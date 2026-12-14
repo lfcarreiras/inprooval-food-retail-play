@@ -284,10 +284,19 @@ export function AdminDashboardCockpit({ state, onUpdateRegistry, onSetCompanyNam
         return reg;
       });
 
-      if (trainerEmail.trim()) {
+      const targetEmail =
+        licenseType === "trial"
+          ? trialContactEmail.trim() || trainerEmail.trim()
+          : trainerEmail.trim();
+      const targetName =
+        licenseType === "trial"
+          ? trialContactName.trim() || trainerName.trim()
+          : trainerName.trim();
+
+      if (targetEmail) {
         await sendTrainerInviteEmail({
-          trainerName: trainerName.trim(),
-          trainerEmail: trainerEmail.trim(),
+          trainerName: targetName,
+          trainerEmail: targetEmail,
           eventCode: cleanCode,
           clientName: cleanClient,
           startsAt: new Date(fromTs).toISOString(),
@@ -648,7 +657,7 @@ export function AdminDashboardCockpit({ state, onUpdateRegistry, onSetCompanyNam
           className="touch-btn px-3 py-2 bg-white hover:bg-slate-50 border border-slate-200 text-slate-800 rounded-lg text-xs font-mono font-bold flex items-center gap-1.5"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
-          <span>Atualizar Supabase</span>
+          <span>Atualizar Dados</span>
         </button>
       </div>
 
@@ -962,7 +971,7 @@ export function AdminDashboardCockpit({ state, onUpdateRegistry, onSetCompanyNam
               disabled={saving}
               className="touch-btn w-full py-2.5 bg-slate-900 hover:bg-slate-800 disabled:opacity-50 text-white rounded-xl font-bold uppercase tracking-wider"
             >
-              {saving ? "A gravar no Supabase..." : "Criar / Ativar Licença"}
+              {saving ? "A gravar licença..." : "Criar / Ativar Licença"}
             </button>
           </form>
 

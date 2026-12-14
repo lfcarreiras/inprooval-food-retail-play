@@ -48,7 +48,7 @@ export async function POST(req: Request) {
 
     const resendKey = process.env.RESEND_API_KEY;
     if (resendKey) {
-      const fromAddr = process.env.RESEND_FROM_EMAIL || "Inprooval Supermarket Play <onboarding@resend.dev>";
+      const fromAddr = process.env.RESEND_FROM_EMAIL || "Inprooval Supermarket Play <sistema@inprooval.pt>";
       const res = await fetch("https://api.resend.com/emails", {
         method: "POST",
         headers: {
