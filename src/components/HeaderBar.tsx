@@ -118,7 +118,7 @@ export function HeaderBar({
   return (
     <header
       data-component="Cabeçalho Global"
-      className="bg-white/95 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-40 px-4 md:px-8 py-2.5 flex items-start justify-between gap-4"
+      className="bg-white/95 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-40 pl-4 md:pl-8 pr-2 md:pr-3 pt-1.5 pb-2 flex items-start justify-between gap-3"
     >
       <div className="flex-1 min-w-0 flex flex-wrap items-center justify-between gap-x-4 gap-y-2.5 pt-1">
       <div className="flex items-center gap-3 md:gap-4 flex-wrap">
@@ -307,7 +307,7 @@ export function HeaderBar({
 
       {activeIconUrl && (
         <div
-          className="w-24 h-24 sm:w-[136px] sm:h-[136px] rounded-full overflow-hidden border border-slate-200 bg-white shrink-0 shadow-sm"
+          className="w-[68px] h-[68px] sm:w-24 sm:h-24 -mt-0.5 rounded-full overflow-hidden border border-slate-200 bg-white shrink-0 shadow-sm"
           title={currentShort}
         >
           <img
