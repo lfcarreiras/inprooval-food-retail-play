@@ -263,7 +263,7 @@ export function HeaderBar({
               ? "bg-amber-500 text-white border-amber-500 shadow-sm"
               : "bg-amber-50 hover:bg-amber-100 text-amber-800 border-amber-200"
           }`}
-          title="Ver Ranking Global de Empresas Fictícias (Hall of Fame)"
+          title="Ver Ranking Global (Hall of Fame)"
         >
           <Trophy className="w-3.5 h-3.5" />
           <span className="hidden sm:inline">Ranking</span>

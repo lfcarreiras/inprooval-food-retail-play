@@ -64,7 +64,7 @@ export const LISTAS_CLIENTES: ListaCliente[] = [
 
 export const POSTOS_OPTIONS: { value: PostoId; label: string; short: string }[] = [
   { value: 'gestao_licencas', label: 'Administração & Licenças', short: 'Admin & Licenças' },
-  { value: 'ranking_global', label: 'Ranking Global (Empresas Fictícias)', short: 'Ranking Global' },
+  { value: 'ranking_global', label: 'Ranking Global', short: 'Ranking Global' },
   { value: 'avaliacao', label: 'Avaliação da Formação (1–10)', short: 'Avaliação' },
   { value: 'onboarding', label: 'Onboarding & Guia Visual dos Postos', short: 'Onboarding' },
   { value: 'facilitador', label: 'Torre de Controlo', short: 'Torre de Controlo' },
