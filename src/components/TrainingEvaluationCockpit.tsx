@@ -13,8 +13,8 @@ import {
   Check,
   BarChart3,
   Printer,
+  Unlock,
 } from "lucide-react";
-import { getSupabaseClient } from "@/lib/supabaseClient";
 import { LeanLabState } from "@/types/lean-lab";
 
 interface EvaluationRow {
@@ -110,48 +110,58 @@ export function TrainingEvaluationCockpit({
   const [comment, setComment] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [alreadySubmitted, setAlreadySubmitted] = useState(false);
+  const [clientIp, setClientIp] = useState("");
   const [feedback, setFeedback] = useState("");
   const [mailtoFallback, setMailtoFallback] = useState("");
 
   const localKey = `inprooval_eval_${eventCode}`;
   const localClosedKey = `inprooval_eval_closed_${eventCode}`;
+  const localIpSubmittedKey = `inprooval_eval_submitted_${eventCode}`;
 
   const loadEvaluations = useCallback(async () => {
-    const supabase = getSupabaseClient();
-    if (supabase) {
-      try {
-        const { data, error } = await supabase.rpc("rp_get_evaluations", {
-          p_event_code: eventCode,
-        });
-        if (!error && data && (data as { ok?: boolean }).ok) {
-          const d = data as {
-            items?: EvaluationRow[];
-            closed?: boolean;
-            trainer_name?: string;
-            trainer_email?: string;
-          };
+    try {
+      const res = await fetch(`/api/evaluations?eventCode=${encodeURIComponent(eventCode)}`, {
+        cache: "no-store",
+      });
+      if (res.ok) {
+        const d = (await res.json()) as {
+          ok?: boolean;
+          items?: EvaluationRow[];
+          closed?: boolean;
+          already_submitted?: boolean;
+          client_ip?: string;
+          trainer_name?: string;
+          trainer_email?: string;
+        };
+        if (d.ok) {
           setEvaluations(d.items || []);
           setClosed(Boolean(d.closed));
+          if (d.client_ip) setClientIp(d.client_ip);
+          if (d.already_submitted) setAlreadySubmitted(true);
           if (d.trainer_name) setTrainerName(d.trainer_name);
           if (d.trainer_email) setTrainerEmail(d.trainer_email);
           return;
         }
-      } catch {
-        // fallback to localStorage
       }
+    } catch {
+      // fallback to localStorage
     }
 
     try {
       const raw = localStorage.getItem(localKey);
       if (raw) setEvaluations(JSON.parse(raw));
       setClosed(localStorage.getItem(localClosedKey) === "1");
+      if (localStorage.getItem(localIpSubmittedKey) === "1") setAlreadySubmitted(true);
     } catch {
       // ignore
     }
-  }, [eventCode, localKey, localClosedKey]);
+  }, [eventCode, localKey, localClosedKey, localIpSubmittedKey]);
 
   useEffect(() => {
     loadEvaluations();
+    const timer = setInterval(loadEvaluations, 5000);
+    return () => clearInterval(timer);
   }, [loadEvaluations]);
 
   useEffect(() => {
@@ -165,35 +175,49 @@ export function TrainingEvaluationCockpit({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (closed) return;
+    if (closed || alreadySubmitted) return;
     setSubmitting(true);
     setFeedback("");
 
     try {
       const cleanName = participantName.trim() || "Anónimo";
-      const supabase = getSupabaseClient();
       let savedRemote = false;
-      if (supabase) {
-        try {
-          const { data, error } = await supabase.rpc("rp_submit_evaluation", {
-            p_event_code: eventCode,
-            p_participant_name: cleanName,
-            p_score_dinamica: dinamica,
-            p_score_aplicabilidade: aplicabilidade,
-            p_score_facilitacao: facilitacao,
-            p_score_global: globalScore,
-            p_comment: comment.trim(),
-          });
-          if (!error && (data as { ok?: boolean })?.ok) {
-            savedRemote = true;
-          } else if ((data as { error?: string })?.error) {
-            setFeedback((data as { error: string }).error);
-            setSubmitting(false);
-            return;
-          }
-        } catch {
-          // fallback below
+      try {
+        const res = await fetch("/api/evaluations", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "submit",
+            eventCode,
+            participantName: cleanName,
+            dinamica,
+            aplicabilidade,
+            facilitacao,
+            globalScore,
+            comment: comment.trim(),
+          }),
+        });
+        const data = (await res.json()) as {
+          ok?: boolean;
+          already_submitted?: boolean;
+          client_ip?: string;
+          error?: string;
+        };
+        if (data.client_ip) setClientIp(data.client_ip);
+        if (data.ok) {
+          savedRemote = true;
+        } else if (data.already_submitted) {
+          setAlreadySubmitted(true);
+          setFeedback(data.error || "Já submeteu uma avaliação para este evento a partir deste IP.");
+          setSubmitting(false);
+          return;
+        } else if (data.error) {
+          setFeedback(data.error);
+          setSubmitting(false);
+          return;
         }
+      } catch {
+        // fallback below
       }
 
       if (!savedRemote) {
@@ -211,6 +235,7 @@ export function TrainingEvaluationCockpit({
         setEvaluations(next);
         try {
           localStorage.setItem(localKey, JSON.stringify(next));
+          localStorage.setItem(localIpSubmittedKey, "1");
         } catch {
           // ignore
         }
@@ -219,6 +244,7 @@ export function TrainingEvaluationCockpit({
       }
 
       setSubmitted(true);
+      setAlreadySubmitted(true);
       setComment("");
       setFeedback("Obrigado! A sua avaliação foi registada com sucesso.");
     } finally {
@@ -247,13 +273,14 @@ export function TrainingEvaluationCockpit({
       return;
     }
 
-    const supabase = getSupabaseClient();
-    if (supabase) {
-      try {
-        await supabase.rpc("rp_close_evaluation", { p_event_code: eventCode });
-      } catch {
-        // ignore
-      }
+    try {
+      await fetch("/api/evaluations", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "close", eventCode }),
+      });
+    } catch {
+      // ignore
     }
     try {
       localStorage.setItem(localClosedKey, "1");
@@ -296,6 +323,27 @@ export function TrainingEvaluationCockpit({
     } catch {
       setFeedback("Avaliação encerrada e relatório consolidado gerado abaixo.");
     }
+  };
+
+  const handleReopenEvaluations = async () => {
+    try {
+      await fetch("/api/evaluations", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "reopen", eventCode }),
+      });
+    } catch {
+      // ignore
+    }
+    try {
+      localStorage.removeItem(localClosedKey);
+    } catch {
+      // ignore
+    }
+    setClosed(false);
+    setMailtoFallback("");
+    setFeedback("Avaliações reabertas! Os participantes já podem submeter respostas.");
+    await loadEvaluations();
   };
 
   return (
@@ -352,20 +400,18 @@ export function TrainingEvaluationCockpit({
                 Todas as respostas foram consolidadas no relatório de avaliação deste evento.
               </p>
             </div>
-          ) : submitted ? (
+          ) : submitted || alreadySubmitted ? (
             <div className="py-8 text-center space-y-3">
               <CheckCircle2 className="w-10 h-10 mx-auto text-emerald-600" />
               <h2 className="text-lg font-bold text-slate-900">Avaliação registada!</h2>
               <p className="text-xs text-slate-500">
-                Muito obrigado pela sua participação no Supermarket Play.
+                Muito obrigado pela sua participação no Supermarket Play. Apenas é permitida uma avaliação por pessoa/endereço IP.
               </p>
-              <button
-                type="button"
-                onClick={() => setSubmitted(false)}
-                className="px-4 py-2 rounded-xl border border-slate-200 text-xs font-mono font-bold text-slate-700 hover:bg-slate-50"
-              >
-                Submeter outra resposta
-              </button>
+              {clientIp && (
+                <div className="inline-block px-3 py-1 rounded-full bg-slate-100 border border-slate-200 text-[11px] font-mono text-slate-600">
+                  Identificador IP: {clientIp}
+                </div>
+              )}
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
@@ -511,7 +557,7 @@ export function TrainingEvaluationCockpit({
                 </div>
               )}
 
-              {!closed && (
+              {!closed ? (
                 <button
                   type="button"
                   onClick={handleCloseAndSendReport}
@@ -519,6 +565,15 @@ export function TrainingEvaluationCockpit({
                 >
                   <Mail className="w-3.5 h-3.5" />
                   <span>Fechar Avaliação &amp; Enviar Relatório</span>
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={handleReopenEvaluations}
+                  className="no-print w-full py-2.5 px-3 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-mono font-bold flex items-center justify-center gap-2 transition-colors"
+                >
+                  <Unlock className="w-3.5 h-3.5" />
+                  <span>Reabrir Avaliações</span>
                 </button>
               )}
             </div>
