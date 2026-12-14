@@ -483,11 +483,11 @@ export function AdminDashboardCockpit({ state, onUpdateRegistry, onSetCompanyNam
     if (supabase) {
       await supabase.rpc("rp_delete_event", { p_event_code: evt.event_code });
     }
-    onUpdateRegistry((reg) => {
-      reg.events = reg.events.filter((x) => x.eventCode !== evt.event_code);
-      return reg;
-    });
-    setEvents((prev) => prev.filter((x) => x.event_code !== evt.event_code));
+    onUpdateRegistry((reg) => ({
+      ...reg,
+      events: reg.events.filter((x) => x.eventCode.toUpperCase() !== evt.event_code.toUpperCase()),
+    }));
+    setEvents((prev) => prev.filter((x) => x.event_code.toUpperCase() !== evt.event_code.toUpperCase()));
     if (editingEvt?.event_code === evt.event_code) setEditingEvt(null);
     setFeedback(`Evento ${evt.event_code} eliminado.`);
   };
@@ -582,6 +582,24 @@ export function AdminDashboardCockpit({ state, onUpdateRegistry, onSetCompanyNam
 
   const unifiedLogs = useMemo(() => {
     const items: { ts: string; eventCode: string; source: string; msg: string }[] = [];
+    const seen = new Set<string>();
+    const activeCode = (state.session.eventCode || "INP-2026-X1").toUpperCase();
+
+    if (selectedEventCode === "ALL" || selectedEventCode.toUpperCase() === activeCode) {
+      (state.auditLogs || []).forEach((line) => {
+        const key = `${activeCode}|${line}`;
+        if (!seen.has(key)) {
+          seen.add(key);
+          items.push({
+            ts: "Sessão Atual",
+            eventCode: activeCode,
+            source: `Ronda ${state.round} (Ao Vivo)`,
+            msg: line,
+          });
+        }
+      });
+    }
+
     filteredEvents.forEach((evt) => {
       (evt.participants || []).forEach((p) => {
         items.push({
@@ -593,17 +611,21 @@ export function AdminDashboardCockpit({ state, onUpdateRegistry, onSetCompanyNam
       });
       (evt.rounds || []).forEach((r) => {
         (r.state_snapshot?.auditLogs || []).forEach((line) => {
-          items.push({
-            ts: new Date(r.updated_at).toLocaleString("pt-PT"),
-            eventCode: evt.event_code,
-            source: `Ronda ${r.round_number}`,
-            msg: line,
-          });
+          const key = `${evt.event_code.toUpperCase()}|${line}`;
+          if (!seen.has(key)) {
+            seen.add(key);
+            items.push({
+              ts: new Date(r.updated_at).toLocaleString("pt-PT"),
+              eventCode: evt.event_code,
+              source: `Ronda ${r.round_number}`,
+              msg: line,
+            });
+          }
         });
       });
     });
     return items;
-  }, [filteredEvents]);
+  }, [filteredEvents, selectedEventCode, state.auditLogs, state.round, state.session.eventCode]);
 
   return (
     <section className="space-y-4">

@@ -1000,7 +1000,23 @@ export function useLeanLabEngine() {
 
     toggleTimer: () => {
       AudioEngine.unlock();
-      setState((s) => ({ ...s, timerRunning: !s.timerRunning }));
+      setState((s) => {
+        const starting = !s.timerRunning;
+        const m = String(Math.floor(s.timeRemaining / 60)).padStart(2, "0");
+        const sec = String(s.timeRemaining % 60).padStart(2, "0");
+        return {
+          ...s,
+          timerRunning: starting,
+          auditLogs: [
+            `[${new Date().toLocaleTimeString("pt-PT")}] ${
+              starting
+                ? `RONDA ${s.round} INICIADA (${m}:${sec})`
+                : `RONDA ${s.round} PARADA / PAUSADA (${m}:${sec})`
+            }`,
+            ...s.auditLogs.slice(0, 49),
+          ],
+        };
+      });
     },
 
     toggleAgentSwarm: () => {
