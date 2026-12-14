@@ -119,7 +119,7 @@ export const ONBOARDING_STATIONS: OnboardingStationDef[] = [
   {
     id: "loja",
     badge: "Posto 2",
-    name: "Loja (36 SKUs)",
+    name: "Loja",
     subtitle: "Gestão de lineares & disparo Kanban",
     mission: "Manter os 36 SKUs disponíveis no linear e disparar reposição antes de atingir rutura.",
     accentHex: "#0ea5e9",
