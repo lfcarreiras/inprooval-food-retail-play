@@ -24,6 +24,11 @@ function getPostoIconUrl(p: PostoId): string | null {
   ) {
     return "/onboarding/icons/observadores.jpg";
   }
+  if (p === "facilitador") return "/onboarding/icons/facilitador.jpg";
+  if (p === "onboarding") return "/onboarding/icons/onboarding.jpg";
+  if (p === "avaliacao") return "/onboarding/icons/avaliacao.jpg";
+  if (p === "gestao_licencas") return "/onboarding/icons/gestao_licencas.jpg";
+  if (p === "ranking_global") return "/onboarding/icons/ranking_global.jpg";
   return null;
 }
 
@@ -101,11 +106,21 @@ export function HeaderBar({
     return true;
   });
 
+  const activeCockpitForIcon: PostoId = onboardingOpen
+    ? "onboarding"
+    : rankingOpen
+    ? "ranking_global"
+    : evaluationOpen
+    ? "avaliacao"
+    : state.session.assignedPosto;
+  const activeIconUrl = getPostoIconUrl(activeCockpitForIcon);
+
   return (
     <header
       data-component="Cabeçalho Global"
-      className="bg-white/95 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-40 px-4 md:px-8 py-2.5 flex flex-wrap justify-between items-center gap-3"
+      className="bg-white/95 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-40 px-4 md:px-8 py-2.5 flex items-start justify-between gap-4"
     >
+      <div className="flex-1 min-w-0 flex flex-wrap items-center justify-between gap-x-4 gap-y-2.5 pt-1">
       <div className="flex items-center gap-3 md:gap-4 flex-wrap">
         {/* Logótipo Oficial Inprooval® */}
         <div className="flex items-center gap-2.5">
@@ -287,20 +302,21 @@ export function HeaderBar({
           <LogOut className="w-3.5 h-3.5" />
           <span className="hidden sm:inline">Sair</span>
         </button>
-
-        {getPostoIconUrl(state.session.assignedPosto) && (
-          <div
-            className="w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-full overflow-hidden border border-slate-200 bg-white shrink-0 shadow-sm"
-            title={currentShort}
-          >
-            <img
-              src={getPostoIconUrl(state.session.assignedPosto)!}
-              alt={currentShort}
-              className="w-full h-full object-cover scale-[1.45]"
-            />
-          </div>
-        )}
       </div>
+      </div>
+
+      {activeIconUrl && (
+        <div
+          className="w-24 h-24 sm:w-[136px] sm:h-[136px] rounded-full overflow-hidden border border-slate-200 bg-white shrink-0 shadow-sm"
+          title={currentShort}
+        >
+          <img
+            src={activeIconUrl}
+            alt={currentShort}
+            className="w-full h-full object-cover scale-[1.45]"
+          />
+        </div>
+      )}
     </header>
   );
 }
