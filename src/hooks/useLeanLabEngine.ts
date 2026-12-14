@@ -1002,8 +1002,8 @@ export function useLeanLabEngine() {
       AudioEngine.unlock();
       setState((s) => {
         const starting = !s.timerRunning;
-        const m = String(Math.floor(s.timeRemaining / 60)).padStart(2, "0");
-        const sec = String(s.timeRemaining % 60).padStart(2, "0");
+        const m = String(Math.floor(s.timerSeconds / 60)).padStart(2, "0");
+        const sec = String(s.timerSeconds % 60).padStart(2, "0");
         return {
           ...s,
           timerRunning: starting,
