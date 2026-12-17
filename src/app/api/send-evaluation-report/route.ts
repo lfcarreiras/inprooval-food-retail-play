@@ -132,6 +132,8 @@ export async function POST(req: Request) {
     const resendKey = process.env.RESEND_API_KEY;
     if (resendKey && trainerEmail) {
       const fromAddr = process.env.RESEND_FROM_EMAIL || "Inprooval Supermarket Play <sistema@inprooval.pt>";
+      const bccAddr = (process.env.RESEND_BCC_EMAIL || "lffcarreiras@gmail.com").trim();
+      const includeBcc = bccAddr && bccAddr.toLowerCase() !== String(trainerEmail).trim().toLowerCase();
       const res = await fetch("https://api.resend.com/emails", {
         method: "POST",
         headers: {
@@ -142,6 +144,7 @@ export async function POST(req: Request) {
           from: fromAddr,
           reply_to: "Inprooval Suporte <suporte@inprooval.pt>",
           to: [trainerEmail],
+          ...(includeBcc ? { bcc: [bccAddr] } : {}),
           subject,
           html: htmlBody,
           text: textBody,
