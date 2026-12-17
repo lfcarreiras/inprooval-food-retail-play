@@ -150,6 +150,18 @@ export async function POST(req: Request) {
       if (res.ok) {
         return NextResponse.json({ ok: true, sentVia: "resend" });
       }
+      const errDetail = await res.text().catch(() => "");
+      console.error("[send-evaluation-report] Resend error:", res.status, errDetail);
+      const mailtoUrl = trainerEmail
+        ? `mailto:${encodeURIComponent(trainerEmail)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(textBody)}`
+        : "";
+      return NextResponse.json({
+        ok: false,
+        sentVia: "mailto_fallback",
+        mailtoUrl,
+        resendStatus: res.status,
+        resendError: errDetail || `HTTP ${res.status}`,
+      });
     }
 
     const mailtoUrl = trainerEmail

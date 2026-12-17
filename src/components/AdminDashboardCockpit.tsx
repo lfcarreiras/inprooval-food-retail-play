@@ -364,12 +364,15 @@ export function AdminDashboardCockpit({ state, onUpdateRegistry, onSetCompanyNam
       const json = await res.json();
       if (json.sentVia === "resend") {
         setFeedback(`Credenciais enviadas automaticamente por email para ${payload.trainerEmail}.`);
+      } else if (json.resendError) {
+        if (json.mailtoUrl) setInviteMailto(json.mailtoUrl);
+        setFormError(`Falha no envio automático para ${payload.trainerEmail} (HTTP ${json.resendStatus || "?"}): ${json.resendError}`);
       } else if (json.mailtoUrl) {
         setInviteMailto(json.mailtoUrl);
         setFeedback(`Licença ${payload.eventCode} gravada! Clique em "Abrir Email" para enviar para ${payload.trainerEmail}.`);
       }
-    } catch {
-      // ignore
+    } catch (err) {
+      setFormError(`Erro de rede ao tentar enviar email para ${payload.trainerEmail}.`);
     }
   };
 
@@ -1064,12 +1067,22 @@ export function AdminDashboardCockpit({ state, onUpdateRegistry, onSetCompanyNam
                         </span>
                       </td>
                       <td className="py-2.5 text-right whitespace-nowrap space-x-1">
-                        {evt.trainer_email && (
+                        {(evt.license_type === "trial"
+                          ? evt.trial_contact_email || evt.trainer_email
+                          : evt.trainer_email) && (
                           <button
-                            onClick={() =>
-                              sendTrainerInviteEmail({
-                                trainerName: evt.trainer_name || "Formador",
-                                trainerEmail: evt.trainer_email || "",
+                            onClick={() => {
+                              const email =
+                                evt.license_type === "trial"
+                                  ? evt.trial_contact_email || evt.trainer_email || ""
+                                  : evt.trainer_email || "";
+                              const name =
+                                evt.license_type === "trial"
+                                  ? evt.trial_contact_name || evt.trainer_name || "Contacto Trial"
+                                  : evt.trainer_name || "Formador";
+                              void sendTrainerInviteEmail({
+                                trainerName: name,
+                                trainerEmail: email,
                                 eventCode: evt.event_code,
                                 clientName: evt.client_name,
                                 startsAt: evt.starts_at,
@@ -1077,10 +1090,14 @@ export function AdminDashboardCockpit({ state, onUpdateRegistry, onSetCompanyNam
                                 trainerPin: evt.trainer_pin,
                                 participantPin: evt.participant_pin,
                                 participantPinRequired: evt.participant_pin_required,
-                              })
-                            }
+                              });
+                            }}
                             className="px-2 py-1 rounded border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-[11px] font-mono font-bold inline-flex items-center gap-1"
-                            title={`Enviar credenciais para ${evt.trainer_email}`}
+                            title={`Enviar credenciais para ${
+                              evt.license_type === "trial"
+                                ? evt.trial_contact_email || evt.trainer_email
+                                : evt.trainer_email
+                            }`}
                           >
                             <Mail className="w-3 h-3" />
                           </button>

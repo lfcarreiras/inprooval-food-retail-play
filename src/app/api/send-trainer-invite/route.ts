@@ -146,6 +146,17 @@ export async function POST(req: Request) {
       if (res.ok) {
         return NextResponse.json({ ok: true, sentVia: "resend" });
       }
+      const errDetail = await res.text().catch(() => "");
+      console.error("[send-trainer-invite] Resend error:", res.status, errDetail);
+      const mailtoUrl = `mailto:${encodeURIComponent(trainerEmail)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(textBody)}`;
+      return NextResponse.json({
+        ok: false,
+        sentVia: "mailto_fallback",
+        mailtoUrl,
+        resendStatus: res.status,
+        resendError: errDetail || `HTTP ${res.status}`,
+        message: `Resend recusou o envio (HTTP ${res.status}): ${errDetail}`,
+      });
     }
 
     const mailtoUrl = `mailto:${encodeURIComponent(trainerEmail)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(textBody)}`;
