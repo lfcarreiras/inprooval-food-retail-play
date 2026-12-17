@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { buildInproovalEmailHTML, escHtml } from "@/lib/inproovalEmailTemplate";
 
 export async function POST(req: Request) {
   try {
@@ -45,6 +46,89 @@ export async function POST(req: Request) {
       `Inprooval® · inprooval.pt`,
     ].join("\n");
 
+    const fmtScore = (val: unknown) => {
+      const n = Number(val);
+      return Number.isFinite(n) ? n.toFixed(1) : "—";
+    };
+    const commentsList = Array.isArray(comments) ? comments.filter((c) => String(c || "").trim()) : [];
+    const commentsHtml = commentsList.length > 0
+      ? commentsList.map((c) => `
+          <tr>
+            <td style="padding:10px 0;border-bottom:1px solid #E6E6E8;font-size:13px;line-height:1.55;color:#27272A;">
+              “${escHtml(String(c))}”
+            </td>
+          </tr>`).join("")
+      : `<tr><td style="padding:10px 0;font-size:13px;color:#71717A;">Sem comentários qualitativos registados.</td></tr>`;
+
+    const bodyHtml = `
+      <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;margin-bottom:20px;">
+        <tr>
+          <td style="padding:14px 18px;">
+            <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+              <tr>
+                <td style="font-size:12px;color:#64748B;">Código do Evento</td>
+                <td align="right" style="font-size:13px;font-weight:700;color:#0F172A;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;">${escHtml(String(eventCode || "—"))}</td>
+              </tr>
+              <tr>
+                <td style="font-size:12px;color:#64748B;padding-top:6px;">Cliente / Empresa</td>
+                <td align="right" style="font-size:13px;font-weight:600;color:#1E293B;padding-top:6px;">${escHtml(String(clientName || "—"))}</td>
+              </tr>
+              <tr>
+                <td style="font-size:12px;color:#64748B;padding-top:6px;">Total de Respostas</td>
+                <td align="right" style="font-size:13px;font-weight:700;color:#0284C7;padding-top:6px;">${escHtml(String(totalResponses ?? 0))} participante(s)</td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+      </table>
+
+      <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin-bottom:22px;">
+        <tr>
+          <td width="23.5%" align="center" style="background-color:#F0F9FF;border:1px solid #BAE6FD;border-radius:12px;padding:14px 8px;">
+            <p style="margin:0 0 4px 0;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;color:#0284C7;">Global</p>
+            <p style="margin:0;font-size:22px;font-weight:700;color:#0F172A;">${escHtml(fmtScore(avgGlobal))}</p>
+            <p style="margin:2px 0 0 0;font-size:10px;color:#64748B;">/ 10</p>
+          </td>
+          <td width="2%"></td>
+          <td width="23.5%" align="center" style="background-color:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;padding:14px 8px;">
+            <p style="margin:0 0 4px 0;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;color:#475569;">Dinâmica</p>
+            <p style="margin:0;font-size:22px;font-weight:700;color:#0F172A;">${escHtml(fmtScore(avgDinamica))}</p>
+            <p style="margin:2px 0 0 0;font-size:10px;color:#64748B;">/ 10</p>
+          </td>
+          <td width="2%"></td>
+          <td width="23.5%" align="center" style="background-color:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;padding:14px 8px;">
+            <p style="margin:0 0 4px 0;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;color:#475569;">Aplicação</p>
+            <p style="margin:0;font-size:22px;font-weight:700;color:#0F172A;">${escHtml(fmtScore(avgAplicabilidade))}</p>
+            <p style="margin:2px 0 0 0;font-size:10px;color:#64748B;">/ 10</p>
+          </td>
+          <td width="2%"></td>
+          <td width="23.5%" align="center" style="background-color:#ECFDF5;border:1px solid #A7F3D0;border-radius:12px;padding:14px 8px;">
+            <p style="margin:0 0 4px 0;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;color:#059669;">Facilitação</p>
+            <p style="margin:0;font-size:22px;font-weight:700;color:#0F172A;">${escHtml(fmtScore(avgFacilitacao))}</p>
+            <p style="margin:2px 0 0 0;font-size:10px;color:#64748B;">/ 10</p>
+          </td>
+        </tr>
+      </table>
+
+      <div style="border-top:1px solid #E6E6E8;padding-top:16px;">
+        <p style="margin:0 0 8px 0;font-size:12px;font-weight:700;color:#111114;text-transform:uppercase;letter-spacing:0.6px;">Comentários dos Participantes</p>
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+          ${commentsHtml}
+        </table>
+      </div>
+    `;
+
+    const htmlBody = buildInproovalEmailHTML({
+      pageTitle: subject,
+      badgeTop: "AVALIAÇÃO FINAL",
+      badgeSub: String(eventCode || "SUPERMARKET PLAY"),
+      eyebrow: "RELATÓRIO CONSOLIDADO DE FORMAÇÃO",
+      heading: "Resultados da Avaliação",
+      subtitle: `Olá ${String(trainerName || "Formador")}, a avaliação da sessão foi encerrada. Segue o resumo consolidado das respostas dos participantes.`,
+      bodyHtml,
+      supportNote: "Relatório gerado automaticamente após o fecho da avaliação no cockpit do Formador.",
+    });
+
     const resendKey = process.env.RESEND_API_KEY;
     if (resendKey && trainerEmail) {
       const fromAddr = process.env.RESEND_FROM_EMAIL || "Inprooval Supermarket Play <sistema@inprooval.pt>";
@@ -56,8 +140,10 @@ export async function POST(req: Request) {
         },
         body: JSON.stringify({
           from: fromAddr,
+          reply_to: "Inprooval Suporte <suporte@inprooval.pt>",
           to: [trainerEmail],
           subject,
+          html: htmlBody,
           text: textBody,
         }),
       });
