@@ -596,17 +596,40 @@ export function AdminDashboardCockpit({ state, onUpdateRegistry, onSetCompanyNam
     const items: { ts: string; eventCode: string; source: string; msg: string }[] = [];
     const seen = new Set<string>();
     const activeCode = (state.session.eventCode || "INP-2026-X1").toUpperCase();
+    const parseLogLine = (line: string, fallbackIsoOrStr?: string) => {
+      const fullMatch = line.match(/^\[(\d{2}\/\d{2}\/\d{4}(?:,\s*|\s+)\d{2}:\d{2}:\d{2})\]\s*(.*)$/);
+      if (fullMatch) {
+        return { ts: fullMatch[1], msg: fullMatch[2] || line };
+      }
+      const fallbackDate = fallbackIsoOrStr ? new Date(fallbackIsoOrStr) : new Date();
+      const validFallback = Number.isNaN(fallbackDate.getTime()) ? new Date() : fallbackDate;
+      const datePart = validFallback.toLocaleDateString("pt-PT", { day: "2-digit", month: "2-digit", year: "numeric" });
+      const timeMatch = line.match(/^\[(\d{2}:\d{2}:\d{2})\]\s*(.*)$/);
+      if (timeMatch) {
+        return { ts: `${datePart}, ${timeMatch[1]}`, msg: timeMatch[2] || line };
+      }
+      const fullFallback = validFallback.toLocaleString("pt-PT", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+      });
+      return { ts: fullFallback, msg: line };
+    };
 
     if (selectedEventCode === "ALL" || selectedEventCode.toUpperCase() === activeCode) {
       (state.auditLogs || []).forEach((line) => {
         const key = `${activeCode}|${line}`;
         if (!seen.has(key)) {
           seen.add(key);
+          const parsed = parseLogLine(line);
           items.push({
-            ts: "Sessão Atual",
+            ts: parsed.ts,
             eventCode: activeCode,
             source: `Ronda ${state.round} (Ao Vivo)`,
-            msg: line,
+            msg: parsed.msg,
           });
         }
       });
@@ -615,7 +638,14 @@ export function AdminDashboardCockpit({ state, onUpdateRegistry, onSetCompanyNam
     filteredEvents.forEach((evt) => {
       (evt.participants || []).forEach((p) => {
         items.push({
-          ts: new Date(p.joined_at).toLocaleString("pt-PT"),
+          ts: new Date(p.joined_at).toLocaleString("pt-PT", {
+            day: "2-digit",
+            month: "2-digit",
+            year: "numeric",
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit",
+          }),
           eventCode: evt.event_code,
           source: "Acesso",
           msg: `Participante "${p.nickname}" entrou no posto ${p.station_code}`,
@@ -626,11 +656,12 @@ export function AdminDashboardCockpit({ state, onUpdateRegistry, onSetCompanyNam
           const key = `${evt.event_code.toUpperCase()}|${line}`;
           if (!seen.has(key)) {
             seen.add(key);
+            const parsed = parseLogLine(line, r.updated_at);
             items.push({
-              ts: new Date(r.updated_at).toLocaleString("pt-PT"),
+              ts: parsed.ts,
               eventCode: evt.event_code,
               source: `Ronda ${r.round_number}`,
-              msg: line,
+              msg: parsed.msg,
             });
           }
         });
