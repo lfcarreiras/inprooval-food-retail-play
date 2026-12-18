@@ -50,14 +50,38 @@ export async function POST(req: Request) {
       const n = Number(val);
       return Number.isFinite(n) ? n.toFixed(1) : "—";
     };
-    const commentsList = Array.isArray(comments) ? comments.filter((c) => String(c || "").trim()) : [];
+    type CommentItem = string | { participant_name?: string; score_global?: number; comment?: string };
+    const commentsList: CommentItem[] = Array.isArray(comments)
+      ? comments.filter((c) => {
+          if (typeof c === "string") return c.trim().length > 0;
+          return Boolean(c && (c.participant_name || c.comment));
+        })
+      : [];
     const commentsHtml = commentsList.length > 0
-      ? commentsList.map((c) => `
+      ? commentsList.map((c) => {
+          if (typeof c === "string") {
+            return `
           <tr>
             <td style="padding:10px 0;border-bottom:1px solid #E6E6E8;font-size:13px;line-height:1.55;color:#27272A;">
-              “${escHtml(String(c))}”
+              “${escHtml(c)}”
             </td>
-          </tr>`).join("")
+          </tr>`;
+          }
+          const name = c.participant_name || "Participante";
+          const score = Number.isFinite(Number(c.score_global)) ? `${Number(c.score_global)}/10` : "";
+          const text = (c.comment || "").trim();
+          return `
+          <tr>
+            <td style="padding:12px 0;border-bottom:1px solid #E6E6E8;font-size:13px;line-height:1.55;color:#27272A;">
+              <div style="margin-bottom:4px;font-size:12px;font-weight:700;color:#0F172A;">
+                ${escHtml(name)}${score ? ` <span style="display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;background-color:#F0F9FF;border:1px solid #BAE6FD;color:#0284C7;font-size:11px;font-weight:700;">${escHtml(score)}</span>` : ""}
+              </div>
+              <div style="color:${text ? "#27272A" : "#71717A"};font-style:${text ? "normal" : "italic"};">
+                ${text ? `“${escHtml(text)}”` : "Sem comentário escrito."}
+              </div>
+            </td>
+          </tr>`;
+        }).join("")
       : `<tr><td style="padding:10px 0;font-size:13px;color:#71717A;">Sem comentários qualitativos registados.</td></tr>`;
 
     const bodyHtml = `
