@@ -27,6 +27,18 @@ const formatLogTimestamp = () =>
     second: "2-digit",
   });
 
+const formatActorLabel = (s: Pick<LeanLabState, "session" | "stationNicknames">) => {
+  const nick = s.stationNicknames?.[s.session.assignedPosto];
+  const name = (nick || s.session.userName || "Sistema").trim();
+  const roleLabel =
+    s.session.role === "admin"
+      ? "Admin"
+      : s.session.role === "trainer"
+        ? "Formador"
+        : POSTO_LABELS[s.session.assignedPosto] || "Participante";
+  return name.toLowerCase().includes(roleLabel.toLowerCase()) ? name : `${name} (${roleLabel})`;
+};
+
 const POSTO_LABELS: Record<PostoId | "all", string> = {
   all: "Todos os Postos",
   gestao_licencas: "Administração & Licenças",
@@ -235,7 +247,7 @@ export function createInitialState(): LeanLabState {
       fab: { basesFabricadas: 0, valorFaturadoTotal: 0, posCumpridas: 0 },
     },
     agents: createInitialAgents(),
-    auditLogs: [`[${formatLogTimestamp()}] Simulador iniciado. A aguardar arranque da ronda...`],
+    auditLogs: [`[${formatLogTimestamp()}] [Sistema] Simulador iniciado. A aguardar arranque da ronda...`],
     notifications: [],
     stationNicknames: {},
     session: {
@@ -462,7 +474,7 @@ export function useLeanLabEngine() {
         const next: LeanLabState = structuredClone(prev);
         const nowStr = formatLogTimestamp();
         const pushLog = (msg: string) => {
-          next.auditLogs = [`[${nowStr}] ${msg}`, ...next.auditLogs.slice(0, 49)];
+          next.auditLogs = [`[${nowStr}] [Motor Simulação] ${msg}`, ...next.auditLogs.slice(0, 49)];
         };
 
         // 1. Timer countdown
@@ -624,7 +636,7 @@ export function useLeanLabEngine() {
                     c.prontoParaCheckOut = false;
                     c.ruturasNestaLista = 0;
                     c.esperasCafetaria = 0;
-                    u.auditLogs = [`[${formatLogTimestamp()}] [Cliente ${cliNum}] Check-Out #${lista.id} (VOC: ${autoVoc.toUpperCase()})`, ...u.auditLogs.slice(0, 49)];
+                    u.auditLogs = [`[${formatLogTimestamp()}] [Agente Cliente ${cliNum}] Check-Out #${lista.id} (VOC: ${autoVoc.toUpperCase()})`, ...u.auditLogs.slice(0, 49)];
                     return u;
                   });
                 });
@@ -656,7 +668,7 @@ export function useLeanLabEngine() {
                         u.alarmActive = true;
                         AudioEngine.playBell();
                         pushNotif(u, "loja", "Campainha de Rutura", `Cliente ${cliNum} encontrou falta de ${prod.nome} no linear.`, "alerta");
-                        u.auditLogs = [`[${formatLogTimestamp()}] [Cliente ${cliNum}] Rutura em ${prod.nome}! Campainha acionada`, ...u.auditLogs.slice(0, 49)];
+                        u.auditLogs = [`[${formatLogTimestamp()}] [Agente Cliente ${cliNum}] Rutura em ${prod.nome}! Campainha acionada`, ...u.auditLogs.slice(0, 49)];
                       }
                       return u;
                     });
@@ -1018,7 +1030,7 @@ export function useLeanLabEngine() {
           ...s,
           timerRunning: starting,
           auditLogs: [
-            `[${formatLogTimestamp()}] ${
+            `[${formatLogTimestamp()}] [${formatActorLabel(s)}] ${
               starting
                 ? `RONDA ${s.round} INICIADA (${m}:${sec})`
                 : `RONDA ${s.round} PARADA / PAUSADA (${m}:${sec})`
@@ -1050,7 +1062,7 @@ export function useLeanLabEngine() {
           swarmPanelOpen: activating ? true : s.swarmPanelOpen,
           agents,
           auditLogs: [
-            `[${formatLogTimestamp()}] ${activating ? "SIMULAÇÃO AUTOMÁTICA ATIVADA: 10 agentes a simular tarefas físicas" : "Simulação Automática pausada"}`,
+            `[${formatLogTimestamp()}] [${formatActorLabel(s)}] ${activating ? "SIMULAÇÃO AUTOMÁTICA ATIVADA: 10 agentes a simular tarefas físicas" : "Simulação Automática pausada"}`,
             ...s.auditLogs.slice(0, 49),
           ],
         };
@@ -1062,7 +1074,7 @@ export function useLeanLabEngine() {
         ...s,
         round: s.round === 1 ? 2 : 1,
         auditLogs: [
-          `[${formatLogTimestamp()}] Modo alterado para Ronda ${s.round === 1 ? 2 : 1}`,
+          `[${formatLogTimestamp()}] [${formatActorLabel(s)}] Modo alterado para Ronda ${s.round === 1 ? 2 : 1}`,
           ...s.auditLogs.slice(0, 49),
         ],
       })),
@@ -1087,7 +1099,7 @@ export function useLeanLabEngine() {
         u.alarmActive = true;
         u.alarmMessage = `ALERTA DE RUTURA DE STOCK DETETADA (${origin})`;
         pushNotif(u, "loja", "Campainha de Rutura Acionada", `${origin} sinalizou falta de produto nos lineares.`, "alerta");
-        u.auditLogs = [`[${formatLogTimestamp()}] Campainha de rutura acionada (${origin})`, ...u.auditLogs.slice(0, 49)];
+        u.auditLogs = [`[${formatLogTimestamp()}] [${formatActorLabel(s)}] Campainha de rutura acionada (${origin})`, ...u.auditLogs.slice(0, 49)];
         return u;
       });
     },
@@ -1241,7 +1253,7 @@ export function useLeanLabEngine() {
       setState((s) => {
         const u = structuredClone(s);
         pushNotif(u, "pizzaria", "Pedido Urgente da Cafetaria", `Solicitada Pizza ${tipo === "margarita" ? "Margarita" : "Pepperoni"} para o balcão.`, "alerta");
-        u.auditLogs = [`[${formatLogTimestamp()}] Pedido urgente de Pizza ${tipo} enviado à Pizzaria.`, ...u.auditLogs.slice(0, 49)];
+        u.auditLogs = [`[${formatLogTimestamp()}] [${formatActorLabel(s)}] Pedido urgente de Pizza ${tipo} enviado à Pizzaria.`, ...u.auditLogs.slice(0, 49)];
         return u;
       }),
 

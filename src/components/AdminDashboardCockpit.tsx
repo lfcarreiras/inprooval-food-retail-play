@@ -593,20 +593,27 @@ export function AdminDashboardCockpit({ state, onUpdateRegistry, onSetCompanyNam
   );
 
   const unifiedLogs = useMemo(() => {
-    const items: { ts: string; eventCode: string; source: string; msg: string }[] = [];
+    const items: { ts: string; eventCode: string; source: string; actor: string; msg: string }[] = [];
     const seen = new Set<string>();
     const activeCode = (state.session.eventCode || "INP-2026-X1").toUpperCase();
+    const extractActorAndMsg = (rest: string) => {
+      const actorMatch = rest.match(/^\[([^\]]+)\]\s*(.*)$/);
+      if (actorMatch) {
+        return { actor: actorMatch[1].trim(), msg: actorMatch[2] || rest };
+      }
+      return { actor: "Sistema", msg: rest };
+    };
     const parseLogLine = (line: string, fallbackIsoOrStr?: string) => {
       const fullMatch = line.match(/^\[(\d{2}\/\d{2}\/\d{4}(?:,\s*|\s+)\d{2}:\d{2}:\d{2})\]\s*(.*)$/);
       if (fullMatch) {
-        return { ts: fullMatch[1], msg: fullMatch[2] || line };
+        return { ts: fullMatch[1], ...extractActorAndMsg(fullMatch[2] || line) };
       }
       const fallbackDate = fallbackIsoOrStr ? new Date(fallbackIsoOrStr) : new Date();
       const validFallback = Number.isNaN(fallbackDate.getTime()) ? new Date() : fallbackDate;
       const datePart = validFallback.toLocaleDateString("pt-PT", { day: "2-digit", month: "2-digit", year: "numeric" });
       const timeMatch = line.match(/^\[(\d{2}:\d{2}:\d{2})\]\s*(.*)$/);
       if (timeMatch) {
-        return { ts: `${datePart}, ${timeMatch[1]}`, msg: timeMatch[2] || line };
+        return { ts: `${datePart}, ${timeMatch[1]}`, ...extractActorAndMsg(timeMatch[2] || line) };
       }
       const fullFallback = validFallback.toLocaleString("pt-PT", {
         day: "2-digit",
@@ -616,7 +623,7 @@ export function AdminDashboardCockpit({ state, onUpdateRegistry, onSetCompanyNam
         minute: "2-digit",
         second: "2-digit",
       });
-      return { ts: fullFallback, msg: line };
+      return { ts: fullFallback, ...extractActorAndMsg(line) };
     };
 
     if (selectedEventCode === "ALL" || selectedEventCode.toUpperCase() === activeCode) {
@@ -629,6 +636,7 @@ export function AdminDashboardCockpit({ state, onUpdateRegistry, onSetCompanyNam
             ts: parsed.ts,
             eventCode: activeCode,
             source: `Ronda ${state.round} (Ao Vivo)`,
+            actor: parsed.actor,
             msg: parsed.msg,
           });
         }
@@ -648,7 +656,8 @@ export function AdminDashboardCockpit({ state, onUpdateRegistry, onSetCompanyNam
           }),
           eventCode: evt.event_code,
           source: "Acesso",
-          msg: `Participante "${p.nickname}" entrou no posto ${p.station_code}`,
+          actor: p.nickname || p.station_code,
+          msg: `Entrou no posto ${p.station_code}`,
         });
       });
       (evt.rounds || []).forEach((r) => {
@@ -661,6 +670,7 @@ export function AdminDashboardCockpit({ state, onUpdateRegistry, onSetCompanyNam
               ts: parsed.ts,
               eventCode: evt.event_code,
               source: `Ronda ${r.round_number}`,
+              actor: parsed.actor,
               msg: parsed.msg,
             });
           }
@@ -1371,6 +1381,9 @@ export function AdminDashboardCockpit({ state, onUpdateRegistry, onSetCompanyNam
                   </span>
                   <span className="text-[10px] px-2 py-0.5 rounded bg-sky-50 text-sky-700 font-bold">
                     {l.source}
+                  </span>
+                  <span className="text-[10px] px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-bold">
+                    {l.actor}
                   </span>
                   <span className="text-slate-400 text-[11px]">{l.ts}</span>
                   <span className="text-slate-800">{l.msg}</span>
