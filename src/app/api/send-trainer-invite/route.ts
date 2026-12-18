@@ -1,8 +1,15 @@
 import { NextResponse } from "next/server";
+import { isAdminRequest } from "@/lib/adminSession";
 import { buildInproovalEmailHTML, escHtml } from "@/lib/inproovalEmailTemplate";
 
 export async function POST(req: Request) {
   try {
+    if (!isAdminRequest(req)) {
+      return NextResponse.json(
+        { ok: false, error: "Sessão de Administrador necessária para enviar credenciais." },
+        { status: 401 }
+      );
+    }
     const body = await req.json();
     const {
       trainerName,

@@ -248,10 +248,10 @@ export function createInitialState(): LeanLabState {
       validFrom: now - 3600000,
       validUntil: now + 30 * 24 * 3600000,
       isLocked: false,
-      adminPasscode: "1974",
+      adminPasscode: "",
     },
     registry: {
-      adminPin: "1974",
+      adminPin: "",
       events: [
         {
           id: "evt-default",
@@ -1457,9 +1457,19 @@ export function useLeanLabEngine() {
       }),
 
     // Auth & Access Registry actions
-    loginAsAdmin: (pin: string): { ok: boolean; error?: string } => {
-      if (pin.trim() !== state.registry.adminPin) {
-        return { ok: false, error: "PIN de Administrador incorreto." };
+    loginAsAdmin: async (pin: string): Promise<{ ok: boolean; error?: string }> => {
+      try {
+        const res = await fetch("/api/admin/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ pin: pin.trim() }),
+        });
+        const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+        if (!res.ok || !data.ok) {
+          return { ok: false, error: data.error || "PIN de Administrador incorreto." };
+        }
+      } catch {
+        return { ok: false, error: "Erro de rede ao validar PIN de Administrador." };
       }
       const evt = state.registry.events[0];
       const nextSess: LeanLabState["session"] = {
@@ -1668,6 +1678,7 @@ export function useLeanLabEngine() {
     },
 
     logout: () => {
+      fetch("/api/admin/logout", { method: "POST" }).catch(() => {});
       const nextSess: LeanLabState["session"] = {
         ...state.session,
         isAuthenticated: false,

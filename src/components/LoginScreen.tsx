@@ -8,7 +8,7 @@ import { LeanLabState, PostoId, UserRole } from "@/types/lean-lab";
 
 interface LoginScreenProps {
   state: LeanLabState;
-  onLoginAdmin: (pin: string) => { ok: boolean; error?: string };
+  onLoginAdmin: (pin: string) => Promise<{ ok: boolean; error?: string }>;
   onLoginTrainer: (eventCode: string, pin: string) => Promise<{ ok: boolean; error?: string }>;
   onLoginParticipant: (
     eventCode: string,
@@ -53,7 +53,7 @@ export function LoginScreen({
     setSubmitting(true);
     try {
       if (roleTab === "admin") {
-        const res = onLoginAdmin(pin);
+        const res = await onLoginAdmin(pin);
         if (!res.ok) setError(res.error || "Credenciais inválidas.");
       } else if (roleTab === "trainer") {
         const res = await onLoginTrainer(eventCode, pin);

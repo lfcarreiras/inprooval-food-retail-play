@@ -167,9 +167,16 @@ export function LicenseModals({
     }));
   };
 
-  const unlockExpired = () => {
+  const unlockExpired = async () => {
     const pin = prompt("Introduza o PIN de Administrador para desbloquear:");
-    if (pin === state.registry.adminPin) {
+    if (!pin) return;
+    try {
+      const res = await fetch("/api/admin/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ pin: pin.trim() }),
+      });
+      if (!res.ok) return;
       onUpdateRegistry((reg) => {
         reg.events = reg.events.map((e) =>
           e.eventCode === state.session.eventCode
@@ -179,6 +186,8 @@ export function LicenseModals({
         return reg;
       });
       onUpdateSession({ isLocked: false, validUntil: Date.now() + 4 * 3600000 });
+    } catch {
+      // ignore
     }
   };
 
