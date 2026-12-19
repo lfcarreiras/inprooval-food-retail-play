@@ -13,7 +13,7 @@ import {
   AlertTriangle,
   Package,
 } from "lucide-react";
-import { PostoId } from "@/types/lean-lab";
+import { LeanLabState, PostoId } from "@/types/lean-lab";
 import { PRODUTOS_DB } from "@/data/catalog";
 
 export type OnboardingStationId =
@@ -1145,15 +1145,19 @@ export function BlueprintLiveCanvas({
 /* ============================================================================
    END-TO-END FLOW DIAGRAM (Between all 9 stations — Workshop Kickoff View)
    ============================================================================ */
-function EndToEndFlowDiagram({
+export function EndToEndFlowDiagram({
   onSelectStation,
+  liveState,
 }: {
-  onSelectStation: (id: OnboardingStationId) => void;
+  onSelectStation?: (id: OnboardingStationId) => void;
+  liveState?: LeanLabState;
 }) {
   const [simRound, setSimRound] = useState<1 | 2>(1);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const roundRef = useRef<1 | 2>(1);
-  roundRef.current = simRound;
+  roundRef.current = liveState ? liveState.round : simRound;
+  const liveStateRef = useRef<LeanLabState | undefined>(liveState);
+  liveStateRef.current = liveState;
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -1194,7 +1198,55 @@ function EndToEndFlowDiagram({
     const render = (now: number) => {
       raf = requestAnimationFrame(render);
       const t = (now - start) / 1000;
-      const r = roundRef.current;
+      const ls = liveStateRef.current;
+      const r = ls ? ls.round : roundRef.current;
+      const ruturasLoja = ls ? Object.values(ls.stocksLoja).filter((v) => v === 0).length : 0;
+      const totalMudasLive = ls ? Object.values(ls.mudas).reduce((a, b) => a + b, 0) : 0;
+      const pizzasBalcao = ls ? ls.balcao.margarita + ls.balcao.pepperoni : 0;
+      const liveMeta: Record<OnboardingStationId, { sub: string; ring?: string }> | null = ls
+        ? {
+            entreposto: {
+              sub: `${ls.entreposto.posPendentes.length} POs · ${ls.cockpitStats.ent.viagensCarrinha} viagens`,
+              ring: ls.entreposto.posPendentes.length >= 2 ? "#ef4444" : ls.entreposto.posPendentes.length >= 1 ? "#f59e0b" : "#10b981",
+            },
+            armazem: {
+              sub: `${ls.reposicaoLoja.pedidosPendentes.length} Kanbans · ${ls.armazem.paletesCais.length} cais`,
+              ring: ls.reposicaoLoja.pedidosPendentes.length >= 3 ? "#ef4444" : ls.reposicaoLoja.pedidosPendentes.length >= 1 ? "#f59e0b" : "#10b981",
+            },
+            loja: {
+              sub: `${ruturasLoja} ruturas · ${ls.cockpitStats.loja.unidadesVendidas} un.`,
+              ring: ruturasLoja >= 3 ? "#ef4444" : ruturasLoja >= 1 ? "#f59e0b" : "#10b981",
+            },
+            clientes: {
+              sub: `${ls.listasConcluidas}/20 listas · ${
+                (ls.clientes[1].itensPendentes?.length || 0) > 0 || (ls.clientes[2].itensPendentes?.length || 0) > 0
+                  ? "Em compra"
+                  : "A aguardar"
+              }`,
+              ring: ls.voc.vermelho > 3 ? "#ef4444" : ls.voc.amarelo > 3 ? "#f59e0b" : "#10b981",
+            },
+            cafetaria: {
+              sub: `${pizzasBalcao} pizzas · ${ls.coffeeSlots.length} cafés`,
+              ring: ls.cockpitStats.caf.reclamacoes > 2 ? "#ef4444" : pizzasBalcao === 0 ? "#f59e0b" : "#10b981",
+            },
+            pizzaria: {
+              sub: `${ls.ovenTimer > 0 ? `Forno ${ls.ovenTimer}s` : "Forno livre"} · ${ls.pizzaria.bases} bases`,
+              ring: ls.pizzaria.bases === 0 ? "#ef4444" : ls.ovenTimer > 0 ? "#f59e0b" : "#10b981",
+            },
+            fabrica: {
+              sub: `${ls.fabrica.posPendentes.length} POs · ${ls.cockpitStats.fab.basesFabricadas} bases`,
+              ring: ls.fabrica.posPendentes.length >= 2 ? "#ef4444" : ls.fabrica.posPendentes.length >= 1 ? "#f59e0b" : "#10b981",
+            },
+            administrativo: {
+              sub: `${ls.admin.encomendasPendentes.length} POs · ${ls.admin.faturasPendentes.length} faturas`,
+              ring: ls.admin.encomendasPendentes.length >= 2 ? "#ef4444" : ls.admin.encomendasPendentes.length >= 1 ? "#f59e0b" : "#10b981",
+            },
+            observadores: {
+              sub: `${totalMudasLive} mudas · ${ls.cockpitStats.adm.tempoBurocraciaPerdido}s bur.`,
+              ring: totalMudasLive >= 10 ? "#ef4444" : totalMudasLive >= 4 ? "#f59e0b" : "#6366f1",
+            },
+          }
+        : null;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const rect = canvas.getBoundingClientRect();
       const W = Math.max(520, Math.floor(rect.width));
@@ -1210,6 +1262,7 @@ function EndToEndFlowDiagram({
       ctx.fillRect(0, 0, W, H);
 
       const byId = Object.fromEntries(nodes.map((n) => [n.id, n]));
+      const pendingBadges: { color: string; label: string; bx: number; by: number }[] = [];
 
       const drawLink = (
         fromId: OnboardingStationId,
@@ -1218,7 +1271,8 @@ function EndToEndFlowDiagram({
         label: string,
         curve = 0,
         dashed = false,
-        curveX = 0
+        curveX = 0,
+        labelT = 0.5
       ) => {
         const a = byId[fromId];
         const b = byId[toId];
@@ -1250,20 +1304,12 @@ function EndToEndFlowDiagram({
         ctx.beginPath();
         ctx.arc(px, py, 4.5, 0, Math.PI * 2);
         ctx.fill();
-
-        // Label badge
-        ctx.fillStyle = "#ffffff";
-        ctx.strokeStyle = color;
-        ctx.lineWidth = 1;
-        ctx.font = "bold 9px monospace";
-        const tw = ctx.measureText(label).width + 10;
-        ctx.fillRect(mx - tw / 2, my - 9, tw, 16);
-        ctx.strokeRect(mx - tw / 2, my - 9, tw, 16);
-        ctx.fillStyle = color;
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText(label, mx, my - 0.5);
         ctx.restore();
+
+        // Queue label badge on the curve (drawn after nodes so it's never clipped by icons/captions)
+        const bx = (1 - labelT) * (1 - labelT) * x1 + 2 * (1 - labelT) * labelT * mx + labelT * labelT * x2;
+        const by = (1 - labelT) * (1 - labelT) * y1 + 2 * (1 - labelT) * labelT * my + labelT * labelT * y2;
+        pendingBadges.push({ color, label, bx, by });
       };
 
       // Observers Gemba sightlines radiating to all 8 operational stations
@@ -1311,25 +1357,54 @@ function EndToEndFlowDiagram({
       ctx.fillText(gLabel, ox, gY + 0.5);
       ctx.restore();
 
-      // Material & Info flows
-      drawLink("entreposto", "armazem", r === 1 ? "#ef4444" : "#0284c7", r === 1 ? "2 Paletes (Espera)" : "Fluxo Contínuo", -16, true);
-      drawLink("armazem", "loja", "#0ea5e9", r === 1 ? "Reposição Reativa" : "Kanban Pull", -16, true);
-      drawLink("loja", "clientes", "#0284c7", "36 SKUs", -12, false);
-      drawLink("fabrica", "pizzaria", "#10b981", "Bases & Ingr.", -16, false);
-      drawLink("pizzaria", "cafetaria", "#f59e0b", "Pizzas (20s)", -16, false);
-      drawLink("cafetaria", "clientes", "#10b981", "Café & Pizza", 14, false);
+      // Material & Info flows (live counters when liveState is active)
+      const entArmLabel = ls
+        ? `${ls.entreposto.posPendentes.length} POs / ${ls.armazem.paletesCais.length} Cais`
+        : r === 1
+        ? "2 Paletes (Espera)"
+        : "Fluxo Contínuo";
+      const armLojaLabel = ls
+        ? `${ls.reposicaoLoja.pedidosPendentes.length} Kanbans / ${ls.reposicaoLoja.entregasEmTransito.length} Trâns.`
+        : r === 1
+        ? "Reposição Reativa"
+        : "Kanban Pull";
+      const lojaCliLabel = ls
+        ? `${ls.cockpitStats.loja.unidadesVendidas} un. · ${ruturasLoja} rut.`
+        : "36 SKUs";
+      const fabPizLabel = ls
+        ? `${ls.pizzaria.entregasRecebidas.length} Entr. · ${ls.cockpitStats.fab.basesFabricadas} bases`
+        : "Bases & Ingr.";
+      const pizCafLabel = ls
+        ? ls.ovenTimer > 0
+          ? `Forno ${ls.ovenTimer}s`
+          : `${pizzasBalcao} Pizzas`
+        : "Pizzas (20s)";
+      const cafCliLabel = ls
+        ? `${ls.coffeeSlots.length} Cafés · ${ls.cockpitStats.caf.cafesServidos + ls.cockpitStats.caf.pizzasServidas} serv.`
+        : "Café & Pizza";
+      const admPendCount = ls ? ls.admin.encomendasPendentes.length : 0;
+      const armAdmPendCount = ls ? ls.admin.encomendasPendentes.filter((e) => e.tipo === "armazem").length : 0;
+      const pizAdmPendCount = ls ? ls.admin.encomendasPendentes.filter((e) => e.tipo !== "armazem").length : 0;
+      const fatPendCount = ls ? ls.admin.faturasPendentes.length : 0;
+
+      drawLink("entreposto", "armazem", r === 1 ? "#ef4444" : "#0284c7", entArmLabel, -16, true);
+      drawLink("armazem", "loja", "#0ea5e9", armLojaLabel, -16, true);
+      drawLink("loja", "clientes", "#0284c7", lojaCliLabel, -12, false);
+      drawLink("fabrica", "pizzaria", "#10b981", fabPizLabel, -16, false);
+      drawLink("pizzaria", "cafetaria", "#f59e0b", pizCafLabel, -16, false);
+      drawLink("cafetaria", "clientes", "#10b981", cafCliLabel, 14, false);
 
       if (r === 1) {
-        drawLink("pizzaria", "administrativo", "#ef4444", "Req. Bases", 16, true);
-        drawLink("administrativo", "fabrica", "#ef4444", "PO (Visto 10s)", 26, true);
-        drawLink("armazem", "administrativo", "#ef4444", "Req. Stock", -28, true, -10);
-        drawLink("administrativo", "entreposto", "#ef4444", "PO (Visto 10s)", 0, true, -125);
-        drawLink("fabrica", "administrativo", "#64748b", "Faturas 23%", -24, true, -14);
+        drawLink("pizzaria", "administrativo", "#ef4444", ls ? `Req. Bases (${pizAdmPendCount})` : "Req. Bases", 16, true, 0, 0.5);
+        drawLink("administrativo", "fabrica", "#ef4444", ls ? `PO Fábrica (${admPendCount})` : "PO (Visto 10s)", 28, true, 26, 0.48);
+        drawLink("armazem", "administrativo", "#ef4444", ls ? `Req. Stock (${armAdmPendCount})` : "Req. Stock", -28, true, -10, 0.5);
+        drawLink("administrativo", "entreposto", "#ef4444", ls ? `PO Entrep. (${ls.entreposto.posPendentes.length})` : "PO (Visto 10s)", 0, true, -95, 0.5);
+        drawLink("fabrica", "administrativo", "#64748b", ls ? `Faturas (${fatPendCount})` : "Faturas 23%", -24, true, -34, 0.54);
       } else {
-        drawLink("pizzaria", "fabrica", "#10b981", "Pull Direto (0s)", 34, true);
-        drawLink("armazem", "administrativo", "#0284c7", "Req. Stock (0s)", -28, true, -10);
-        drawLink("administrativo", "entreposto", "#0284c7", "PO Imediata (0s)", 0, true, -125);
-        drawLink("fabrica", "administrativo", "#64748b", "Faturas 23%", 0, true, -10);
+        drawLink("pizzaria", "fabrica", "#10b981", ls ? `Pull (${ls.fabrica.posPendentes.length} POs)` : "Pull Direto (0s)", 34, true, 0, 0.5);
+        drawLink("armazem", "administrativo", "#0284c7", ls ? `Req. Stock (${armAdmPendCount})` : "Req. Stock (0s)", -28, true, -10, 0.5);
+        drawLink("administrativo", "entreposto", "#0284c7", ls ? `PO Entrep. (${ls.entreposto.posPendentes.length})` : "PO Imediata (0s)", 0, true, -95, 0.5);
+        drawLink("fabrica", "administrativo", "#64748b", ls ? `Faturas (${fatPendCount})` : "Faturas 23%", -14, true, -24, 0.54);
       }
 
       // Draw Station Nodes (box-free: large circular CAD icon + centered caption underneath)
@@ -1369,6 +1444,16 @@ function EndToEndFlowDiagram({
           ctx.restore();
         }
 
+        const subText = liveMeta ? liveMeta[n.id].sub : n.sub;
+        const ringColor = liveMeta ? liveMeta[n.id].ring : undefined;
+        if (ringColor) {
+          ctx.strokeStyle = ringColor;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(nx, ny, rIcon + 2, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
         // Centered caption underneath icon (number pill + title + subtitle)
         ctx.font = "bold 12px sans-serif";
         const labelW = ctx.measureText(n.label).width;
@@ -1378,7 +1463,7 @@ function EndToEndFlowDiagram({
         const row1Y = ny + rIcon + 12;
 
         ctx.font = "10px monospace";
-        const subW = ctx.measureText(n.sub).width;
+        const subW = ctx.measureText(subText).width;
         const capW = Math.max(row1W, subW) + 12;
 
         ctx.fillStyle = "rgba(255, 255, 255, 0.92)";
@@ -1406,7 +1491,26 @@ function EndToEndFlowDiagram({
         ctx.fillStyle = "#64748b";
         ctx.font = "10px monospace";
         ctx.textAlign = "center";
-        ctx.fillText(n.sub, nx, row1Y + 16);
+        ctx.fillText(subText, nx, row1Y + 16);
+        ctx.restore();
+      });
+
+      // Draw link label badges on top of nodes, clamped within canvas bounds
+      pendingBadges.forEach((b) => {
+        ctx.save();
+        ctx.font = "bold 9px monospace";
+        const tw = ctx.measureText(b.label).width + 10;
+        const bx = Math.max(tw / 2 + 6, Math.min(W - tw / 2 - 6, b.bx));
+        const by = Math.max(12, Math.min(H - 12, b.by));
+        ctx.fillStyle = "#ffffff";
+        ctx.strokeStyle = b.color;
+        ctx.lineWidth = 1;
+        ctx.fillRect(bx - tw / 2, by - 9, tw, 16);
+        ctx.strokeRect(bx - tw / 2, by - 9, tw, 16);
+        ctx.fillStyle = b.color;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(b.label, bx, by - 0.5);
         ctx.restore();
       });
     };
@@ -1421,28 +1525,38 @@ function EndToEndFlowDiagram({
         <div className="bg-slate-900 text-white px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
           <span className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-            <span>MAPA DE FLUXO END-TO-END · CADEIA COMPLETA (9 POSTOS)</span>
+            <span>
+              {liveState
+                ? "FLUXO OPERACIONAL AO VIVO · ATIVIDADE REAL POR POSTO (9 POSTOS)"
+                : "MAPA DE FLUXO END-TO-END · CADEIA COMPLETA (9 POSTOS)"}
+            </span>
           </span>
-          <div className="inline-flex rounded-lg bg-white/10 p-0.5 text-[11px]">
-            <button
-              type="button"
-              onClick={() => setSimRound(1)}
-              className={`px-2.5 py-1 rounded-md transition-colors ${
-                simRound === 1 ? "bg-red-500 text-white font-bold" : "text-slate-300 hover:text-white"
-              }`}
-            >
-              Ronda 1 (Push / Silos)
-            </button>
-            <button
-              type="button"
-              onClick={() => setSimRound(2)}
-              className={`px-2.5 py-1 rounded-md transition-colors ${
-                simRound === 2 ? "bg-emerald-500 text-white font-bold" : "text-slate-300 hover:text-white"
-              }`}
-            >
-              Ronda 2 (Pull / Kanban)
-            </button>
-          </div>
+          {liveState ? (
+            <span className="px-2.5 py-1 rounded-md bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-[11px] font-bold">
+              AO VIVO · RONDA {liveState.round} {liveState.timerRunning ? "EM CURSO" : "EM PAUSA"}
+            </span>
+          ) : (
+            <div className="inline-flex rounded-lg bg-white/10 p-0.5 text-[11px]">
+              <button
+                type="button"
+                onClick={() => setSimRound(1)}
+                className={`px-2.5 py-1 rounded-md transition-colors ${
+                  simRound === 1 ? "bg-red-500 text-white font-bold" : "text-slate-300 hover:text-white"
+                }`}
+              >
+                Ronda 1 (Push / Silos)
+              </button>
+              <button
+                type="button"
+                onClick={() => setSimRound(2)}
+                className={`px-2.5 py-1 rounded-md transition-colors ${
+                  simRound === 2 ? "bg-emerald-500 text-white font-bold" : "text-slate-300 hover:text-white"
+                }`}
+              >
+                Ronda 2 (Pull / Kanban)
+              </button>
+            </div>
+          )}
         </div>
 
         <div className="relative h-[460px] sm:h-[510px] w-full">
@@ -1451,7 +1565,7 @@ function EndToEndFlowDiagram({
 
         <div className="px-4 py-3 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3 text-xs">
           <div className="text-slate-600">
-            {simRound === 1 ? (
+            {(liveState ? liveState.round : simRound) === 1 ? (
               <span>
                 <strong className="text-red-600">Ronda 1 (Push):</strong> Reposição reativa na Loja, lote mínimo de 2 paletes no Entreposto e visto burocrático de 10s no Administrativo.
               </span>
@@ -1461,28 +1575,32 @@ function EndToEndFlowDiagram({
               </span>
             )}
           </div>
-          <span className="text-[11px] font-mono text-slate-400">Clique num posto abaixo para ver o detalhe 3D</span>
+          <span className="text-[11px] font-mono text-slate-400">
+            {liveState ? "Anéis verde / âmbar / vermelho indicam carga em tempo real" : "Clique num posto abaixo para ver o detalhe 3D"}
+          </span>
         </div>
       </div>
 
       {/* Quick jump cards */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
-        {ONBOARDING_STATIONS.map((st, idx) => (
-          <button
-            key={st.id}
-            type="button"
-            onClick={() => onSelectStation(st.id)}
-            className="p-3 rounded-xl border border-slate-200 bg-white hover:border-sky-400 hover:bg-sky-50/40 text-left transition-all group"
-          >
-            <div className="flex items-center justify-between text-[10px] font-mono text-slate-400">
-              <span>POSTO {idx + 1}</span>
-              <ArrowRight className="w-3 h-3 text-sky-600 opacity-0 group-hover:opacity-100 transition-opacity" />
-            </div>
-            <div className="text-xs font-bold text-slate-900 mt-0.5">{st.name}</div>
-            <div className="text-[11px] text-slate-500 mt-0.5 truncate">{st.subtitle}</div>
-          </button>
-        ))}
-      </div>
+      {!liveState && onSelectStation && (
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+          {ONBOARDING_STATIONS.map((st, idx) => (
+            <button
+              key={st.id}
+              type="button"
+              onClick={() => onSelectStation(st.id)}
+              className="p-3 rounded-xl border border-slate-200 bg-white hover:border-sky-400 hover:bg-sky-50/40 text-left transition-all group"
+            >
+              <div className="flex items-center justify-between text-[10px] font-mono text-slate-400">
+                <span>POSTO {idx + 1}</span>
+                <ArrowRight className="w-3 h-3 text-sky-600 opacity-0 group-hover:opacity-100 transition-opacity" />
+              </div>
+              <div className="text-xs font-bold text-slate-900 mt-0.5">{st.name}</div>
+              <div className="text-[11px] text-slate-500 mt-0.5 truncate">{st.subtitle}</div>
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

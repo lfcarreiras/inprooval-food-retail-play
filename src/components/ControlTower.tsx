@@ -24,6 +24,7 @@ import {
   LineChart,
 } from "recharts";
 import { QUESTOES_REFLEXAO } from "@/data/catalog";
+import { EndToEndFlowDiagram } from "@/components/OnboardingCockpit";
 import { LeanLabState, ScenarioType } from "@/types/lean-lab";
 
 interface ControlTowerProps {
@@ -611,6 +612,9 @@ export function ControlTower({ state, actions }: ControlTowerProps) {
               <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-amber-500" /> Sob Pressão</span>
               <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-red-500" /> Gargalo Crítico</span>
             </div>
+          </div>
+          <div className="mb-4 print:hidden">
+            <EndToEndFlowDiagram liveState={state} />
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-2.5">
             {mapNodes.map((n, i) => {
