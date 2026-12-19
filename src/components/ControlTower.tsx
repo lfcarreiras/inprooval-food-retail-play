@@ -1,16 +1,23 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   ChevronUp,
+  ExternalLink,
+  LayoutGrid,
   Lock,
+  Maximize2,
+  Minimize2,
   Play,
   Pause,
   Printer,
   RotateCcw,
   ArrowRight,
   Lightbulb,
+  SlidersHorizontal,
 } from "lucide-react";
 import {
   ResponsiveContainer,
@@ -44,9 +51,82 @@ interface ControlTowerProps {
   };
 }
 
+type CTScreenId = "fluxo" | "kpis" | "graficos" | "postos" | "diario";
+
+const CT_SCREENS: { id: CTScreenId; label: string; short: string }[] = [
+  { id: "fluxo", label: "1. Fluxo Live & Gargalos", short: "Fluxo Live" },
+  { id: "kpis", label: "2. KPIs & GQCDM", short: "KPIs & GQCDM" },
+  { id: "graficos", label: "3. Evolução Minuto a Minuto", short: "Evolução" },
+  { id: "postos", label: "4. Postos & Enxame", short: "Postos" },
+  { id: "diario", label: "5. Fluxos Centrais, Logs & Reunião", short: "Logs & Reunião" },
+];
+
 export function ControlTower({ state, actions }: ControlTowerProps) {
   const [tableFilter, setTableFilter] = useState<"all" | "frente" | "logistica" | "fabrico">("all");
   const [openHints, setOpenHints] = useState<Record<string, boolean>>({});
+  const [viewMode, setViewMode] = useState<"carousel" | "mosaic">("carousel");
+  const [activeScreen, setActiveScreen] = useState<CTScreenId>("fluxo");
+  const [isFrozen, setIsFrozen] = useState<boolean>(true);
+  const [carouselSec, setCarouselSec] = useState<10 | 15 | 30>(15);
+  const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
+  const towerRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    const s = params.get("ctScreen") as CTScreenId | null;
+    const m = params.get("ctMode");
+    if (s && CT_SCREENS.some((x) => x.id === s)) {
+      setActiveScreen(s);
+      setIsFrozen(true);
+    }
+    if (m === "mosaic") setViewMode("mosaic");
+  }, []);
+
+  useEffect(() => {
+    if (viewMode !== "carousel" || isFrozen) return;
+    const id = setInterval(() => {
+      setActiveScreen((prev) => {
+        const idx = CT_SCREENS.findIndex((s) => s.id === prev);
+        return CT_SCREENS[(idx + 1) % CT_SCREENS.length].id;
+      });
+    }, carouselSec * 1000);
+    return () => clearInterval(id);
+  }, [viewMode, isFrozen, carouselSec]);
+
+  useEffect(() => {
+    const onFs = () => setIsFullscreen(Boolean(document.fullscreenElement));
+    document.addEventListener("fullscreenchange", onFs);
+    return () => document.removeEventListener("fullscreenchange", onFs);
+  }, []);
+
+  const toggleFullscreen = () => {
+    if (typeof document === "undefined") return;
+    if (!document.fullscreenElement) {
+      towerRef.current?.requestFullscreen?.().catch(() => {});
+    } else {
+      document.exitFullscreen?.().catch(() => {});
+    }
+  };
+
+  const openProjectedWindow = () => {
+    if (typeof window === "undefined") return;
+    const url = new URL(window.location.href);
+    url.searchParams.set("ctScreen", activeScreen);
+    url.searchParams.set("ctMode", viewMode);
+    window.open(url.toString(), "_blank", "noopener,noreferrer");
+  };
+
+  const stepCarousel = (dir: -1 | 1) => {
+    setIsFrozen(true);
+    setActiveScreen((prev) => {
+      const idx = CT_SCREENS.findIndex((s) => s.id === prev);
+      const next = (idx + dir + CT_SCREENS.length) % CT_SCREENS.length;
+      return CT_SCREENS[next].id;
+    });
+  };
+
+  const showScreen = (id: CTScreenId) => viewMode === "mosaic" || activeScreen === id;
 
   const totVendas = state.vendasReais + state.vendasPerdidas;
   const nivelServico = totVendas > 0 ? ((state.vendasReais / totVendas) * 100).toFixed(1) : "100.0";
@@ -229,7 +309,7 @@ export function ControlTower({ state, actions }: ControlTowerProps) {
       : state.telemetriaMinuto;
 
   return (
-    <section className="space-y-4 overflow-x-hidden">
+    <section ref={towerRef} className={`space-y-4 overflow-x-hidden ${isFullscreen ? "bg-slate-50 p-4 sm:p-6 overflow-y-auto" : ""}`}>
       {/* Cabeçalho da Torre de Controlo (Apenas Ecrã) */}
       <div className="no-print space-y-3 border-b border-black/10 pb-4">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
@@ -339,8 +419,122 @@ export function ControlTower({ state, actions }: ControlTowerProps) {
         </div>
       </div>
 
-      {/* Painel de Telemetria dos 10 Agentes Autónomos (Apenas Ecrã) */}
-      <div className="no-print bg-slate-900 text-white rounded-xl p-4 shadow-lg border border-slate-700">
+      {/* Barra de Projeção: Carrossel / Freeze / Mosaico / Multi-Monitor */}
+      <div className="no-print bg-slate-900 text-white rounded-xl p-2.5 sm:px-4 flex flex-wrap items-center justify-between gap-2 shadow-sm">
+        <div className="flex items-center gap-1.5 flex-wrap">
+          <div className="inline-flex rounded-lg bg-white/10 p-0.5 text-[11px] font-mono">
+            <button
+              type="button"
+              onClick={() => setViewMode("carousel")}
+              className={`px-2.5 py-1 rounded-md inline-flex items-center gap-1 transition-colors ${
+                viewMode === "carousel" ? "bg-sky-500 text-white font-bold" : "text-slate-300 hover:text-white"
+              }`}
+            >
+              <SlidersHorizontal className="w-3 h-3" />
+              <span>Carrossel</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode("mosaic")}
+              className={`px-2.5 py-1 rounded-md inline-flex items-center gap-1 transition-colors ${
+                viewMode === "mosaic" ? "bg-emerald-500 text-white font-bold" : "text-slate-300 hover:text-white"
+              }`}
+            >
+              <LayoutGrid className="w-3 h-3" />
+              <span>Mosaico (Ecrã Grande)</span>
+            </button>
+          </div>
+
+          {viewMode === "carousel" && (
+            <div className="flex items-center gap-1 flex-wrap ml-1">
+              <button
+                type="button"
+                onClick={() => stepCarousel(-1)}
+                className="p-1.5 rounded-md bg-white/10 hover:bg-white/20 text-slate-200"
+                title="Ecrã anterior"
+              >
+                <ChevronLeft className="w-3.5 h-3.5" />
+              </button>
+              {CT_SCREENS.map((scr) => (
+                <button
+                  key={scr.id}
+                  type="button"
+                  onClick={() => {
+                    setActiveScreen(scr.id);
+                    setIsFrozen(true);
+                  }}
+                  className={`px-2.5 py-1 rounded-md text-[11px] font-mono transition-colors ${
+                    activeScreen === scr.id
+                      ? "bg-white text-slate-900 font-bold"
+                      : "bg-white/5 text-slate-300 hover:bg-white/15"
+                  }`}
+                >
+                  {scr.short}
+                </button>
+              ))}
+              <button
+                type="button"
+                onClick={() => stepCarousel(1)}
+                className="p-1.5 rounded-md bg-white/10 hover:bg-white/20 text-slate-200"
+                title="Próximo ecrã"
+              >
+                <ChevronRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          )}
+        </div>
+
+        <div className="flex items-center gap-1.5 flex-wrap text-[11px] font-mono">
+          {viewMode === "carousel" && (
+            <>
+              <button
+                type="button"
+                onClick={() => setIsFrozen((f) => !f)}
+                className={`px-2.5 py-1 rounded-md inline-flex items-center gap-1 font-bold transition-colors ${
+                  isFrozen
+                    ? "bg-amber-500/20 border border-amber-400/50 text-amber-200"
+                    : "bg-emerald-500/20 border border-emerald-400/50 text-emerald-200"
+                }`}
+                title={isFrozen ? "Retomar rotação automática" : "Congelar neste ecrã (Freeze)"}
+              >
+                {isFrozen ? <Lock className="w-3 h-3" /> : <Play className="w-3 h-3" />}
+                <span>{isFrozen ? "Freeze Ativo" : `Auto (${carouselSec}s)`}</span>
+              </button>
+              <select
+                value={carouselSec}
+                onChange={(e) => setCarouselSec(Number(e.target.value) as 10 | 15 | 30)}
+                className="bg-white/10 border border-white/15 rounded-md px-2 py-1 text-[11px] text-slate-200 focus:outline-none"
+                title="Intervalo de rotação do carrossel"
+              >
+                <option value={10} className="text-slate-900">10s</option>
+                <option value={15} className="text-slate-900">15s</option>
+                <option value={30} className="text-slate-900">30s</option>
+              </select>
+            </>
+          )}
+          <button
+            type="button"
+            onClick={openProjectedWindow}
+            className="px-2.5 py-1 rounded-md bg-white/10 hover:bg-white/20 text-slate-100 inline-flex items-center gap-1"
+            title="Abrir este ecrã numa nova janela para projetar noutro monitor"
+          >
+            <ExternalLink className="w-3 h-3" />
+            <span>Projetar Monitor</span>
+          </button>
+          <button
+            type="button"
+            onClick={toggleFullscreen}
+            className="px-2.5 py-1 rounded-md bg-white/10 hover:bg-white/20 text-slate-100 inline-flex items-center gap-1"
+            title={isFullscreen ? "Sair de Ecrã Inteiro" : "Ecrã Inteiro"}
+          >
+            {isFullscreen ? <Minimize2 className="w-3 h-3" /> : <Maximize2 className="w-3 h-3" />}
+            <span>{isFullscreen ? "Sair" : "Ecrã Inteiro"}</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Painel de Telemetria dos 10 Agentes Autónomos (Ecrã 4: Postos & Enxame) */}
+      <div className={`no-print bg-slate-900 text-white rounded-xl p-4 shadow-lg border border-slate-700 ${showScreen("postos") ? "block" : "hidden"}`}>
         <div className="flex flex-wrap justify-between items-center gap-2 border-b border-slate-700 pb-2">
           <div className="flex items-center gap-2">
             <span
@@ -392,8 +586,8 @@ export function ControlTower({ state, actions }: ControlTowerProps) {
         )}
       </div>
 
-      {/* 5 Cartões KPI Principais (Apenas Ecrã - Em impressão usa os GQCDM completos) */}
-      <div className="no-print grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+      {/* 5 Cartões KPI Principais (Ecrã 2: KPIs & GQCDM - Em impressão usa os GQCDM completos) */}
+      <div className={`no-print grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 ${showScreen("kpis") ? "grid" : "hidden"}`}>
         <div className="kpi-card p-5 border-l-4 border-l-emerald-500">
           <div className="text-[11px] font-mono font-bold text-slate-400 uppercase tracking-wider">Vendas Reais</div>
           <div className="text-3xl font-mono font-bold text-slate-900 mt-2">
@@ -425,8 +619,8 @@ export function ControlTower({ state, actions }: ControlTowerProps) {
         </div>
       </div>
 
-      {/* Telemetria de Fluxos & Stocks Centrais + Audit Trail (Apenas Ecrã) */}
-      <div className="no-print grid grid-cols-1 lg:grid-cols-3 gap-6">
+      {/* Telemetria de Fluxos & Stocks Centrais + Audit Trail (Ecrã 5: Logs & Reunião) */}
+      <div className={`no-print grid-cols-1 lg:grid-cols-3 gap-6 ${showScreen("diario") ? "grid" : "hidden"}`}>
         <div className="kpi-card p-6 lg:col-span-2 space-y-4">
           <h3 className="text-lg font-bold text-slate-900 border-b border-slate-100 pb-2">
             Telemetria de Fluxos &amp; Stocks Centrais
@@ -548,8 +742,8 @@ export function ControlTower({ state, actions }: ControlTowerProps) {
           </div>
         </div>
 
-        {/* 1. Indicadores-Chave (GQCDM) */}
-        <div className="print-avoid-break">
+        {/* 1. Indicadores-Chave (GQCDM) (Ecrã 2: KPIs & GQCDM) */}
+        <div className={`print-avoid-break ${showScreen("kpis") ? "block" : "hidden print:block"}`}>
           <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-slate-500 mb-3 print:mb-2">Indicadores-Chave</h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
             <div className="p-4 bg-white rounded-xl border border-slate-200 shadow-sm">
@@ -601,8 +795,8 @@ export function ControlTower({ state, actions }: ControlTowerProps) {
           </div>
         </div>
 
-        {/* Mapa Visual de Fluxo & Deteção de Gargalos */}
-        <div className="print-avoid-break bg-slate-50 border border-slate-200 rounded-xl p-4 print:p-3">
+        {/* Mapa Visual de Fluxo & Deteção de Gargalos (Ecrã 1: Fluxo Live & Gargalos) */}
+        <div className={`print-avoid-break bg-slate-50 border border-slate-200 rounded-xl p-4 print:p-3 ${showScreen("fluxo") ? "block" : "hidden print:block"}`}>
           <div className="flex flex-wrap justify-between items-center gap-2 mb-3">
             <h4 className="text-xs font-mono font-bold uppercase tracking-wider text-slate-700">
               Mapa Visual de Fluxo &amp; Deteção de Gargalos
@@ -640,8 +834,8 @@ export function ControlTower({ state, actions }: ControlTowerProps) {
           </div>
         </div>
 
-        {/* Gráficos Recharts Minuto a Minuto (Início da Página 2 na Impressão) */}
-        <div className="print-page-break print-avoid-break grid grid-cols-1 lg:grid-cols-2 print:grid-cols-2 gap-4 print:gap-3">
+        {/* Gráficos Recharts Minuto a Minuto (Ecrã 3: Evolução Minuto a Minuto / Início da Página 2 na Impressão) */}
+        <div className={`print-page-break print-avoid-break grid-cols-1 lg:grid-cols-2 print:grid-cols-2 gap-4 print:gap-3 ${showScreen("graficos") ? "grid" : "hidden print:grid"}`}>
           <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
             <div className="flex justify-between items-start mb-2">
               <div>
@@ -706,8 +900,8 @@ export function ControlTower({ state, actions }: ControlTowerProps) {
           </div>
         </div>
 
-        {/* 2. Compilação de Check-Out por Posto Operacional */}
-        <div className="print-avoid-break">
+        {/* 2. Compilação de Check-Out por Posto Operacional (Ecrã 4: Postos & Enxame) */}
+        <div className={`print-avoid-break ${showScreen("postos") ? "block" : "hidden print:block"}`}>
           <div className="flex flex-wrap justify-between items-center gap-3 mb-3">
             <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-slate-500">
               Compilação de Check-Out por Posto Operacional
@@ -763,8 +957,8 @@ export function ControlTower({ state, actions }: ControlTowerProps) {
           </div>
         </div>
 
-        {/* 3. Questões de Reflexão para a Reunião de Equipa (Início da Página 3 na Impressão) */}
-        <div className="print-page-break print-avoid-break bg-white rounded-xl border border-slate-200 p-5 print:p-4 space-y-4">
+        {/* 3. Questões de Reflexão para a Reunião de Equipa (Ecrã 5: Logs & Reunião / Início da Página 3 na Impressão) */}
+        <div className={`print-page-break print-avoid-break bg-white rounded-xl border border-slate-200 p-5 print:p-4 space-y-4 ${showScreen("diario") ? "block" : "hidden print:block"}`}>
           <div className="flex flex-wrap justify-between items-center gap-2 border-b border-slate-100 pb-2">
             <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-slate-700">
               Questões de Reflexão para a Reunião de Equipa

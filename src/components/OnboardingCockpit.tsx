@@ -1203,46 +1203,59 @@ export function EndToEndFlowDiagram({
       const ruturasLoja = ls ? Object.values(ls.stocksLoja).filter((v) => v === 0).length : 0;
       const totalMudasLive = ls ? Object.values(ls.mudas).reduce((a, b) => a + b, 0) : 0;
       const pizzasBalcao = ls ? ls.balcao.margarita + ls.balcao.pepperoni : 0;
-      const liveMeta: Record<OnboardingStationId, { sub: string; ring?: string }> | null = ls
+      const c1Pend = ls ? ls.clientes[1].itensPendentes?.length || 0 : 0;
+      const c2Pend = ls ? ls.clientes[2].itensPendentes?.length || 0 : 0;
+      const cliOut = ls ? ls.cockpitStats.cli1.itensComprados + ls.cockpitStats.cli2.itensComprados : 0;
+      const cafOut = ls ? ls.cockpitStats.caf.cafesServidos + ls.cockpitStats.caf.pizzasServidas : 0;
+
+      const liveMeta: Record<
+        OnboardingStationId,
+        { wip: string; io: string; ring: string }
+      > | null = ls
         ? {
             entreposto: {
-              sub: `${ls.entreposto.posPendentes.length} POs · ${ls.cockpitStats.ent.viagensCarrinha} viagens`,
+              wip: `WIP: ${ls.entreposto.posPendentes.length} POs`,
+              io: `IN: ${ls.cockpitStats.ent.posAtendidas + ls.entreposto.posPendentes.length} POs · OUT: ${ls.cockpitStats.ent.paletesExpedidas} pal.`,
               ring: ls.entreposto.posPendentes.length >= 2 ? "#ef4444" : ls.entreposto.posPendentes.length >= 1 ? "#f59e0b" : "#10b981",
             },
             armazem: {
-              sub: `${ls.reposicaoLoja.pedidosPendentes.length} Kanbans · ${ls.armazem.paletesCais.length} cais`,
+              wip: `WIP: ${ls.reposicaoLoja.pedidosPendentes.length} Kanbans · ${ls.armazem.paletesCais.length} cais`,
+              io: `IN: ${ls.cockpitStats.arm.paletesDescarregadas} pal. · OUT: ${ls.cockpitStats.arm.caixasDespachadas} cxs`,
               ring: ls.reposicaoLoja.pedidosPendentes.length >= 3 ? "#ef4444" : ls.reposicaoLoja.pedidosPendentes.length >= 1 ? "#f59e0b" : "#10b981",
             },
             loja: {
-              sub: `${ruturasLoja} ruturas · ${ls.cockpitStats.loja.unidadesVendidas} un.`,
+              wip: `WIP: ${ruturasLoja} ruturas`,
+              io: `IN: ${ls.cockpitStats.loja.caixasRepostas} cxs · OUT: ${ls.cockpitStats.loja.unidadesVendidas} un.`,
               ring: ruturasLoja >= 3 ? "#ef4444" : ruturasLoja >= 1 ? "#f59e0b" : "#10b981",
             },
             clientes: {
-              sub: `${ls.listasConcluidas}/20 listas · ${
-                (ls.clientes[1].itensPendentes?.length || 0) > 0 || (ls.clientes[2].itensPendentes?.length || 0) > 0
-                  ? "Em compra"
-                  : "A aguardar"
-              }`,
+              wip: `WIP: ${c1Pend + c2Pend} itens`,
+              io: `IN: ${ls.listasConcluidas}/20 listas · OUT: ${cliOut} un.`,
               ring: ls.voc.vermelho > 3 ? "#ef4444" : ls.voc.amarelo > 3 ? "#f59e0b" : "#10b981",
             },
             cafetaria: {
-              sub: `${pizzasBalcao} pizzas · ${ls.coffeeSlots.length} cafés`,
+              wip: `WIP: ${ls.coffeeSlots.length} cafés · ${pizzasBalcao} piz`,
+              io: `IN: ${ls.cockpitStats.piz.pizzasConfeccionadas} piz · OUT: ${cafOut} serv.`,
               ring: ls.cockpitStats.caf.reclamacoes > 2 ? "#ef4444" : pizzasBalcao === 0 ? "#f59e0b" : "#10b981",
             },
             pizzaria: {
-              sub: `${ls.ovenTimer > 0 ? `Forno ${ls.ovenTimer}s` : "Forno livre"} · ${ls.pizzaria.bases} bases`,
+              wip: `WIP: ${ls.ovenTimer > 0 ? `Forno ${ls.ovenTimer}s` : "Forno livre"}`,
+              io: `IN: ${ls.pizzaria.bases} bases · OUT: ${ls.cockpitStats.piz.pizzasConfeccionadas} piz.`,
               ring: ls.pizzaria.bases === 0 ? "#ef4444" : ls.ovenTimer > 0 ? "#f59e0b" : "#10b981",
             },
             fabrica: {
-              sub: `${ls.fabrica.posPendentes.length} POs · ${ls.cockpitStats.fab.basesFabricadas} bases`,
+              wip: `WIP: ${ls.fabrica.posPendentes.length} POs`,
+              io: `IN: ${ls.fabrica.posPendentes.length + ls.cockpitStats.fab.posCumpridas} POs · OUT: ${ls.cockpitStats.fab.basesFabricadas} bases`,
               ring: ls.fabrica.posPendentes.length >= 2 ? "#ef4444" : ls.fabrica.posPendentes.length >= 1 ? "#f59e0b" : "#10b981",
             },
             administrativo: {
-              sub: `${ls.admin.encomendasPendentes.length} POs · ${ls.admin.faturasPendentes.length} faturas`,
+              wip: `WIP: ${ls.admin.encomendasPendentes.length} POs · ${ls.admin.faturasPendentes.length} fat`,
+              io: `IN: ${ls.admin.encomendasPendentes.length + ls.cockpitStats.adm.posEmitidas} req. · OUT: ${ls.cockpitStats.adm.posEmitidas} POs`,
               ring: ls.admin.encomendasPendentes.length >= 2 ? "#ef4444" : ls.admin.encomendasPendentes.length >= 1 ? "#f59e0b" : "#10b981",
             },
             observadores: {
-              sub: `${totalMudasLive} mudas · ${ls.cockpitStats.adm.tempoBurocraciaPerdido}s bur.`,
+              wip: `WIP: ${ls.cockpitStats.adm.tempoBurocraciaPerdido}s bur.`,
+              io: `IN: 8 postos · OUT: ${totalMudasLive} mudas`,
               ring: totalMudasLive >= 10 ? "#ef4444" : totalMudasLive >= 4 ? "#f59e0b" : "#6366f1",
             },
           }
@@ -1417,12 +1430,13 @@ export function EndToEndFlowDiagram({
         drawLink("fabrica", "administrativo", "#64748b", ls ? `Faturas (${fatPendCount})` : "Faturas 23%", -14, true, -24, 0.54);
       }
 
-      // Draw Station Nodes (box-free: large circular CAD icon + centered caption underneath)
+      // Draw Station Nodes (box-free in Onboarding; structured WIP/IN/OUT box in Live mode)
       nodes.forEach((n) => {
-        const iconSize = 86;
+        const iconSize = ls ? 78 : 86;
         const rIcon = iconSize / 2;
+        const bottomPad = ls ? 64 : 42;
         const nx = Math.max(rIcon + 24, Math.min(W - rIcon - 24, n.x * W));
-        const ny = Math.max(rIcon + 10, Math.min(H - rIcon - 42, n.y * H));
+        const ny = Math.max(rIcon + 10, Math.min(H - rIcon - bottomPad, n.y * H));
 
         ctx.save();
         // Clean white circular backing so flow lines terminate cleanly at icon edge
@@ -1454,8 +1468,8 @@ export function EndToEndFlowDiagram({
           ctx.restore();
         }
 
-        const subText = liveMeta ? liveMeta[n.id].sub : n.sub;
-        const ringColor = liveMeta ? liveMeta[n.id].ring : undefined;
+        const meta = liveMeta ? liveMeta[n.id] : null;
+        const ringColor = meta ? meta.ring : undefined;
         if (ringColor) {
           ctx.strokeStyle = ringColor;
           ctx.lineWidth = 3;
@@ -1464,7 +1478,7 @@ export function EndToEndFlowDiagram({
           ctx.stroke();
         }
 
-        // Centered caption underneath icon (number pill + title + subtitle)
+        // Centered caption / WIP-IN-OUT box underneath icon
         ctx.font = "bold 12px sans-serif";
         const labelW = ctx.measureText(n.label).width;
         const pillW = 18;
@@ -1472,41 +1486,90 @@ export function EndToEndFlowDiagram({
         const row1W = pillW + gap + labelW;
         const row1Y = ny + rIcon + 12;
 
-        ctx.font = "10px monospace";
-        const subW = ctx.measureText(subText).width;
-        const capW = Math.max(row1W, subW) + 12;
+        if (meta) {
+          ctx.font = "bold 9.5px monospace";
+          const wipW = ctx.measureText(meta.wip).width;
+          ctx.font = "9px monospace";
+          const ioW = ctx.measureText(meta.io).width;
+          const capW = Math.min(205, Math.max(row1W, wipW, ioW) + 16);
+          const boxH = 52;
+          const boxX = Math.max(4, Math.min(W - capW - 4, nx - capW / 2));
+          const boxY = row1Y - 10;
 
-        ctx.fillStyle = "rgba(255, 255, 255, 0.92)";
-        ctx.beginPath();
-        ctx.roundRect(nx - capW / 2, row1Y - 9, capW, 33, 6);
-        ctx.fill();
+          ctx.fillStyle = "rgba(255, 255, 255, 0.96)";
+          ctx.strokeStyle = ringColor || "#cbd5e1";
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.roundRect(boxX, boxY, capW, boxH, 8);
+          ctx.fill();
+          ctx.stroke();
 
-        const startX = nx - row1W / 2;
-        ctx.fillStyle = n.accent;
-        ctx.beginPath();
-        ctx.roundRect(startX, row1Y - 8, pillW, 16, 4);
-        ctx.fill();
+          const startX = boxX + (capW - row1W) / 2;
+          ctx.fillStyle = n.accent;
+          ctx.beginPath();
+          ctx.roundRect(startX, row1Y - 7, pillW, 15, 4);
+          ctx.fill();
 
-        ctx.fillStyle = "#ffffff";
-        ctx.font = "bold 9.5px monospace";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText(n.num, startX + pillW / 2, row1Y + 0.5);
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "bold 9px monospace";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(n.num, startX + pillW / 2, row1Y + 0.5);
 
-        ctx.fillStyle = "#0f172a";
-        ctx.font = "bold 12px sans-serif";
-        ctx.textAlign = "left";
-        ctx.fillText(n.label, startX + pillW + gap, row1Y + 0.5);
+          ctx.fillStyle = "#0f172a";
+          ctx.font = "bold 11.5px sans-serif";
+          ctx.textAlign = "left";
+          ctx.fillText(n.label, startX + pillW + gap, row1Y + 0.5);
 
-        ctx.fillStyle = "#64748b";
-        ctx.font = "10px monospace";
-        ctx.textAlign = "center";
-        ctx.fillText(subText, nx, row1Y + 16);
-        ctx.restore();
+          ctx.fillStyle = ringColor === "#ef4444" ? "#dc2626" : ringColor === "#f59e0b" ? "#b45309" : "#0369a1";
+          ctx.font = "bold 9.5px monospace";
+          ctx.textAlign = "center";
+          ctx.fillText(meta.wip, boxX + capW / 2, row1Y + 17);
 
-        // Register node icon + caption as collision obstacles for link badges
-        obstacles.push({ x: nx - rIcon - 6, y: ny - rIcon - 6, w: iconSize + 12, h: iconSize + 10 });
-        obstacles.push({ x: nx - capW / 2 - 4, y: row1Y - 12, w: capW + 8, h: 38 });
+          ctx.fillStyle = "#475569";
+          ctx.font = "9px monospace";
+          ctx.fillText(meta.io, boxX + capW / 2, row1Y + 31);
+          ctx.restore();
+
+          obstacles.push({ x: nx - rIcon - 6, y: ny - rIcon - 6, w: iconSize + 12, h: iconSize + 10 });
+          obstacles.push({ x: boxX - 4, y: boxY - 3, w: capW + 8, h: boxH + 6 });
+        } else {
+          ctx.font = "10px monospace";
+          const subW = ctx.measureText(n.sub).width;
+          const capW = Math.max(row1W, subW) + 12;
+
+          ctx.fillStyle = "rgba(255, 255, 255, 0.92)";
+          ctx.beginPath();
+          ctx.roundRect(nx - capW / 2, row1Y - 9, capW, 33, 6);
+          ctx.fill();
+
+          const startX = nx - row1W / 2;
+          ctx.fillStyle = n.accent;
+          ctx.beginPath();
+          ctx.roundRect(startX, row1Y - 8, pillW, 16, 4);
+          ctx.fill();
+
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "bold 9.5px monospace";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(n.num, startX + pillW / 2, row1Y + 0.5);
+
+          ctx.fillStyle = "#0f172a";
+          ctx.font = "bold 12px sans-serif";
+          ctx.textAlign = "left";
+          ctx.fillText(n.label, startX + pillW + gap, row1Y + 0.5);
+
+          ctx.fillStyle = "#64748b";
+          ctx.font = "10px monospace";
+          ctx.textAlign = "center";
+          ctx.fillText(n.sub, nx, row1Y + 16);
+          ctx.restore();
+
+          // Register node icon + caption as collision obstacles for link badges
+          obstacles.push({ x: nx - rIcon - 6, y: ny - rIcon - 6, w: iconSize + 12, h: iconSize + 10 });
+          obstacles.push({ x: nx - capW / 2 - 4, y: row1Y - 12, w: capW + 8, h: 38 });
+        }
       });
 
       const overlaps = (a: Box, b: Box) =>
@@ -1612,25 +1675,63 @@ export function EndToEndFlowDiagram({
           )}
         </div>
 
-        <div className="relative h-[460px] sm:h-[510px] w-full">
+        <div className={`relative ${liveState ? "h-[520px] sm:h-[580px]" : "h-[460px] sm:h-[510px]"} w-full`}>
           <canvas ref={canvasRef} className="w-full h-full block" />
         </div>
 
-        <div className="px-4 py-3 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3 text-xs">
-          <div className="text-slate-600">
-            {(liveState ? liveState.round : simRound) === 1 ? (
-              <span>
-                <strong className="text-red-600">Ronda 1 (Push):</strong> Reposição reativa na Loja, lote mínimo de 2 paletes no Entreposto e visto burocrático de 10s no Administrativo.
-              </span>
-            ) : (
-              <span>
-                <strong className="text-emerald-700">Ronda 2 (Pull):</strong> Cartões Kanban antecipam ruturas, Entreposto expede peça-a-peça e Pizzaria pede bases direto à Fábrica.
+        <div className="px-4 py-3 bg-slate-50 border-t border-slate-200 space-y-2 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="text-slate-600">
+              {(liveState ? liveState.round : simRound) === 1 ? (
+                <span>
+                  <strong className="text-red-600">Ronda 1 (Push):</strong> Reposição reativa na Loja, lote mínimo de 2 paletes no Entreposto e visto burocrático de 10s no Administrativo.
+                </span>
+              ) : (
+                <span>
+                  <strong className="text-emerald-700">Ronda 2 (Pull):</strong> Cartões Kanban antecipam ruturas, Entreposto expede peça-a-peça e Pizzaria pede bases direto à Fábrica.
+                </span>
+              )}
+            </div>
+            {!liveState && (
+              <span className="text-[11px] font-mono text-slate-400">
+                Clique num posto abaixo para ver o detalhe 3D
               </span>
             )}
           </div>
-          <span className="text-[11px] font-mono text-slate-400">
-            {liveState ? "Anéis verde / âmbar / vermelho indicam carga em tempo real" : "Clique num posto abaixo para ver o detalhe 3D"}
-          </span>
+          {liveState && (
+            <div className="pt-2 border-t border-slate-200/80 flex flex-wrap items-center justify-between gap-3 text-[11px] font-mono text-slate-600">
+              <div className="flex flex-wrap items-center gap-3">
+                <span className="font-bold text-slate-700 uppercase">Anéis:</span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="w-2.5 h-2.5 rounded-full border-2 border-emerald-500 bg-white" />
+                  <span>Fluido / Normal</span>
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="w-2.5 h-2.5 rounded-full border-2 border-amber-500 bg-white" />
+                  <span>Sob Pressão</span>
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="w-2.5 h-2.5 rounded-full border-2 border-red-500 bg-white" />
+                  <span>Gargalo Crítico</span>
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="w-2.5 h-2.5 rounded-full border-2 border-indigo-500 bg-white" />
+                  <span>Gemba (&lt;4 mudas)</span>
+                </span>
+              </div>
+              <div className="flex flex-wrap items-center gap-4">
+                <span className="font-bold text-slate-700 uppercase">Fluxos:</span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="w-5 h-0.5 bg-sky-600 inline-block" />
+                  <span>Contínuo = Fluxo físico direto</span>
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="w-5 border-t-2 border-dashed border-red-500 inline-block" />
+                  <span>Tracejado = Informação / Kanban / Espera</span>
+                </span>
+              </div>
+            </div>
+          )}
         </div>
       </div>
 
