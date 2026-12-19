@@ -1262,7 +1262,19 @@ export function EndToEndFlowDiagram({
       ctx.fillRect(0, 0, W, H);
 
       const byId = Object.fromEntries(nodes.map((n) => [n.id, n]));
-      const pendingBadges: { color: string; label: string; bx: number; by: number }[] = [];
+      type Box = { x: number; y: number; w: number; h: number };
+      const obstacles: Box[] = [];
+      const pendingBadges: {
+        color: string;
+        label: string;
+        x1: number;
+        y1: number;
+        mx: number;
+        my: number;
+        x2: number;
+        y2: number;
+        labelT: number;
+      }[] = [];
 
       const drawLink = (
         fromId: OnboardingStationId,
@@ -1306,10 +1318,7 @@ export function EndToEndFlowDiagram({
         ctx.fill();
         ctx.restore();
 
-        // Queue label badge on the curve (drawn after nodes so it's never clipped by icons/captions)
-        const bx = (1 - labelT) * (1 - labelT) * x1 + 2 * (1 - labelT) * labelT * mx + labelT * labelT * x2;
-        const by = (1 - labelT) * (1 - labelT) * y1 + 2 * (1 - labelT) * labelT * my + labelT * labelT * y2;
-        pendingBadges.push({ color, label, bx, by });
+        pendingBadges.push({ color, label, x1, y1, mx, my, x2, y2, labelT });
       };
 
       // Observers Gemba sightlines radiating to all 8 operational stations
@@ -1356,6 +1365,7 @@ export function EndToEndFlowDiagram({
       ctx.textBaseline = "middle";
       ctx.fillText(gLabel, ox, gY + 0.5);
       ctx.restore();
+      obstacles.push({ x: ox - gTw / 2 - 4, y: gY - 12, w: gTw + 8, h: 24 });
 
       // Material & Info flows (live counters when liveState is active)
       const entArmLabel = ls
@@ -1396,14 +1406,14 @@ export function EndToEndFlowDiagram({
 
       if (r === 1) {
         drawLink("pizzaria", "administrativo", "#ef4444", ls ? `Req. Bases (${pizAdmPendCount})` : "Req. Bases", 16, true, 0, 0.5);
-        drawLink("administrativo", "fabrica", "#ef4444", ls ? `PO Fábrica (${admPendCount})` : "PO (Visto 10s)", 28, true, 26, 0.48);
-        drawLink("armazem", "administrativo", "#ef4444", ls ? `Req. Stock (${armAdmPendCount})` : "Req. Stock", -28, true, -10, 0.5);
-        drawLink("administrativo", "entreposto", "#ef4444", ls ? `PO Entrep. (${ls.entreposto.posPendentes.length})` : "PO (Visto 10s)", 0, true, -95, 0.5);
-        drawLink("fabrica", "administrativo", "#64748b", ls ? `Faturas (${fatPendCount})` : "Faturas 23%", -24, true, -34, 0.54);
+        drawLink("administrativo", "fabrica", "#ef4444", ls ? `PO Fábrica (${admPendCount})` : "PO (Visto 10s)", 28, true, 26, 0.42);
+        drawLink("armazem", "administrativo", "#ef4444", ls ? `Req. Stock (${armAdmPendCount})` : "Req. Stock", -28, true, -10, 0.46);
+        drawLink("administrativo", "entreposto", "#ef4444", ls ? `PO Entrep. (${ls.entreposto.posPendentes.length})` : "PO (Visto 10s)", 0, true, -105, 0.74);
+        drawLink("fabrica", "administrativo", "#64748b", ls ? `Faturas (${fatPendCount})` : "Faturas 23%", -24, true, -34, 0.56);
       } else {
         drawLink("pizzaria", "fabrica", "#10b981", ls ? `Pull (${ls.fabrica.posPendentes.length} POs)` : "Pull Direto (0s)", 34, true, 0, 0.5);
-        drawLink("armazem", "administrativo", "#0284c7", ls ? `Req. Stock (${armAdmPendCount})` : "Req. Stock (0s)", -28, true, -10, 0.5);
-        drawLink("administrativo", "entreposto", "#0284c7", ls ? `PO Entrep. (${ls.entreposto.posPendentes.length})` : "PO Imediata (0s)", 0, true, -95, 0.5);
+        drawLink("armazem", "administrativo", "#0284c7", ls ? `Req. Stock (${armAdmPendCount})` : "Req. Stock (0s)", -28, true, -10, 0.46);
+        drawLink("administrativo", "entreposto", "#0284c7", ls ? `PO Entrep. (${ls.entreposto.posPendentes.length})` : "PO Imediata (0s)", 0, true, -105, 0.74);
         drawLink("fabrica", "administrativo", "#64748b", ls ? `Faturas (${fatPendCount})` : "Faturas 23%", -14, true, -24, 0.54);
       }
 
@@ -1493,24 +1503,67 @@ export function EndToEndFlowDiagram({
         ctx.textAlign = "center";
         ctx.fillText(subText, nx, row1Y + 16);
         ctx.restore();
+
+        // Register node icon + caption as collision obstacles for link badges
+        obstacles.push({ x: nx - rIcon - 6, y: ny - rIcon - 6, w: iconSize + 12, h: iconSize + 10 });
+        obstacles.push({ x: nx - capW / 2 - 4, y: row1Y - 12, w: capW + 8, h: 38 });
       });
 
-      // Draw link label badges on top of nodes, clamped within canvas bounds
+      const overlaps = (a: Box, b: Box) =>
+        a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+
+      // Draw link label badges on top of nodes with automatic collision avoidance
       pendingBadges.forEach((b) => {
         ctx.save();
         ctx.font = "bold 9px monospace";
         const tw = ctx.measureText(b.label).width + 10;
-        const bx = Math.max(tw / 2 + 6, Math.min(W - tw / 2 - 6, b.bx));
-        const by = Math.max(12, Math.min(H - 12, b.by));
+        const th = 16;
+        const tCandidates = [b.labelT, 0.5, 0.36, 0.64, 0.28, 0.72, 0.22, 0.78];
+        const offsets: [number, number][] = [
+          [0, 0],
+          [0, -18],
+          [0, 18],
+          [-26, 0],
+          [26, 0],
+          [0, -34],
+          [0, 34],
+          [-44, -18],
+          [44, -18],
+          [-44, 18],
+          [44, 18],
+        ];
+
+        let bestX = Math.max(tw / 2 + 6, Math.min(W - tw / 2 - 6, (1 - b.labelT) * (1 - b.labelT) * b.x1 + 2 * (1 - b.labelT) * b.labelT * b.mx + b.labelT * b.labelT * b.x2));
+        let bestY = Math.max(12, Math.min(H - 12, (1 - b.labelT) * (1 - b.labelT) * b.y1 + 2 * (1 - b.labelT) * b.labelT * b.my + b.labelT * b.labelT * b.y2));
+        let found = false;
+
+        for (const [dx, dy] of offsets) {
+          for (const lt of tCandidates) {
+            const rawX = (1 - lt) * (1 - lt) * b.x1 + 2 * (1 - lt) * lt * b.mx + lt * lt * b.x2 + dx;
+            const rawY = (1 - lt) * (1 - lt) * b.y1 + 2 * (1 - lt) * lt * b.my + lt * lt * b.y2 + dy;
+            const cx = Math.max(tw / 2 + 6, Math.min(W - tw / 2 - 6, rawX));
+            const cy = Math.max(12, Math.min(H - 12, rawY));
+            const candBox: Box = { x: cx - tw / 2 - 3, y: cy - 11, w: tw + 6, h: th + 4 };
+            if (!obstacles.some((ob) => overlaps(candBox, ob))) {
+              bestX = cx;
+              bestY = cy;
+              found = true;
+              break;
+            }
+          }
+          if (found) break;
+        }
+
+        obstacles.push({ x: bestX - tw / 2 - 3, y: bestY - 11, w: tw + 6, h: th + 4 });
         ctx.fillStyle = "#ffffff";
         ctx.strokeStyle = b.color;
         ctx.lineWidth = 1;
-        ctx.fillRect(bx - tw / 2, by - 9, tw, 16);
-        ctx.strokeRect(bx - tw / 2, by - 9, tw, 16);
+        ctx.fillRect(bestX - tw / 2, bestY - 9, tw, th);
+        ctx.strokeRect(bestX - tw / 2, bestY - 9, tw, th);
         ctx.fillStyle = b.color;
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        ctx.fillText(b.label, bx, by - 0.5);
+        ctx.fillText(b.label, bestX, bestY - 0.5);
         ctx.restore();
       });
     };
