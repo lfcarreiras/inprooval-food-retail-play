@@ -1588,10 +1588,13 @@ export function EndToEndFlowDiagram({
           [0, 0],
           [0, -18],
           [0, 18],
-          [-26, 0],
           [26, 0],
+          [-26, 0],
+          [34, -18],
+          [34, 18],
           [0, -34],
           [0, 34],
+          [52, 0],
           [-44, -18],
           [44, -18],
           [-44, 18],
@@ -1680,7 +1683,7 @@ export function EndToEndFlowDiagram({
         <div
           className={`relative ${
             fitViewport
-              ? "h-[calc(100vh-195px)] min-h-[380px] max-h-[720px]"
+              ? "h-[calc(100vh-245px)] min-h-[360px] max-h-[700px]"
               : liveState
               ? "h-[460px] sm:h-[520px]"
               : "h-[460px] sm:h-[510px]"
