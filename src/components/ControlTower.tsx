@@ -69,6 +69,7 @@ export function ControlTower({ state, actions }: ControlTowerProps) {
   const [isFrozen, setIsFrozen] = useState<boolean>(true);
   const [carouselSec, setCarouselSec] = useState<10 | 15 | 30>(15);
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
+  const [isProjected, setIsProjected] = useState<boolean>(false);
   const towerRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
@@ -79,8 +80,12 @@ export function ControlTower({ state, actions }: ControlTowerProps) {
     if (s && CT_SCREENS.some((x) => x.id === s)) {
       setActiveScreen(s);
       setIsFrozen(true);
+      setIsProjected(true);
     }
-    if (m === "mosaic") setViewMode("mosaic");
+    if (m === "mosaic") {
+      setViewMode("mosaic");
+      setIsProjected(true);
+    }
   }, []);
 
   useEffect(() => {
@@ -308,10 +313,21 @@ export function ControlTower({ state, actions }: ControlTowerProps) {
         ]
       : state.telemetriaMinuto;
 
+  const isCompactView = isFullscreen || isProjected;
+
   return (
-    <section ref={towerRef} className={`space-y-4 overflow-x-hidden ${isFullscreen ? "bg-slate-50 p-4 sm:p-6 overflow-y-auto" : ""}`}>
-      {/* Cabeçalho da Torre de Controlo (Apenas Ecrã) */}
-      <div className="no-print space-y-3 border-b border-black/10 pb-4">
+    <section
+      ref={towerRef}
+      className={`${
+        isFullscreen
+          ? "h-screen w-screen bg-slate-50 p-3 flex flex-col gap-2.5 overflow-hidden"
+          : isProjected
+          ? "space-y-3 overflow-x-hidden"
+          : "space-y-4 overflow-x-hidden"
+      }`}
+    >
+      {/* Cabeçalho da Torre de Controlo (oculto em Ecrã Inteiro / Projeção para caber 100% sem scroll) */}
+      <div className={`no-print space-y-3 border-b border-black/10 pb-4 ${isCompactView ? "hidden" : ""}`}>
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
           <div>
             <h1 className="text-3xl md:text-4xl title-editorial text-slate-900">Torre de Controlo</h1>
@@ -686,7 +702,15 @@ export function ControlTower({ state, actions }: ControlTowerProps) {
       </div>
 
       {/* DASHBOARD DE RONDA & REUNIÃO DIÁRIA */}
-      <div className="kpi-card p-6 print:p-0 print:border-0 print:shadow-none border-2 border-sky-400 bg-gradient-to-br from-white to-sky-50/40 print:bg-none space-y-6 print:space-y-4">
+      <div
+        className={`kpi-card print:p-0 print:border-0 print:shadow-none border-2 border-sky-400 bg-gradient-to-br from-white to-sky-50/40 print:bg-none ${
+          isFullscreen
+            ? "flex-1 min-h-0 p-2.5 overflow-y-auto space-y-3"
+            : isProjected
+            ? "p-3 sm:p-4 space-y-4"
+            : "p-6 space-y-6 print:space-y-4"
+        }`}
+      >
         {/* Cabeçalho Exclusivo de Impressão */}
         <div className="hidden print:flex justify-between items-center border-b-2 border-slate-900 pb-2 mb-3">
           <div>
@@ -708,7 +732,7 @@ export function ControlTower({ state, actions }: ControlTowerProps) {
           </div>
         </div>
 
-        <div className="no-print flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-slate-200 pb-4">
+        <div className={`no-print flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-slate-200 pb-4 ${isCompactView ? "hidden" : "flex"}`}>
           <div>
             <div className="inline-flex items-center gap-2 px-3 py-1 bg-sky-100 text-sky-800 rounded-full text-[11px] font-mono font-bold uppercase mb-2">
               <span className="w-2 h-2 rounded-full bg-sky-600" />
@@ -796,8 +820,12 @@ export function ControlTower({ state, actions }: ControlTowerProps) {
         </div>
 
         {/* Mapa Visual de Fluxo & Deteção de Gargalos (Ecrã 1: Fluxo Live & Gargalos) */}
-        <div className={`print-avoid-break bg-slate-50 border border-slate-200 rounded-xl p-4 print:p-3 ${showScreen("fluxo") ? "block" : "hidden print:block"}`}>
-          <div className="flex flex-wrap justify-between items-center gap-2 mb-3">
+        <div
+          className={`print-avoid-break bg-slate-50 border border-slate-200 rounded-xl ${
+            isCompactView ? "p-2" : "p-4 print:p-3"
+          } ${showScreen("fluxo") ? "block" : "hidden print:block"}`}
+        >
+          <div className={`flex flex-wrap justify-between items-center gap-2 ${isCompactView ? "mb-1.5" : "mb-3"}`}>
             <h4 className="text-xs font-mono font-bold uppercase tracking-wider text-slate-700">
               Mapa Visual de Fluxo &amp; Deteção de Gargalos
             </h4>
@@ -807,10 +835,10 @@ export function ControlTower({ state, actions }: ControlTowerProps) {
               <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-red-500" /> Gargalo Crítico</span>
             </div>
           </div>
-          <div className="mb-4 print:hidden">
-            <EndToEndFlowDiagram liveState={state} />
+          <div className={isCompactView ? "" : "mb-4 print:hidden"}>
+            <EndToEndFlowDiagram liveState={state} fitViewport={isCompactView && viewMode === "carousel"} />
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-2.5">
+          <div className={`grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-2.5 ${isCompactView && viewMode === "carousel" ? "hidden print:grid" : ""}`}>
             {mapNodes.map((n, i) => {
               const cls =
                 n.level === "red"

@@ -1148,9 +1148,11 @@ export function BlueprintLiveCanvas({
 export function EndToEndFlowDiagram({
   onSelectStation,
   liveState,
+  fitViewport = false,
 }: {
   onSelectStation?: (id: OnboardingStationId) => void;
   liveState?: LeanLabState;
+  fitViewport?: boolean;
 }) {
   const [simRound, setSimRound] = useState<1 | 2>(1);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -1432,9 +1434,9 @@ export function EndToEndFlowDiagram({
 
       // Draw Station Nodes (box-free in Onboarding; structured WIP/IN/OUT box in Live mode)
       nodes.forEach((n) => {
-        const iconSize = ls ? 78 : 86;
+        const iconSize = ls ? Math.max(54, Math.min(78, Math.floor(H * 0.145))) : 86;
         const rIcon = iconSize / 2;
-        const bottomPad = ls ? 64 : 42;
+        const bottomPad = ls ? 62 : 42;
         const nx = Math.max(rIcon + 24, Math.min(W - rIcon - 24, n.x * W));
         const ny = Math.max(rIcon + 10, Math.min(H - rIcon - bottomPad, n.y * H));
 
@@ -1675,7 +1677,15 @@ export function EndToEndFlowDiagram({
           )}
         </div>
 
-        <div className={`relative ${liveState ? "h-[520px] sm:h-[580px]" : "h-[460px] sm:h-[510px]"} w-full`}>
+        <div
+          className={`relative ${
+            fitViewport
+              ? "h-[calc(100vh-195px)] min-h-[380px] max-h-[720px]"
+              : liveState
+              ? "h-[460px] sm:h-[520px]"
+              : "h-[460px] sm:h-[510px]"
+          } w-full`}
+        >
           <canvas ref={canvasRef} className="w-full h-full block" />
         </div>
 
