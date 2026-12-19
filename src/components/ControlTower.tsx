@@ -51,14 +51,13 @@ interface ControlTowerProps {
   };
 }
 
-type CTScreenId = "fluxo" | "kpis" | "graficos" | "postos" | "diario";
+type CTScreenId = "fluxo" | "kpis" | "postos" | "diario";
 
 const CT_SCREENS: { id: CTScreenId; label: string; short: string }[] = [
   { id: "fluxo", label: "1. Fluxo Live & Gargalos", short: "Fluxo Live" },
-  { id: "kpis", label: "2. KPIs & GQCDM", short: "KPIs & GQCDM" },
-  { id: "graficos", label: "3. Evolução Minuto a Minuto", short: "Evolução" },
-  { id: "postos", label: "4. Postos & Enxame", short: "Postos" },
-  { id: "diario", label: "5. Fluxos Centrais, Logs & Reunião", short: "Logs & Reunião" },
+  { id: "kpis", label: "2. KPIs, GQCDM & Evolução", short: "KPIs & Evolução" },
+  { id: "postos", label: "3. Postos & Enxame", short: "Postos" },
+  { id: "diario", label: "4. Fluxos Centrais, Logs & Reunião", short: "Logs & Reunião" },
 ];
 
 export function ControlTower({ state, actions }: ControlTowerProps) {
@@ -862,8 +861,8 @@ export function ControlTower({ state, actions }: ControlTowerProps) {
           </div>
         </div>
 
-        {/* Gráficos Recharts Minuto a Minuto (Ecrã 3: Evolução Minuto a Minuto / Início da Página 2 na Impressão) */}
-        <div className={`print-page-break print-avoid-break grid-cols-1 lg:grid-cols-2 print:grid-cols-2 gap-4 print:gap-3 ${showScreen("graficos") ? "grid" : "hidden print:grid"}`}>
+        {/* Gráficos Recharts Minuto a Minuto (Ecrã 2: KPIs & Evolução / Início da Página 2 na Impressão) */}
+        <div className={`print-page-break print-avoid-break grid-cols-1 lg:grid-cols-2 print:grid-cols-2 gap-4 print:gap-3 ${showScreen("kpis") ? "grid" : "hidden print:grid"}`}>
           <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
             <div className="flex justify-between items-start mb-2">
               <div>
