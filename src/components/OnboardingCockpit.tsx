@@ -1217,7 +1217,8 @@ function EndToEndFlowDiagram({
         color: string,
         label: string,
         curve = 0,
-        dashed = false
+        dashed = false,
+        curveX = 0
       ) => {
         const a = byId[fromId];
         const b = byId[toId];
@@ -1225,7 +1226,7 @@ function EndToEndFlowDiagram({
         const y1 = a.y * H;
         const x2 = b.x * W;
         const y2 = b.y * H;
-        const mx = (x1 + x2) / 2;
+        const mx = (x1 + x2) / 2 + curveX;
         const my = (y1 + y2) / 2 + curve;
 
         ctx.save();
@@ -1321,8 +1322,14 @@ function EndToEndFlowDiagram({
       if (r === 1) {
         drawLink("pizzaria", "administrativo", "#ef4444", "Req. Bases", 16, true);
         drawLink("administrativo", "fabrica", "#ef4444", "PO (Visto 10s)", 26, true);
+        drawLink("armazem", "administrativo", "#ef4444", "Req. Stock", -28, true, -10);
+        drawLink("administrativo", "entreposto", "#ef4444", "PO (Visto 10s)", 0, true, -125);
+        drawLink("fabrica", "administrativo", "#64748b", "Faturas 23%", -24, true, -14);
       } else {
         drawLink("pizzaria", "fabrica", "#10b981", "Pull Direto (0s)", 34, true);
+        drawLink("armazem", "administrativo", "#0284c7", "Req. Stock (0s)", -28, true, -10);
+        drawLink("administrativo", "entreposto", "#0284c7", "PO Imediata (0s)", 0, true, -125);
+        drawLink("fabrica", "administrativo", "#64748b", "Faturas 23%", 0, true, -10);
       }
 
       // Draw Station Nodes (box-free: large circular CAD icon + centered caption underneath)
