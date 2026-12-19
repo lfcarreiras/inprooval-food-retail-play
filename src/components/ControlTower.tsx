@@ -2,10 +2,8 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import {
-  ChevronDown,
   ChevronLeft,
   ChevronRight,
-  ChevronUp,
   ExternalLink,
   LayoutGrid,
   Lock,
@@ -546,59 +544,6 @@ export function ControlTower({ state, actions }: ControlTowerProps) {
             <span>{isFullscreen ? "Sair" : "Ecrã Inteiro"}</span>
           </button>
         </div>
-      </div>
-
-      {/* Painel de Telemetria dos 10 Agentes Autónomos (Ecrã 4: Postos & Enxame) */}
-      <div className={`no-print bg-slate-900 text-white rounded-xl p-4 shadow-lg border border-slate-700 ${showScreen("postos") ? "block" : "hidden"}`}>
-        <div className="flex flex-wrap justify-between items-center gap-2 border-b border-slate-700 pb-2">
-          <div className="flex items-center gap-2">
-            <span
-              className={`w-2.5 h-2.5 rounded-full ${
-                state.swarmRunning ? "bg-emerald-400 animate-pulse" : "bg-sky-400"
-              }`}
-            />
-            <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-sky-300">
-              Telemetria dos Postos Operacionais
-            </h3>
-          </div>
-          <div className="flex items-center gap-3">
-            <button
-              onClick={actions.toggleSwarmPanel}
-              className="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 border border-slate-600 rounded text-[11px] font-mono text-sky-300 flex items-center gap-1.5"
-            >
-              <span>{state.swarmPanelOpen ? "Ocultar Detalhes" : "Expandir Detalhes"}</span>
-              {state.swarmPanelOpen ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
-            </button>
-          </div>
-        </div>
-
-        {state.swarmPanelOpen && (
-          <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 text-xs font-mono pt-3">
-            {Object.values(state.agents).map((ag) => {
-              const pct = ag.total > 0 ? Math.round(((ag.total - ag.timer) / ag.total) * 100) : 0;
-              return (
-                <div key={ag.id} className="bg-slate-800/80 p-2.5 rounded-lg border border-slate-700">
-                  <div className="text-[10px] text-slate-400 uppercase font-bold mb-1 truncate">{ag.label}</div>
-                  {ag.state === "busy" ? (
-                    <>
-                      <div className="flex items-center justify-between text-[11px] mb-1">
-                        <span className="text-amber-300 font-bold truncate" title={ag.task}>
-                          {ag.task}
-                        </span>
-                        <span className="text-[10px] text-amber-200 ml-1 whitespace-nowrap">{ag.timer}s</span>
-                      </div>
-                      <div className="w-full bg-slate-700 h-1.5 rounded-full overflow-hidden">
-                        <div className="bg-amber-400 h-full transition-all duration-300" style={{ width: `${pct}%` }} />
-                      </div>
-                    </>
-                  ) : (
-                    <span className="text-slate-300 block text-[11px] truncate">{ag.task}</span>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        )}
       </div>
 
       {/* 5 Cartões KPI Principais (Ecrã 2: KPIs & GQCDM - Em impressão usa os GQCDM completos) */}
